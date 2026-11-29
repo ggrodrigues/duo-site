@@ -9,6 +9,7 @@
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="replay.css">
 <script defer src="import.js"></script>
+<script defer src="phrases.js"></script>
 <script defer src="replay.js"></script>
 </head>
 <body>
@@ -34,7 +35,7 @@
 <section class="walkthrough"><div class="walk-head"><h2>Como funciona</h2></div>
 <ol class="steps">
 <li><span class="step-icon coral"><svg><use href="#i-link"/></svg></span><div><h3>Importe um vídeo</h3><p>Use um vídeo com áudio original em inglês e legenda em inglês.</p></div></li>
-<li><span class="step-icon sand"><svg><use href="#i-range"/></svg></span><div><h3>Marque uma fala</h3><p>Ajuste o início e o fim do trecho que você quer praticar.</p></div></li>
+<li><span class="step-icon sand"><svg><use href="#i-range"/></svg></span><div><h3>Escolha uma fala</h3><p>Toque em uma fala na lista. Se quiser, ajuste o início e o fim.</p></div></li>
 <li><span class="step-icon blue"><svg><use href="#i-cc"/></svg></span><div><h3>Ouça e confira</h3><p>Repita o trecho e confira o inglês e a tradução em português.</p></div></li>
 <li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>Guarde os trechos</h3><p>Monte sua lista para voltar às falas que merecem mais prática.</p></div></li>
 </ol><div class="walk-footer"><button id="toPromo" class="button primary" type="button">Continuar</button></div></section>
@@ -64,6 +65,11 @@
 <div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
 <div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p><button id="allowTranslation" hidden type="button" class="small-button">Enviar o trecho ao MyMemory para tradução</button></div>
 </section></div>
+<section id="cueSection" class="transcript" aria-labelledby="cueTitle" hidden>
+<div class="card-title"><svg aria-hidden="true"><use href="#i-sound"/></svg><h2 id="cueTitle">Falas do vídeo</h2><span id="cueCount" class="cue-count">0</span></div>
+<p class="cue-help" id="cueHelp">Toque em uma fala para ouvir o trecho e ver a tradução.</p>
+<div id="cueList" class="cue-list" role="group" aria-labelledby="cueTitle" aria-describedby="cueHelp"></div>
+</section>
 <section class="library" aria-labelledby="listTitle"><div class="card-title"><svg><use href="#i-list"/></svg><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div><div id="list"></div></section>
 </section>
 </main>

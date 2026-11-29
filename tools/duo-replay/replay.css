@@ -147,3 +147,81 @@ dialog::backdrop{background:#0b1c2bb3}
 .credit{display:inline-block;color:#34576e;font-size:.83rem;margin:-4px 0 11px;text-underline-offset:2px}
 
 #englishTranscript{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #b4c4cd;border-radius:7px;padding:8px;color:var(--ink);font: .94rem ui-monospace,monospace}.local-files small{line-height:1.38;color:var(--muted)}
+
+/* Transcript rows retain document order; the video highlights the active cue. */
+.transcript {
+  margin-top: 15px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.cue-count {
+  display: inline-grid;
+  min-width: 27px;
+  min-height: 24px;
+  padding-inline: 6px;
+  place-items: center;
+  border-radius: 9px;
+  font-size: .86rem;
+  font-weight: 750;
+  color: #4d5f6b;
+  background: #e8eeef;
+}
+.cue-help {
+  margin: 6px 0 11px;
+  color: var(--muted);
+  font-size: .93rem;
+}
+.cue-list {
+  max-height: min(43vh, 21rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-color: #a1b2be transparent;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--rule);
+}
+.cue-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid #e3e8eb;
+  border-inline-start: 3px solid transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: white;
+}
+.cue-time {
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: #315269;
+  background: #edf2f4;
+  font: 600 .84rem/1.3 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cue-text { overflow-wrap: anywhere; }
+.cue-row[aria-current="true"] { border-inline-start-color: #e66d36; }
+.cue-row[aria-current="true"] .cue-time { color: #fff; background: #26495e; }
+.cue-row[aria-pressed="true"] { background: #fff0e3; color: #643318; }
+.cue-list.hide-cue-text .cue-text { font-weight: 500; }
+.cue-row:focus-visible { outline-offset: -3px; }
+@media (hover: hover) {
+  .cue-row:hover { background: #f2f6f7; }
+  .cue-row[aria-pressed="true"]:hover { background: #fde7d5; }
+}
+@media (max-width: 580px) {
+  .transcript { margin-top: 10px; padding: 13px 15px; }
+  .cue-row { padding-inline: 6px; gap: 8px; }
+  .cue-list { max-height: min(40vh, 17rem); }
+}
+.cue-fallback,
+.cue-list.hide-cue-text .cue-text { display: none; }
+.cue-list.hide-cue-text .cue-fallback { display: inline; }
