@@ -5,28 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Duo Replay | Duo Tools</title>
-<meta name="description" content="Estude inglês com vídeos. Marque uma fala, repita o trecho e monte sua lista de estudo.">
+<meta name="description" content="Estude inglês com vídeos legendados. Marque uma fala, ouça em repetição e confira a tradução.">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="replay.css">
+<script defer src="import.js"></script>
 <script defer src="replay.js"></script>
 </head>
 <body>
-<header><nav><a href="/tools/" aria-label="Voltar ao catálogo Duo Tools"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções"></a><span class="nav-divider"></span><a href="/tools/">Duo Tools</a></nav></header>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-2 2-2a4 4 0 0 0-6-6L9 8"/></symbol>
+<symbol id="i-range" viewBox="0 0 24 24"><path d="M5 5h3M5 5v14h3m11-14h-3m3 0v14h-3M8 12h8"/></symbol>
+<symbol id="i-cc" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M6.5 11h4m3 0h4m-11 4h6m3 0h2"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M19 9a8 8 0 1 0 1 6m-1-6V4m0 5h-5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke-linejoin="round"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4c3-.5 6 0 9 2 3-2 6-2.5 9-2v14c-3-.5-6 0-9 2-3-2-6-2.5-9-2Zm9 2v14"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10m4-14v18m4-15v12m4-8v4"/></symbol>
+</defs></svg>
+<header><nav><a href="/tools/" aria-label="Voltar ao catálogo Duo Tools"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções"></a><span class="nav-divider"></span><a class="catalog-link" href="/tools/">Duo Tools</a></nav></header>
 <main>
-<div class="heading"><div><h1>Duo <em>Replay</em></h1><p>Marque uma fala e ouça quantas vezes quiser.</p></div><button id="change" class="light">Trocar vídeo</button></div>
-<dialog id="source"><form id="loadForm"><h2>Carregar vídeo</h2><label for="url">Link do YouTube</label><input id="url" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"><p id="invalid" role="alert"></p><button class="primary">Abrir link</button><div class="or">ou</div><label for="file" class="light file-label">Escolher vídeo do aparelho</label><input class="sr" type="file" id="file" accept="video/*"><p class="muted">O arquivo é reproduzido no seu aparelho.</p><button id="close" class="quiet" type="button">Cancelar</button></form></dialog>
+<section id="flow" aria-labelledby="flowTitle">
+<div class="hero">
+<div class="hero-copy"><h1 id="flowTitle">Duo <em>Replay</em></h1><p class="lead">Inglês em vídeo,<br><strong>uma fala de cada vez.</strong></p><p class="summary">Escolha um vídeo, marque uma fala e escute de novo com a legenda em inglês e a tradução.</p></div>
+<div class="hero-art"><img src="replay-cover.webp" alt="" fetchpriority="high"></div>
+</div>
+<section class="walkthrough"><div class="walk-head"><h2>Como funciona</h2></div>
+<ol class="steps">
+<li><span class="step-icon coral"><svg><use href="#i-link"/></svg></span><div><h3>Importe um vídeo</h3><p>Use um vídeo com áudio original em inglês e legenda em inglês.</p></div></li>
+<li><span class="step-icon sand"><svg><use href="#i-range"/></svg></span><div><h3>Marque uma fala</h3><p>Ajuste o início e o fim do trecho que você quer praticar.</p></div></li>
+<li><span class="step-icon blue"><svg><use href="#i-cc"/></svg></span><div><h3>Ouça e confira</h3><p>Repita o trecho e confira o inglês e a tradução em português.</p></div></li>
+<li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>Guarde os trechos</h3><p>Monte sua lista para voltar às falas que merecem mais prática.</p></div></li>
+</ol><div class="walk-footer"><button id="toPromo" class="button primary" type="button">Continuar</button></div></section>
+</section>
+<section id="promo" aria-labelledby="promoTitle" hidden>
+<div class="promo-layout"><div class="promo-visual" role="img" aria-label="Profissional de qualidade realizando uma medição"></div>
+<div class="promo-copy"><p class="kicker">Software da Duo Soluções</p><img class="duostat-logo" src="https://duosolucoesam.com.br/assets/site/duostat-logo-horizontal.png" alt="DUOSTAT">
+<h2 id="promoTitle">Estudos de qualidade, do dado ao relatório.</h2>
+<p>Analise a capabilidade do processo, acompanhe cartas de controle e faça estudos de GR&amp;R no DUOSTAT.</p>
+<a class="trial-link" href="https://duosolucoesam.com.br/duostat/#teste" target="_blank" rel="noopener noreferrer">Conhecer o teste grátis de 30 dias</a></div></div>
+<div class="promo-footer"><button id="backFlow" class="link-btn" type="button">Voltar ao guia</button><button id="enterStudio" type="button" class="button primary"><svg><use href="#i-play"/></svg>Entrar no Duo Replay</button></div>
+</section>
+<section id="studio" aria-labelledby="studioTitle" hidden>
+<div class="studio-heading"><div><h1 id="studioTitle">Duo <em>Replay</em></h1></div><div class="top-actions"><button id="showGuide" class="guide-btn" type="button"><svg><use href="#i-book"/></svg>Guia</button><button id="change" class="button primary" type="button"><svg><use href="#i-link"/></svg>Importar vídeo</button></div></div>
+<h2 id="videoTitle" class="video-title"></h2>
+<a id="sourceCredit" hidden class="credit" target="_blank" rel="noopener noreferrer"></a>
 <div class="workspace">
-<section class="screen" aria-label="Player de vídeo"><div id="media"></div><div class="transport"><span id="mode">Vídeo inteiro</span><span id="clock">00:00 / —</span></div></section>
-<section class="editor" aria-labelledby="selection"><div class="section-title"><span class="symbol" aria-hidden="true">[&ensp;]</span><h2 id="selection">Selecionar trecho</h2></div>
-<p class="muted">Arraste os marcadores ou use o ponto atual do vídeo.</p>
-<fieldset id="editing" disabled><legend class="sr">Limites da seleção</legend>
-<div class="points"><div><label for="from">Início</label><input id="from" type="text" inputmode="text" value="00:00" aria-label="Tempo de início"><button id="markA" class="point">Marcar agora</button></div><div><label for="to">Fim</label><input id="to" type="text" inputmode="text" value="00:00" aria-label="Tempo de fim"><button id="markB" class="point">Marcar agora</button></div></div>
+<div class="video-panel"><section class="screen" aria-label="Player de vídeo"><div id="media"></div><div class="transport"><span id="mode">Vídeo inteiro</span><span id="clock">00:00 / —</span></div></section>
+<section class="editor" aria-label="Selecionar trecho"><fieldset id="editing" disabled><legend class="sr">Selecionar trecho</legend>
+<div class="timeline"><div class="time-point"><label for="from">Início</label><input id="from" value="00:00" aria-label="Tempo de início"><button id="markA" title="Marcar início no ponto atual" aria-label="Marcar início no ponto atual"><svg><use href="#i-pin"/></svg></button></div>
 <div class="rangebox"><div class="rail"><div id="fill"></div></div><input id="a" type="range" min="0" max="1" step="0.1" value="0" aria-label="Marcador de início"><input id="b" type="range" min="0" max="1" step="0.1" value="1" aria-label="Marcador de fim"></div>
-<div class="scale"><span>00:00</span><span id="end">—</span></div>
-<div class="actions"><button id="preview" class="light">↻ &nbsp;Repetir seleção</button><button id="save" class="primary">＋ &nbsp;Adicionar trecho</button></div>
-</fieldset><button class="quiet" id="whole" disabled>Voltar ao vídeo inteiro</button>
-<p id="message" role="status">Carregando o vídeo…</p>
+<div class="time-point"><label for="to">Fim</label><input id="to" value="00:00" aria-label="Tempo de fim"><button id="markB" title="Marcar fim no ponto atual" aria-label="Marcar fim no ponto atual"><svg><use href="#i-pin"/></svg></button></div></div>
+<span id="end" class="sr"></span>
+<div class="selection-actions"><button id="preview" class="small-button" type="button"><svg><use href="#i-loop"/></svg>Repetir</button><button id="save" class="small-button accent" type="button"><svg><use href="#i-plus"/></svg>Adicionar trecho</button></div></fieldset>
+<button id="whole" class="link-btn" disabled type="button">Voltar ao vídeo inteiro</button><p id="message" role="status"></p></section></div>
+<section class="captions" aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legenda do trecho</h2></div><span id="captionRange" class="timestamp"></span></div>
+<div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
+<div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p><button id="allowTranslation" hidden type="button" class="small-button">Enviar o trecho ao MyMemory para tradução</button></div>
 </section></div>
-<section class="library" aria-labelledby="listTitle"><div class="section-title"><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div>
-<div id="list"></div></section>
-</main></body></html>
+<section class="library" aria-labelledby="listTitle"><div class="card-title"><svg><use href="#i-list"/></svg><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div><div id="list"></div></section>
+</section>
+</main>
+<dialog id="source" aria-labelledby="importTitle"><form id="loadForm">
+<div class="dialog-head"><h2 id="importTitle">Importar vídeo</h2><button id="close" class="dismiss" aria-label="Fechar" type="button">×</button></div>
+<p class="form-hint">Use um vídeo com áudio original e legenda em inglês.</p>
+<label for="url">Link do vídeo</label><input id="url" type="text" inputmode="url" value="https://youtu.be/_y9JuojAIg0" placeholder="Cole o endereço do vídeo" autocomplete="off" spellcheck="false">
+<div class="dialog-actions"><button id="importLink" class="button primary" type="submit">Importar link</button><button id="sample" type="button" class="link-btn">Usar aula de exemplo</button></div>
+<button id="onlineExample" type="button" class="link-btn online-example">Testar link do YouTube com legenda aberta</button>
+<p id="invalid" role="alert"></p>
+<details class="local-files"><summary>Adicionar uma legenda ou colar a transcrição</summary>
+<div><p class="form-hint">Se o link do YouTube não permitir verificar as legendas, mantenha o endereço acima e escolha a legenda em inglês. Você também pode selecionar um vídeo do aparelho.</p><label for="file">Arquivo de vídeo (opcional se houver link)</label><input type="file" id="file" accept="video/*">
+<label for="englishFile">Legenda em inglês (.srt ou .vtt)</label><input type="file" id="englishFile" accept=".srt,.vtt">
+<label for="englishTranscript">Ou cole a transcrição em inglês com horários</label><textarea id="englishTranscript" rows="3" maxlength="700000" placeholder="00:12 Good morning!&#10;00:15 How are you?"></textarea><small>Quando há só horários de início, cada fala termina na marca seguinte. A última vai até o fim do vídeo.</small>
+<label for="portugueseFile">Legenda em português (opcional)</label><input type="file" id="portugueseFile" accept=".srt,.vtt">
+<label class="check"><input type="checkbox" id="originalEnglish">Confirmo que o áudio original e a legenda são em inglês e que posso usar esse material.</label>
+<button id="importFiles" type="button" class="button secondary">Importar com esta legenda</button></div></details>
+</form></dialog>
+</body></html>
