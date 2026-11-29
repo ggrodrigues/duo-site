@@ -42,6 +42,7 @@ body { margin: 0; }
 #duo-tools .duo-catalog-card { min-width: 0; border: 1px solid #EEF1F5; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11, 42, 74, 0.05), 0 14px 30px -10px var(--area-sombra); transition: transform .18s ease, box-shadow .18s ease; }
 #duo-tools .duo-catalog-card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(11, 42, 74, 0.06), 0 20px 40px -10px var(--area-sombra-forte); }
 @media (prefers-reduced-motion: reduce) { #duo-tools .duo-catalog-card { transition: none; } #duo-tools .duo-catalog-card:hover { transform: none; } }
+#duo-tools [data-area="idiomas"] { --area-forte: #CE582B; --area-fundo: #FFEBDD; --area-texto: #8A3416; --area-sombra: rgba(166, 73, 36, .19); --area-sombra-forte: rgba(166, 73, 36, .32); }
 #duo-tools [data-area="eletronica"] { --area-forte: #2F7FD1; --area-fundo: #DCEBFA; --area-texto: #0E4A86; --area-sombra: rgba(47, 127, 209, 0.32); --area-sombra-forte: rgba(47, 127, 209, 0.55); }
 #duo-tools [data-area="qualidade"] { --area-forte: #F2B705; --area-fundo: #FFF1C2; --area-texto: #6B4E00; --area-sombra: rgba(232, 168, 0, 0.34); --area-sombra-forte: rgba(232, 168, 0, 0.58); }
 #duo-tools [data-area="processo"] { --area-forte: #8A96A3; --area-fundo: #E6E9ED; --area-texto: #3D4752; --area-sombra: rgba(74, 88, 104, 0.28); --area-sombra-forte: rgba(74, 88, 104, 0.50); }
@@ -128,8 +129,15 @@ body { margin: 0; }
 <button type="button" class="duo-filtro" data-filtro="eletronica" data-area="eletronica" aria-pressed="false">Eletrônica</button>
 <button type="button" class="duo-filtro" data-filtro="qualidade" data-area="qualidade" aria-pressed="false">Qualidade</button>
 <button type="button" class="duo-filtro" data-filtro="processo" data-area="processo" aria-pressed="false">Engenharia de Processo</button>
+<button type="button" class="duo-filtro" data-filtro="idiomas" data-area="idiomas" aria-pressed="false">Idiomas</button>
 </div>
 <div class="duo-catalog-grid">
+<article class="duo-catalog-card" data-area="idiomas">
+<span class="duo-tool-area">Idiomas</span>
+<div class="duo-tool-identity"><div><h3>Duo Replay</h3><p class="duo-tool-descriptor">Inglês com vídeos</p></div></div>
+<p class="duo-tool-description">Escolha um vídeo, marque uma fala e repita o trecho para praticar. Guarde suas seleções para ouvir de novo.</p>
+<a class="duo-tool-launch" href="/tools/duo-replay/">Abrir Duo Replay <span aria-hidden="true">→</span></a>
+</article>
 <article class="duo-catalog-card" data-area="eletronica">
 <span class="duo-tool-area">Eletrônica</span>
 <div class="duo-tool-identity">

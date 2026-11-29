@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Duo Replay | Duo Tools</title>
+<meta name="description" content="Estude inglês com vídeos. Marque uma fala, repita o trecho e monte sua lista de estudo.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="replay.css">
+<script defer src="replay.js"></script>
+</head>
+<body>
+<header><nav><a href="/tools/" aria-label="Voltar ao catálogo Duo Tools"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções"></a><span class="nav-divider"></span><a href="/tools/">Duo Tools</a></nav></header>
+<main>
+<div class="heading"><div><h1>Duo <em>Replay</em></h1><p>Marque uma fala e ouça quantas vezes quiser.</p></div><button id="change" class="light">Trocar vídeo</button></div>
+<dialog id="source"><form id="loadForm"><h2>Carregar vídeo</h2><label for="url">Link do YouTube</label><input id="url" type="text" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"><p id="invalid" role="alert"></p><button class="primary">Abrir link</button><div class="or">ou</div><label for="file" class="light file-label">Escolher vídeo do aparelho</label><input class="sr" type="file" id="file" accept="video/*"><p class="muted">O arquivo é reproduzido no seu aparelho.</p><button id="close" class="quiet" type="button">Cancelar</button></form></dialog>
+<div class="workspace">
+<section class="screen" aria-label="Player de vídeo"><div id="media"></div><div class="transport"><span id="mode">Vídeo inteiro</span><span id="clock">00:00 / —</span></div></section>
+<section class="editor" aria-labelledby="selection"><div class="section-title"><span class="symbol" aria-hidden="true">[&ensp;]</span><h2 id="selection">Selecionar trecho</h2></div>
+<p class="muted">Arraste os marcadores ou use o ponto atual do vídeo.</p>
+<fieldset id="editing" disabled><legend class="sr">Limites da seleção</legend>
+<div class="points"><div><label for="from">Início</label><input id="from" type="text" inputmode="text" value="00:00" aria-label="Tempo de início"><button id="markA" class="point">Marcar agora</button></div><div><label for="to">Fim</label><input id="to" type="text" inputmode="text" value="00:00" aria-label="Tempo de fim"><button id="markB" class="point">Marcar agora</button></div></div>
+<div class="rangebox"><div class="rail"><div id="fill"></div></div><input id="a" type="range" min="0" max="1" step="0.1" value="0" aria-label="Marcador de início"><input id="b" type="range" min="0" max="1" step="0.1" value="1" aria-label="Marcador de fim"></div>
+<div class="scale"><span>00:00</span><span id="end">—</span></div>
+<div class="actions"><button id="preview" class="light">↻ &nbsp;Repetir seleção</button><button id="save" class="primary">＋ &nbsp;Adicionar trecho</button></div>
+</fieldset><button class="quiet" id="whole" disabled>Voltar ao vídeo inteiro</button>
+<p id="message" role="status">Carregando o vídeo…</p>
+</section></div>
+<section class="library" aria-labelledby="listTitle"><div class="section-title"><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div>
+<div id="list"></div></section>
+</main></body></html>
