@@ -4,6 +4,7 @@ const DEFAULT_VIDEO = '_y9JuojAIg0';
 let yt, video, localUrl, mediaKey, ready, duration, start, finish, active;
 let playback = 'whole', phrases = [], selectedPhrase = -1, livePhrase = -1;
 let pendingSeek = null, scrollHoldUntil = 0;
+let run = null, sequence = null, received = null, invitation = null;
 let saved = [], lastSeek = 0, generation = 0, failed = false, storageAvailable = true;
 let slowTimer;
 let lesson = null, importAttempt = 0, captionRevision = 0, translationTimer;
@@ -27,6 +28,8 @@ function refreshCaptions() {
   const available = lesson && duration > 0;
   const english = available ? (phrases[selectedPhrase]?.text || DuoImport.textFor(lesson.cues, start, finish)) : '';
   const portuguese = available ? DuoImport.textFor(lesson.ptCues || [], start, finish) : '';
+  $('practiceBtn').disabled = !english || failed || finish <= start;
+  $('practiceBtn').title = available && !english ? 'Selecione um trecho com uma fala em inglês.' : '';
   $('captionRange').textContent = available ? fmt(start) + ' – ' + fmt(finish) : '';
   $('captionEn').textContent = english || (available ? 'Sem fala legendada neste intervalo.' : 'Selecione um trecho do vídeo.');
   $('captionPt').textContent = portuguese || '—';
@@ -87,9 +90,10 @@ function mode() {
   $('mode').textContent = labels[playback];
   $('preview').setAttribute('aria-pressed', String(playback === 'loop'));
   $('whole').disabled = !duration || playback === 'whole';
-  $('list').querySelectorAll('[data-clip]').forEach(button => button.setAttribute('aria-pressed', String(playback === 'loop' && active === button.dataset.clip)));
+  $('studio').querySelectorAll('[data-clip]').forEach(button => button.setAttribute('aria-pressed', String(playback === 'loop' && active === button.dataset.clip)));
 }
 function setMode(next, clipId = null) {
+  if (run) run.finish(new DOMException('Reprodução interrompida.', 'AbortError'));
   playback = next; active = clipId; pendingSeek = null; mode();
 }
 function setSelected(index) {
@@ -149,37 +153,65 @@ function persist() {
   try { localStorage.setItem(mediaKey, JSON.stringify(saved)); storageAvailable = true; }
   catch { storageAvailable = false; }
 }
+function clipName(clip) { return clip.name || 'Trecho ' + clip.number; }
+function clipButton(clip, shared) {
+  const id = shared ? 'shared.' + clip.id : clip.id;
+  const btn = document.createElement('button'); btn.className = 'clip'; btn.dataset.clip = id;
+  btn.disabled = !duration || failed || clip.a >= duration;
+  btn.setAttribute('aria-pressed', String(playback === 'loop' && active === id));
+  const icon = document.createElement('span'); icon.className = 'play-icon'; icon.textContent = '▶'; icon.setAttribute('aria-hidden','true');
+  const label = document.createElement('span'); label.textContent = clipName(clip);
+  const times = document.createElement('small'); times.textContent = fmt(clip.a) + ' – ' + fmt(clip.b);
+  btn.append(icon,label,times);
+  btn.onclick = () => { stopSequence(); applyClip(clip); repeat(id); };
+  return btn;
+}
+function applyClip(clip) {
+  if (!duration || failed || clip.a >= duration) throw new Error('O trecho está fora da duração deste vídeo.');
+  start = clip.a; finish = Math.min(clip.b, duration);
+  setSelected(phrases.findIndex(p => Math.abs(p.start - start) < .001 && Math.abs(p.end - finish) < .001));
+  drawBounds(true);
+}
 function renderList() {
   const list = $('list'); list.replaceChildren(); $('count').textContent = saved.length;
+  const canShare = saved.length > 0 && DuoShare.eligible(lesson);
+  $('sharePractice').hidden = !canShare;
+  $('shareNote').hidden = canShare || !saved.length;
+  $('shareNote').textContent = 'Para compartilhar por link, use uma aula da biblioteca ou um vídeo importado com legenda pública compatível.';
+  $('received').hidden = !received;
+  const receivedList = $('receivedList'); receivedList.replaceChildren();
+  if (received) {
+    $('playSequence').disabled = failed || !received.clips.some(clip => clip.a < duration);
+    received.clips.forEach(clip => {
+      const row = document.createElement('div'); row.className = 'row'; row.append(clipButton(clip, true)); receivedList.append(row);
+    });
+  }
   if (!saved.length) {
     const p = document.createElement('p'); p.className = 'empty';
     p.textContent = 'Os trechos que você adicionar a este vídeo aparecerão aqui.'; list.append(p);
   }
   saved.forEach(clip => {
     const row = document.createElement('div'); row.className = 'row';
-    const btn = document.createElement('button'); btn.className = 'clip'; btn.dataset.clip = clip.id;
-    btn.disabled = !duration || failed; btn.setAttribute('aria-pressed', String(playback === 'loop' && active === clip.id));
-    const icon = document.createElement('span'); icon.className = 'play-icon'; icon.textContent = '▶'; icon.setAttribute('aria-hidden','true');
-    const label = document.createElement('span'); label.textContent = 'Trecho ' + clip.number;
-    const times = document.createElement('small'); times.textContent = fmt(clip.a) + ' – ' + fmt(clip.b);
-    btn.append(icon,label,times);
-    btn.onclick = () => {
-      if (!duration || clip.a >= duration) { say('Este trecho está fora da duração do vídeo.'); return; }
-      start = clip.a; finish = Math.min(clip.b, duration);
-      setSelected(phrases.findIndex(p => p.start === start && p.end === finish));
-      drawBounds(true); repeat(clip.id);
-    };
+    const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'rename-clip';
+    rename.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+    rename.setAttribute('aria-label', 'Renomear ' + clipName(clip)); rename.title = 'Renomear';
+    rename.onclick = () => DuoShare.rename(clipName(clip), name => {
+      clip.name = name; persist(); renderList();
+      say(storageAvailable ? 'Nome do trecho salvo.' : 'Nome atualizado nesta sessão.');
+      list.querySelectorAll('.rename-clip')[saved.indexOf(clip)]?.focus();
+    }, rename);
     const del = document.createElement('button'); del.className = 'remove'; del.textContent = '×';
-    del.setAttribute('aria-label', 'Excluir trecho ' + clip.number);
+    del.setAttribute('aria-label', 'Excluir ' + clipName(clip));
     del.onclick = () => {
       if (active === clip.id) setMode('selected');
       saved = saved.filter(c => c.id !== clip.id); persist(); renderList();
       say(storageAvailable ? 'Trecho excluído.' : 'Trecho excluído apenas desta sessão.');
     };
-    row.append(btn,del); list.append(row);
+    row.append(clipButton(clip, false),rename,del); list.append(row);
   });
 }
 function reset(key) {
+  DuoPractice.close(); stopSequence(); stopPlayer();
   ++generation; clearTimeout(slowTimer);
   ready = false; duration = start = finish = 0; failed = false; phrases = []; selectedPhrase = -1; renderPhrases(); setMode('whole');
   if (yt) { yt.destroy?.(); yt = null; }
@@ -195,12 +227,18 @@ function reset(key) {
   renderList(); drawBounds(true); say('Carregando o vídeo…');
 }
 function fail(message) {
+  run?.finish(new Error(message)); stopSequence();
   failed = true; setMode('whole'); $('cueSection').hidden = true; $('editing').disabled = true; renderList(); say(message);
 }
 function play() {
   if (video) {
     const token = generation;
-    video.play().catch(() => { if (generation === token) say('Toque em reproduzir no player para continuar.'); });
+    const attempt = run;
+    video.play().catch(() => {
+      if (generation !== token || attempt !== run) return;
+      const message = 'O navegador pausou o vídeo. Tente reproduzir novamente.';
+      if (attempt) stopPlayer(new Error(message)); else say(message);
+    });
   } else yt?.playVideo?.();
 }
 function restart() {
@@ -225,7 +263,13 @@ function tick() {
     if (!phrases.length) { fail('Nenhuma fala da legenda está dentro da duração deste vídeo. Confira se a legenda corresponde ao vídeo.'); return; }
     renderPhrases();
     $('a').max = $('b').max = d; $('editing').disabled = false;
-    selectPhrase(0); renderList(); say('');
+    const firstShared = received?.clips.find(clip => clip.a < duration);
+    if (firstShared) {
+      applyClip(firstShared); setMode('selected');
+      if (video) video.currentTime = start; else yt?.seekTo?.(start, true);
+    } else selectPhrase(0);
+    renderList();
+    say(received?.clips.some(clip => clip.a >= duration) ? 'Alguns trechos estão fora da duração atual do vídeo.' : '');
   } else if (Math.abs(d-duration) > 0.5) {
     duration = d; DuoImport.fitDuration(lesson, d);
     phrases = DuoPhrases.build(lesson.cues, d); renderPhrases();
@@ -250,6 +294,7 @@ function tick() {
   if (playback === 'whole' && playing && index >= 0 && index !== selectedPhrase) selectPhrase(index);
 }
 function finishOnce() {
+  run?.finish();
   if (video) video.pause(); else yt?.pauseVideo?.();
   setMode('selected'); showCurrent(-1, false);
 }
@@ -287,7 +332,11 @@ async function openYoutube(id) {
     yt = new YT.Player(frame, { events:{
       onReady: () => { if (generation !== token) return; ready = true; clearTimeout(slowTimer); say('Dê play para carregar a duração do vídeo.'); tick(); },
       onStateChange: e => { if (generation !== token) return; tick(); if (e.data === 0) onEnded(); },
-      onAutoplayBlocked: () => { if (generation === token) say('Toque em reproduzir no player.'); },
+      onAutoplayBlocked: () => {
+        if (generation !== token) return;
+        const message = 'O navegador bloqueou a reprodução automática. Toque no player e tente novamente.';
+        if (run) stopPlayer(new Error(message)); say(message);
+      },
       onError: e => { if (generation !== token) return; fail([101,150].includes(e.data) ?
         'O canal bloqueou a reprodução deste vídeo em outros sites. Escolha outro vídeo.' :
         'O YouTube não conseguiu reproduzir este vídeo. Tente outro link ou abra um arquivo do aparelho.'); }
@@ -297,7 +346,7 @@ async function openYoutube(id) {
 function openMedia(item, file) {
   reset(file ? 'file.' + JSON.stringify([file.name,file.size,file.lastModified]) : 'media.' + item.id);
   const el = document.createElement('video');
-  if (item.id === 'duo-morning-meeting') el.poster = 'assets/sample/morning-meeting.webp';
+  if (item.posterUrl) el.poster = item.posterUrl;
   el.controls = true; el.playsInline = true; el.preload = 'metadata'; video = el;
   el.onloadedmetadata = () => { if (video === el) { ready = true; tick(); } };
   el.onended = () => { if (video === el) onEnded(); };
@@ -338,7 +387,7 @@ function showStep(id) {
   window.scrollTo(0, 0);
 }
 function showSource() {
-  if (video) video.pause(); else yt?.pauseVideo?.();
+  stopSequence(); stopPlayer();
   $('invalid').textContent = '';
   for (const field of ['file','englishFile','portugueseFile']) $(field).value = '';
   $('englishTranscript').value = '';
@@ -347,11 +396,11 @@ function showSource() {
 }
 function setImportBusy(busy) {
   $('loadForm').setAttribute('aria-busy', String(busy));
-  for (const button of $('loadForm').querySelectorAll('button[type=submit], #importFiles, #sample, #onlineExample')) {
+  for (const button of $('loadForm').querySelectorAll('button[type=submit], #importFiles, [data-lesson-key], #onlineExample')) {
     button.disabled = busy;
   }
 }
-async function importLesson(getLesson, file = null) {
+async function importLesson(getLesson, file = null, fromShare = null) {
   const attempt = ++importAttempt;
   $('invalid').textContent = 'Verificando o idioma e as legendas…';
   setImportBusy(true);
@@ -359,9 +408,15 @@ async function importLesson(getLesson, file = null) {
     const next = await getLesson();
     if (attempt !== importAttempt) return;
     if (!next?.cues?.length) throw new Error('Não foi possível importar uma legenda em inglês com os tempos das falas.');
-    lesson = next;
+    lesson = next; received = fromShare;
+    $('sharedInvite').hidden = true;
+    if (!fromShare && invitation) {
+      invitation = null;
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
+    }
+    showStep('studio');
     translations.clear(); permittedPassage = '';
-    $('source').close();
+    if ($('source').open) $('source').close();
     $('videoTitle').textContent = next.title;
     const credit = $('sourceCredit');
     credit.hidden = !next.credit;
@@ -371,7 +426,10 @@ async function importLesson(getLesson, file = null) {
     if (next.kind === 'youtube') openYoutube(next.id);
     else openMedia(next, file);
   } catch (e) {
-    if (attempt === importAttempt) $('invalid').textContent = e.message || 'Não foi possível verificar este vídeo.';
+    if (attempt === importAttempt) {
+      const target = fromShare ? $('inviteInfo') : $('invalid');
+      target.textContent = e.message || 'Não foi possível verificar este vídeo.';
+    }
   } finally {
     if (attempt === importAttempt) setImportBusy(false);
   }
@@ -385,7 +443,7 @@ $('enterStudio').onclick = () => {
   else $('change').focus({preventScroll:true});
 };
 $('showGuide').onclick = () => {
-  if (video) video.pause(); else yt?.pauseVideo?.();
+  stopSequence(); stopPlayer();
   showStep('flow'); $('toPromo').focus({preventScroll:true});
 };
 $('change').onclick = showSource;
@@ -409,12 +467,87 @@ $('onlineExample').onclick = () => {
   $('url').value = url;
   importLesson(() => DuoImport.fromUrl(url));
 };
-$('sample').onclick = () => importLesson(() => DuoImport.sample());
+
 $('toggleEn').onclick = () => { showEnglish = !showEnglish; visibility(); };
 $('togglePt').onclick = () => { showPortuguese = !showPortuguese; refreshCaptions(); };
 $('allowTranslation').onclick = () => {
   permittedPassage = phrases[selectedPhrase]?.text || DuoImport.textFor(lesson.cues, start, finish); refreshCaptions();
 };
+// Resolve only when the player actually reaches the end; downloads and buffering
+// can delay playback on slower connections.
+function stopPlayer(reason) {
+  if (run) run.finish(reason || new DOMException('Reprodução interrompida.', 'AbortError'));
+  if (video) video.pause(); else yt?.pauseVideo?.();
+  if (duration && !failed) setMode('selected');
+  showCurrent(-1, false);
+}
+function playOnce({signal} = {}) {
+  if (!ready || !duration || failed || signal?.aborted) return Promise.reject(new Error('Reprodução indisponível.'));
+  setMode('once');
+  return new Promise((resolve, reject) => {
+    const abort = () => stopPlayer();
+    let lastPosition = now(), lastProgress = performance.now();
+    const timer = setInterval(() => {
+      const position = now();
+      if (Math.abs(position-lastPosition) > .02) { lastPosition = position; lastProgress = performance.now(); }
+      if (performance.now()-lastProgress > 20000) stopPlayer(new Error('O vídeo não respondeu. Confira a conexão e tente novamente.'));
+    }, 1000);
+    run = {finish(error) {
+      run = null; clearInterval(timer); signal?.removeEventListener('abort',abort);
+      if (error) reject(error); else resolve();
+    }};
+    signal?.addEventListener('abort',abort,{once:true});
+    try { restart(); } catch (error) { stopPlayer(error); }
+  });
+}
+function stopSequence() {
+  sequence?.abort(); sequence = null;
+  $('playSequence').textContent = 'Ouvir sequência';
+}
+$('playSequence').onclick = async () => {
+  if (sequence) { stopSequence(); return; }
+  if (!received || !duration) return;
+  const current = new AbortController(); sequence = current;
+  $('playSequence').textContent = 'Parar sequência';
+  try {
+    for (const clip of received.clips.filter(item => item.a < duration)) {
+      if (current.signal.aborted) break;
+      applyClip(clip); say(clipName(clip)); await playOnce({signal:current.signal});
+    }
+  } catch (e) { if (e.name !== 'AbortError') say(e.message); }
+  finally { if (sequence === current) stopSequence(); }
+};
+$('sharePractice').onclick = () => DuoShare.present(lesson,saved);
+DuoPractice.init({
+  getSelection: () => duration && !failed && finish > start ? {
+    start, end:finish, text:phrases[selectedPhrase]?.text || DuoImport.textFor(lesson.cues,start,finish)
+  } : null,
+  playOnce, stop:() => { stopSequence(); stopPlayer(); }
+});
+DuoLibrary.init({onChoose:key=>importLesson(()=>DuoLibrary.load(key))});
+function displayInvitation() {
+  try {
+    invitation = DuoShare.read(location.href);
+    $('sharedInvite').hidden = !invitation;
+    if (!invitation) return;
+    const count = invitation.clips.length;
+    $('inviteInfo').textContent = invitation.title + ' · ' + count + (count === 1 ? ' trecho' : ' trechos');
+    $('acceptPractice').hidden = false;
+  } catch (e) {
+    invitation = null; $('sharedInvite').hidden = false; $('acceptPractice').hidden = true;
+    $('inviteInfo').textContent = e.message || 'Link de prática inválido.';
+  }
+}
+$('acceptPractice').onclick = async () => {
+  if (!invitation) return;
+  const item = invitation;
+  $('acceptPractice').disabled = true; $('inviteInfo').textContent = 'Abrindo a prática…';
+  try {
+    await importLesson(() => item.kind === 'library' ? DuoLibrary.load(item.source) : DuoImport.fromUrl(item.source), null, item);
+  } finally { $('acceptPractice').disabled = false; }
+};
+window.addEventListener('hashchange',displayInvitation);
+displayInvitation();
 $('url').value = 'https://youtu.be/' + DEFAULT_VIDEO;
 setInterval(tick, 80);
 showStep('flow'); visibility();

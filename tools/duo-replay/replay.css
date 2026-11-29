@@ -225,3 +225,10 @@ dialog::backdrop{background:#0b1c2bb3}
 .cue-fallback,
 .cue-list.hide-cue-text .cue-text { display: none; }
 .cue-list.hide-cue-text .cue-fallback { display: inline; }
+
+.clips-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.row .clip{min-width:0;overflow-wrap:anywhere}.row .clip>span:nth-child(2){overflow-wrap:anywhere;min-width:0}
+.rename-clip{flex:none;min-width:32px;min-height:32px;background:transparent;border:0;color:var(--navy);padding:4px;border-radius:5px;cursor:pointer}.rename-clip svg{width:16px;height:16px}
+.shared-invite{background:#fff4e9;border:1px solid #e5cbb3;border-radius:16px;margin-bottom:12px;padding:18px}.shared-invite p{margin:8px 0 12px}.received{border-color:#d3b396}.share-note{margin:8px 0;color:var(--muted);font-size:.9rem}
+.selection-actions{flex-wrap:wrap}
+@media(max-width:460px){.selection-actions{gap:4px}.selection-actions .small-button{font-size:.83rem;padding-inline:7px}.row{gap:4px}}

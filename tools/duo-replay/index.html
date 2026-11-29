@@ -10,6 +10,12 @@
 <link rel="stylesheet" href="replay.css">
 <script defer src="import.js"></script>
 <script defer src="phrases.js"></script>
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="share.css">
+<script defer src="library.js"></script>
+<script defer src="practice.js"></script>
+<script defer src="share.js"></script>
 <script defer src="replay.js"></script>
 </head>
 <body>
@@ -27,6 +33,7 @@
 </defs></svg>
 <header><nav><a href="/tools/" aria-label="Voltar ao catálogo Duo Tools"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções"></a><span class="nav-divider"></span><a class="catalog-link" href="/tools/">Duo Tools</a></nav></header>
 <main>
+<aside id="sharedInvite" class="shared-invite" hidden aria-labelledby="inviteTitle"><h2 id="inviteTitle">Prática compartilhada</h2><p id="inviteInfo" role="status"></p><button type="button" class="button primary" id="acceptPractice">Abrir prática</button></aside>
 <section id="flow" aria-labelledby="flowTitle">
 <div class="hero">
 <div class="hero-copy"><h1 id="flowTitle">Duo <em>Replay</em></h1><p class="lead">Inglês em vídeo,<br><strong>uma fala de cada vez.</strong></p><p class="summary">Escolha um vídeo, marque uma fala e escute de novo com a legenda em inglês e a tradução.</p></div>
@@ -34,10 +41,10 @@
 </div>
 <section class="walkthrough"><div class="walk-head"><h2>Como funciona</h2></div>
 <ol class="steps">
-<li><span class="step-icon coral"><svg><use href="#i-link"/></svg></span><div><h3>Importe um vídeo</h3><p>Use um vídeo com áudio original em inglês e legenda em inglês.</p></div></li>
+<li><span class="step-icon coral"><svg><use href="#i-link"/></svg></span><div><h3>Escolha um vídeo</h3><p>Abra uma aula pronta ou importe um vídeo em inglês com legenda.</p></div></li>
 <li><span class="step-icon sand"><svg><use href="#i-range"/></svg></span><div><h3>Escolha uma fala</h3><p>Toque em uma fala na lista. Se quiser, ajuste o início e o fim.</p></div></li>
-<li><span class="step-icon blue"><svg><use href="#i-cc"/></svg></span><div><h3>Ouça e confira</h3><p>Repita o trecho e confira o inglês e a tradução em português.</p></div></li>
-<li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>Guarde os trechos</h3><p>Monte sua lista para voltar às falas que merecem mais prática.</p></div></li>
+<li><span class="step-icon blue"><svg><use href="#i-cc"/></svg></span><div><h3>Pratique a fala</h3><p>Grave sua voz, faça um ditado ou ouça três vezes com pausas para repetir.</p></div></li>
+<li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>Guarde os trechos</h3><p>Dê nome aos trechos e compartilhe uma sequência para estudar.</p></div></li>
 </ol><div class="walk-footer"><button id="toPromo" class="button primary" type="button">Continuar</button></div></section>
 </section>
 <section id="promo" aria-labelledby="promoTitle" hidden>
@@ -59,7 +66,7 @@
 <div class="rangebox"><div class="rail"><div id="fill"></div></div><input id="a" type="range" min="0" max="1" step="0.1" value="0" aria-label="Marcador de início"><input id="b" type="range" min="0" max="1" step="0.1" value="1" aria-label="Marcador de fim"></div>
 <div class="time-point"><label for="to">Fim</label><input id="to" value="00:00" aria-label="Tempo de fim"><button id="markB" title="Marcar fim no ponto atual" aria-label="Marcar fim no ponto atual"><svg><use href="#i-pin"/></svg></button></div></div>
 <span id="end" class="sr"></span>
-<div class="selection-actions"><button id="preview" class="small-button" type="button"><svg><use href="#i-loop"/></svg>Repetir</button><button id="save" class="small-button accent" type="button"><svg><use href="#i-plus"/></svg>Adicionar trecho</button></div></fieldset>
+<div class="selection-actions"><button id="practiceBtn" class="small-button" type="button" disabled><svg aria-hidden="true"><use href="#i-sound"/></svg>Praticar</button><button id="preview" class="small-button" type="button"><svg><use href="#i-loop"/></svg>Repetir</button><button id="save" class="small-button accent" type="button"><svg><use href="#i-plus"/></svg>Adicionar trecho</button></div></fieldset>
 <button id="whole" class="link-btn" disabled type="button">Voltar ao vídeo inteiro</button><p id="message" role="status"></p></section></div>
 <section class="captions" aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legenda do trecho</h2></div><span id="captionRange" class="timestamp"></span></div>
 <div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
@@ -70,16 +77,21 @@
 <p class="cue-help" id="cueHelp">Toque em uma fala para ouvir o trecho e ver a tradução.</p>
 <div id="cueList" class="cue-list" role="group" aria-labelledby="cueTitle" aria-describedby="cueHelp"></div>
 </section>
-<section class="library" aria-labelledby="listTitle"><div class="card-title"><svg><use href="#i-list"/></svg><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div><div id="list"></div></section>
+<section class="library received" id="received" aria-labelledby="receivedTitle" hidden>
+<div class="clips-head"><div class="card-title"><svg aria-hidden="true"><use href="#i-list"/></svg><h2 id="receivedTitle">Prática recebida</h2></div>
+<button type="button" class="small-button" id="playSequence">Ouvir sequência</button></div>
+<div id="receivedList"></div></section>
+<section class="library" aria-labelledby="listTitle"><div class="clips-head"><div class="card-title"><svg><use href="#i-list"/></svg><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div><button id="sharePractice" class="small-button" type="button" hidden>Compartilhar prática</button></div><p class="share-note" id="shareNote" hidden></p><div id="list"></div></section>
 </section>
 </main>
 <dialog id="source" aria-labelledby="importTitle"><form id="loadForm">
 <div class="dialog-head"><h2 id="importTitle">Importar vídeo</h2><button id="close" class="dismiss" aria-label="Fechar" type="button">×</button></div>
 <p class="form-hint">Use um vídeo com áudio original e legenda em inglês.</p>
 <label for="url">Link do vídeo</label><input id="url" type="text" inputmode="url" value="https://youtu.be/_y9JuojAIg0" placeholder="Cole o endereço do vídeo" autocomplete="off" spellcheck="false">
-<div class="dialog-actions"><button id="importLink" class="button primary" type="submit">Importar link</button><button id="sample" type="button" class="link-btn">Usar aula de exemplo</button></div>
+<div class="dialog-actions"><button id="importLink" class="button primary" type="submit">Importar link</button></div>
 <button id="onlineExample" type="button" class="link-btn online-example">Testar link do YouTube com legenda aberta</button>
 <p id="invalid" role="alert"></p>
+<div id="lessonLibrary"></div>
 <details class="local-files"><summary>Adicionar uma legenda ou colar a transcrição</summary>
 <div><p class="form-hint">Se o link do YouTube não permitir verificar as legendas, mantenha o endereço acima e escolha a legenda em inglês. Você também pode selecionar um vídeo do aparelho.</p><label for="file">Arquivo de vídeo (opcional se houver link)</label><input type="file" id="file" accept="video/*">
 <label for="englishFile">Legenda em inglês (.srt ou .vtt)</label><input type="file" id="englishFile" accept=".srt,.vtt">

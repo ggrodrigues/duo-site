@@ -1,0 +1,71 @@
+{
+  "title": "Um pedido na cafeteria",
+  "kind": "media",
+  "id": "duo-everyday",
+  "videoUrl": "assets/sample/everyday.mp4",
+  "originalLanguage": "en",
+  "cues": [
+    {
+      "start": 0.24,
+      "end": 2.304,
+      "text": "Hi! What can I get for you?"
+    },
+    {
+      "start": 2.854,
+      "end": 5.118,
+      "text": "Could I have a coffee to go, please?"
+    },
+    {
+      "start": 5.668,
+      "end": 8.427,
+      "text": "Of course. What size would you like?"
+    },
+    {
+      "start": 8.977,
+      "end": 11.436,
+      "text": "A small one, please, with oat milk."
+    },
+    {
+      "start": 11.986,
+      "end": 13.007,
+      "text": "Anything else?"
+    },
+    {
+      "start": 13.557,
+      "end": 15.187,
+      "text": "That's all, thank you."
+    }
+  ],
+  "ptCues": [
+    {
+      "start": 0.24,
+      "end": 2.304,
+      "text": "Olá! O que você vai querer?"
+    },
+    {
+      "start": 2.854,
+      "end": 5.118,
+      "text": "Quero um café para viagem, por favor."
+    },
+    {
+      "start": 5.668,
+      "end": 8.427,
+      "text": "Claro. Qual tamanho você prefere?"
+    },
+    {
+      "start": 8.977,
+      "end": 11.436,
+      "text": "Um pequeno, por favor, com leite de aveia."
+    },
+    {
+      "start": 11.986,
+      "end": 13.007,
+      "text": "Mais alguma coisa?"
+    },
+    {
+      "start": 13.557,
+      "end": 15.187,
+      "text": "Só isso, obrigada."
+    }
+  ]
+}
