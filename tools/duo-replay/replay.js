@@ -28,8 +28,6 @@ function refreshCaptions() {
   const available = lesson && duration > 0;
   const english = available ? (phrases[selectedPhrase]?.text || DuoImport.textFor(lesson.cues, start, finish)) : '';
   const portuguese = available ? DuoImport.textFor(lesson.ptCues || [], start, finish) : '';
-  $('practiceBtn').disabled = !english || failed || finish <= start;
-  $('practiceBtn').title = available && !english ? 'Selecione um trecho com uma fala em inglês.' : '';
   $('captionRange').textContent = available ? fmt(start) + ' – ' + fmt(finish) : '';
   $('captionEn').textContent = english || (available ? 'Sem fala legendada neste intervalo.' : 'Selecione um trecho do vídeo.');
   $('captionPt').textContent = portuguese || '—';
@@ -98,16 +96,16 @@ function setMode(next, clipId = null) {
 }
 function setSelected(index) {
   const rows = $('cueList').children;
-  rows[selectedPhrase]?.setAttribute('aria-pressed', 'false');
+  rows[selectedPhrase]?.lastElementChild.setAttribute('aria-pressed', 'false');
   selectedPhrase = index;
-  rows[index]?.setAttribute('aria-pressed', 'true');
+  rows[index]?.lastElementChild.setAttribute('aria-pressed', 'true');
 }
 function showCurrent(index, playing) {
   if (index === livePhrase) return;
   const list = $('cueList'), rows = list.children;
-  rows[livePhrase]?.removeAttribute('aria-current');
+  rows[livePhrase]?.lastElementChild.removeAttribute('aria-current');
   livePhrase = index;
-  const row = rows[index];
+  const row = rows[index]?.lastElementChild;
   if (!row) return;
   row.setAttribute('aria-current', 'true');
   if (playing && playback === 'whole' && performance.now() > scrollHoldUntil && !list.contains(document.activeElement)) {
@@ -123,7 +121,11 @@ function renderPhrases() {
     const time = document.createElement('span'); time.className = 'cue-time'; time.textContent = fmt(phrase.start);
     const text = document.createElement('span'); text.className = 'cue-text'; text.lang = 'en'; text.textContent = phrase.text;
     const fallback = document.createElement('span'); fallback.className = 'cue-fallback'; fallback.textContent = 'Fala ' + (index + 1);
-    button.append(time,text,fallback); fragment.append(button);
+    button.append(time,text,fallback);
+    const row = document.createElement('div'); row.className = 'cue-pick-row';
+    const name = 'Fala ' + (index + 1);
+    row.append(studyFlow.checkbox({a:phrase.start,b:phrase.end,text:phrase.text,name},name),button);
+    fragment.append(row);
   });
   list.replaceChildren(fragment); livePhrase = -1;
   $('cueCount').textContent = phrases.length;
@@ -183,7 +185,7 @@ function renderList() {
   if (received) {
     $('playSequence').disabled = failed || !received.clips.some(clip => clip.a < duration);
     received.clips.forEach(clip => {
-      const row = document.createElement('div'); row.className = 'row'; row.append(clipButton(clip, true)); receivedList.append(row);
+      const row = document.createElement('div'); row.className = 'row'; row.append(studyFlow.checkbox(clip,clipName(clip)),clipButton(clip, true)); receivedList.append(row);
     });
   }
   if (!saved.length) {
@@ -196,7 +198,7 @@ function renderList() {
     rename.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
     rename.setAttribute('aria-label', 'Renomear ' + clipName(clip)); rename.title = 'Renomear';
     rename.onclick = () => DuoShare.rename(clipName(clip), name => {
-      clip.name = name; persist(); renderList();
+      clip.name = name; studyFlow.rename(clip); persist(); renderList();
       say(storageAvailable ? 'Nome do trecho salvo.' : 'Nome atualizado nesta sessão.');
       list.querySelectorAll('.rename-clip')[saved.indexOf(clip)]?.focus();
     }, rename);
@@ -204,16 +206,18 @@ function renderList() {
     del.setAttribute('aria-label', 'Excluir ' + clipName(clip));
     del.onclick = () => {
       if (active === clip.id) setMode('selected');
-      saved = saved.filter(c => c.id !== clip.id); persist(); renderList();
+      saved = saved.filter(c => c.id !== clip.id);
+      if (!saved.some(c => c.a === clip.a && c.b === clip.b)) studyFlow.pick(clip,false);
+      persist(); renderList();
       say(storageAvailable ? 'Trecho excluído.' : 'Trecho excluído apenas desta sessão.');
     };
-    row.append(clipButton(clip, false),rename,del); list.append(row);
+    row.append(studyFlow.checkbox(clip,clipName(clip)),clipButton(clip, false),rename,del); list.append(row);
   });
 }
 function reset(key) {
   DuoPractice.close(); stopSequence(); stopPlayer();
   ++generation; clearTimeout(slowTimer);
-  ready = false; duration = start = finish = 0; failed = false; phrases = []; selectedPhrase = -1; renderPhrases(); setMode('whole');
+  ready = false; duration = start = finish = 0; failed = false; phrases = []; selectedPhrase = -1; studyFlow.reset(); renderPhrases(); setMode('whole');
   if (yt) { yt.destroy?.(); yt = null; }
   if (video) { video.pause(); video.removeAttribute('src'); video.load(); video = null; }
   if (localUrl) { URL.revokeObjectURL(localUrl); localUrl = null; }
@@ -228,7 +232,7 @@ function reset(key) {
 }
 function fail(message) {
   run?.finish(new Error(message)); stopSequence();
-  failed = true; setMode('whole'); $('cueSection').hidden = true; $('editing').disabled = true; renderList(); say(message);
+  failed = true; studyFlow.returnToSelection(); setMode('whole'); $('cueSection').hidden = true; $('editing').disabled = true; renderList(); say(message);
 }
 function play() {
   if (video) {
@@ -261,7 +265,7 @@ function tick() {
     DuoImport.fitDuration(lesson, d);
     phrases = DuoPhrases.build(lesson.cues, d);
     if (!phrases.length) { fail('Nenhuma fala da legenda está dentro da duração deste vídeo. Confira se a legenda corresponde ao vídeo.'); return; }
-    renderPhrases();
+    studyFlow.mediaReady(); renderPhrases();
     $('a').max = $('b').max = d; $('editing').disabled = false;
     const firstShared = received?.clips.find(clip => clip.a < duration);
     if (firstShared) {
@@ -287,6 +291,10 @@ function tick() {
         Math.abs(t-pendingSeek.previous) < age/1000 + 0.45 && age < 1500)) return;
     if (playing) pendingSeek = null;
   }
+  if (studyFlow.studying && !studyFlow.watching && playing && playback === 'selected') {
+    setMode('once');
+    if (t < start || t >= finish) { restart(); return; }
+  }
   if (playing && t >= finish && playback === 'once') { finishOnce(); return; }
   if (playing && t >= finish && playback === 'loop' && performance.now() - lastSeek > (video ? 60 : 120)) { restart(); return; }
   const index = DuoPhrases.at(phrases,t);
@@ -301,6 +309,7 @@ function finishOnce() {
 function onEnded() {
   if (playback === 'loop') restart();
   else if (playback === 'once') finishOnce();
+  else if (playback === 'whole' && studyFlow.watching) studyFlow.finishWhole();
 }
 let apiPromise;
 function youtubeAPI() {
@@ -379,7 +388,8 @@ $('preview').onclick = () => repeat(null);
 $('whole').onclick = () => { setMode('whole'); say(''); play(); };
 $('save').onclick = () => {
   const n = saved.reduce((m,c) => Math.max(m,c.number),0)+1;
-  saved.push({id:crypto.randomUUID(),number:n,a:start,b:finish}); persist(); renderList();
+  const clip = {id:crypto.randomUUID(),number:n,a:start,b:finish};
+  saved.push(clip); studyFlow.pick(clip,true); persist(); renderList();
   say(storageAvailable ? 'Trecho ' + n + ' salvo neste navegador.' : 'Trecho adicionado apenas nesta sessão. O navegador bloqueou o armazenamento.');
 };
 function showStep(id) {
@@ -387,7 +397,7 @@ function showStep(id) {
   window.scrollTo(0, 0);
 }
 function showSource() {
-  stopSequence(); stopPlayer();
+  studyFlow.returnToSelection();
   $('invalid').textContent = '';
   for (const field of ['file','englishFile','portugueseFile']) $(field).value = '';
   $('englishTranscript').value = '';
@@ -443,7 +453,7 @@ $('enterStudio').onclick = () => {
   else $('change').focus({preventScroll:true});
 };
 $('showGuide').onclick = () => {
-  stopSequence(); stopPlayer();
+  studyFlow.returnToSelection();
   showStep('flow'); $('toPromo').focus({preventScroll:true});
 };
 $('change').onclick = showSource;
@@ -520,11 +530,14 @@ $('playSequence').onclick = async () => {
 $('sharePractice').onclick = () => DuoShare.present(lesson,saved);
 DuoPractice.init({
   formatTime: fmt,
-  getSelection: () => duration && !failed && finish > start ? {
-    start, end:finish, text:phrases[selectedPhrase]?.text || DuoImport.textFor(lesson.cues,start,finish)
-  } : null,
+  getSelection: () => {
+    const unit = studyFlow.selection;
+    return studyFlow.studying && unit && !failed ? {start:unit.a,end:unit.b,text:unit.text} : null;
+  },
+  onResult: studyFlow.record,
   playOnce, stop:() => { stopSequence(); stopPlayer(); }
 });
+studyFlow.init();
 DuoLibrary.init({onChoose:key=>importLesson(()=>DuoLibrary.load(key))});
 function displayInvitation() {
   try {

@@ -1,11 +1,13 @@
-#practiceDialog {
-  max-height: min(92dvh, 48rem);
-  width: min(96vw, 560px);
-  overflow-y: auto;
+#studyPractice {
+  min-width: 0;
+  border: 1px solid var(--rule,#d6dce0);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
   padding: clamp(15px, 3vw, 25px);
   color: var(--ink,#102c43);
 }
-#practiceDialog .practice-meta {
+#studyPractice .practice-meta {
   margin: 5px 0;
   color: var(--muted,#52616c);
   font-size:.9rem;
@@ -37,8 +39,8 @@
   border-color:#c7d3db;
   box-shadow:0 2px 4px #14364b12;
 }
-#practiceDialog section>p { color:var(--muted,#4a6070); }
-#practiceDialog label { display:block; font-weight:680; margin:8px 0 5px; }
+#studyPractice section>p { color:var(--muted,#4a6070); }
+#studyPractice label { display:block; font-weight:680; margin:8px 0 5px; }
 .practice-bar,.practice-foot {
   display:flex;
   align-items:center;
@@ -112,11 +114,13 @@
   font-weight:700;
   color:#fff;
 }
-.practice-dictating #practiceDialog::backdrop { background:#183143; }
-.practice-dictating :is(#captionEn,#captionPt,#cueList) { visibility:hidden; }
+.practice-dictating :is(#captionEn,#captionPt,#cueList,[data-dictation-answer]) { visibility:hidden; }
 @media(max-width:440px){
-  #practiceDialog { padding:14px; }
+  #studyPractice { padding:14px; }
   .practice-modes { gap:1px; }
   .practice-modes button { font-size:.86rem; min-height:44px; }
   .practice-bar .button { font-size:.91rem; min-height:44px; padding-inline:10px; }
 }
+
+#studyPractice h2 { font-size:1.25rem; }
+.practice-dictating #media video::cue { color:transparent; background:transparent; text-shadow:none; }

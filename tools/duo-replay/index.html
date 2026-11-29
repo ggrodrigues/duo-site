@@ -16,6 +16,9 @@
 <script defer src="library.js"></script>
 <script defer src="practice.js"></script>
 <script defer src="share.js"></script>
+<link rel="stylesheet" href="steps.css">
+<script defer src="session.js"></script>
+<script defer src="workflow.js"></script>
 <script defer src="replay.js"></script>
 </head>
 <body>
@@ -36,15 +39,14 @@
 <aside id="sharedInvite" class="shared-invite" hidden aria-labelledby="inviteTitle"><h2 id="inviteTitle">Prática compartilhada</h2><p id="inviteInfo" role="status"></p><button type="button" class="button primary" id="acceptPractice">Abrir prática</button></aside>
 <section id="flow" aria-labelledby="flowTitle">
 <div class="hero">
-<div class="hero-copy"><h1 id="flowTitle">Duo <em>Replay</em></h1><p class="lead">Inglês em vídeo,<br><strong>uma fala de cada vez.</strong></p><p class="summary">Escolha um vídeo, marque uma fala e escute de novo com a legenda em inglês e a tradução.</p></div>
+<div class="hero-copy"><h1 id="flowTitle">Duo <em>Replay</em></h1><p class="lead">Inglês em vídeo,<br><strong>uma fala de cada vez.</strong></p><p class="summary">Escolha o que estudar, pratique as falas em inglês e confira sua nota no ditado.</p></div>
 <div class="hero-art"><img src="replay-cover.webp" alt="" fetchpriority="high"></div>
 </div>
 <section class="walkthrough"><div class="walk-head"><h2>Como funciona</h2></div>
 <ol class="steps">
-<li><span class="step-icon coral"><svg><use href="#i-link"/></svg></span><div><h3>Escolha um vídeo</h3><p>Abra uma aula pronta ou importe um vídeo em inglês com legenda.</p></div></li>
-<li><span class="step-icon sand"><svg><use href="#i-range"/></svg></span><div><h3>Escolha uma fala</h3><p>Toque em uma fala na lista. Se quiser, ajuste o início e o fim.</p></div></li>
-<li><span class="step-icon blue"><svg><use href="#i-cc"/></svg></span><div><h3>Pratique a fala</h3><p>Grave sua voz, faça um ditado ou ouça três vezes com pausas para repetir.</p></div></li>
-<li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>Guarde os trechos</h3><p>Dê nome aos trechos e compartilhe uma sequência para estudar.</p></div></li>
+<li><span class="step-icon coral"><svg><use href="#i-range"/></svg></span><div><h3>1. Escolher</h3><p>Importe um vídeo e escolha se quer estudar tudo ou só alguns trechos.</p></div></li>
+<li><span class="step-icon sand"><svg><use href="#i-sound"/></svg></span><div><h3>2. Estudar</h3><p>Ouça as falas, grave sua voz e tente escrever o que ouviu.</p></div></li>
+<li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>3. Ver o resultado</h3><p>Veja sua nota no ditado e escolha quais falas quer praticar de novo.</p></div></li>
 </ol><div class="walk-footer"><button id="toPromo" class="button primary" type="button">Continuar</button></div></section>
 </section>
 <section id="promo" aria-labelledby="promoTitle" hidden>
@@ -57,24 +59,37 @@
 </section>
 <section id="studio" aria-labelledby="studioTitle" hidden>
 <div class="studio-heading"><div><h1 id="studioTitle">Duo <em>Replay</em></h1></div><div class="top-actions"><button id="showGuide" class="guide-btn" type="button"><svg><use href="#i-book"/></svg>Guia</button><button id="change" class="button primary" type="button"><svg><use href="#i-link"/></svg>Importar vídeo</button></div></div>
+<nav class="stepper" aria-label="Etapas da sessão">
+<button type="button" data-step="select" aria-current="step"><span class="step-number">1</span><span class="step-copy"><strong>Escolher</strong><small>Conteúdo da sessão</small></span></button>
+<button type="button" data-step="study" disabled><span class="step-number">2</span><span class="step-copy"><strong>Estudar</strong><small>Prática por fala</small></span></button>
+<button type="button" data-step="results" disabled><span class="step-number">3</span><span class="step-copy"><strong>Resultado</strong><small>Nota e revisão</small></span></button>
+</nav>
 <h2 id="videoTitle" class="video-title"></h2>
 <a id="sourceCredit" hidden class="credit" target="_blank" rel="noopener noreferrer"></a>
-<div class="workspace">
+<section id="selectStep" aria-labelledby="selectTitle">
+<div class="step-intro"><h2 id="selectTitle" tabindex="-1">O que você quer estudar?</h2></div>
+<div class="scope-options" role="group" aria-label="Conteúdo a estudar">
+<button type="button" id="scopeClips" class="scope-option" aria-pressed="true"><strong>Trechos selecionados</strong><small>Marque falas da lista ou crie um trecho no player.</small></button>
+<button type="button" id="scopeAll" class="scope-option" aria-pressed="false"><strong>Vídeo inteiro</strong><small>Estude todas as falas, na ordem do vídeo.</small></button>
+</div></section>
+<section id="studyStep" aria-labelledby="studyTitle" hidden><div class="step-intro"><h2 id="studyTitle" tabindex="-1">Estude as falas</h2></div>
+<div class="study-nav"><button type="button" class="small-button" id="prevUnit">Anterior</button><div class="study-position"><strong id="unitPosition"></strong><small id="unitName"></small></div><button type="button" class="small-button" id="nextUnit">Próximo</button></div></section>
+<div class="workspace" id="lessonStage">
 <div class="video-panel"><section class="screen" aria-label="Player de vídeo"><div id="media"></div><div class="transport"><span id="mode">Vídeo inteiro</span><span id="clock">00:00 / —</span></div></section>
-<section class="editor" aria-label="Selecionar trecho"><fieldset id="editing" disabled><legend class="sr">Selecionar trecho</legend>
+<section class="editor" id="setupEditing" aria-label="Selecionar trecho"><fieldset id="editing" disabled><legend class="sr">Selecionar trecho</legend>
 <div class="timeline"><div class="time-point"><label for="from">Início</label><input id="from" value="00:00" aria-label="Tempo de início"><button id="markA" title="Marcar início no ponto atual" aria-label="Marcar início no ponto atual"><svg><use href="#i-pin"/></svg></button></div>
 <div class="rangebox"><div class="rail"><div id="fill"></div></div><input id="a" type="range" min="0" max="1" step="0.1" value="0" aria-label="Marcador de início"><input id="b" type="range" min="0" max="1" step="0.1" value="1" aria-label="Marcador de fim"></div>
 <div class="time-point"><label for="to">Fim</label><input id="to" value="00:00" aria-label="Tempo de fim"><button id="markB" title="Marcar fim no ponto atual" aria-label="Marcar fim no ponto atual"><svg><use href="#i-pin"/></svg></button></div></div>
 <span id="end" class="sr"></span>
-<div class="selection-actions"><button id="practiceBtn" class="small-button" type="button" disabled><svg aria-hidden="true"><use href="#i-sound"/></svg>Praticar</button><button id="preview" class="small-button" type="button"><svg><use href="#i-loop"/></svg>Repetir</button><button id="save" class="small-button accent" type="button"><svg><use href="#i-plus"/></svg>Adicionar trecho</button></div></fieldset>
-<button id="whole" class="link-btn" disabled type="button">Voltar ao vídeo inteiro</button><p id="message" role="status"></p></section></div>
-<section class="captions" aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legenda do trecho</h2></div><span id="captionRange" class="timestamp"></span></div>
+<div class="selection-actions"><button id="preview" class="small-button" type="button"><svg><use href="#i-loop"/></svg>Repetir</button><button id="save" class="small-button accent" type="button"><svg><use href="#i-plus"/></svg>Adicionar trecho</button></div></fieldset>
+<button id="whole" class="link-btn" disabled type="button">Voltar ao vídeo inteiro</button></section><button type="button" class="link-btn" id="watchAll" hidden>Assistir ao vídeo inteiro</button><p id="message" role="status"></p></div>
+<section class="captions" id="setupCaptions" data-dictation-answer aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legenda do trecho</h2></div><span id="captionRange" class="timestamp"></span></div>
 <div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
 <div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p><button id="allowTranslation" hidden type="button" class="small-button">Enviar o trecho ao MyMemory para tradução</button></div>
-</section></div>
-<section id="cueSection" class="transcript" aria-labelledby="cueTitle" hidden>
+</section><div id="studyPractice" hidden></div></div>
+<div id="selectTools"><div id="clipTools"><section id="cueSection" class="transcript" aria-labelledby="cueTitle" hidden>
 <div class="card-title"><svg aria-hidden="true"><use href="#i-sound"/></svg><h2 id="cueTitle">Falas do vídeo</h2><span id="cueCount" class="cue-count">0</span></div>
-<p class="cue-help" id="cueHelp">Toque em uma fala para ouvir o trecho e ver a tradução.</p>
+<p class="cue-help" id="cueHelp">Marque as falas que quer estudar. Toque no texto para ouvir antes de escolher.</p>
 <div id="cueList" class="cue-list" role="group" aria-labelledby="cueTitle" aria-describedby="cueHelp"></div>
 </section>
 <section class="library received" id="received" aria-labelledby="receivedTitle" hidden>
@@ -82,6 +97,14 @@
 <button type="button" class="small-button" id="playSequence">Ouvir sequência</button></div>
 <div id="receivedList"></div></section>
 <section class="library" aria-labelledby="listTitle"><div class="clips-head"><div class="card-title"><svg><use href="#i-list"/></svg><h2 id="listTitle">Meus trechos</h2><span id="count">0</span></div><button id="sharePractice" class="small-button" type="button" hidden>Compartilhar prática</button></div><p class="share-note" id="shareNote" hidden></p><div id="list"></div></section>
+</div><div class="step-footer"><span id="scopeSummary" role="status"></span><button id="startStudy" type="button" class="button primary" disabled>Começar estudo</button></div></div>
+<div id="studyTools" hidden>
+<div class="step-footer"><button type="button" class="link-btn" id="editSelection">Voltar à seleção</button><button type="button" class="button primary" id="seeResult">Ver meu resultado</button></div></div>
+<section id="resultStep" aria-labelledby="resultTitle" hidden><div class="step-intro"><h2 id="resultTitle" tabindex="-1">Seu resultado</h2></div>
+<div class="grade-card"><div class="grade-value" id="gradeValue"></div><div class="grade-copy"><h3>Nota do ditado</h3><p id="gradeExplain"></p></div></div>
+<div class="result-stats"><div><strong id="completedUnits"></strong><span>Trechos praticados</span></div><div><strong id="answeredUnits"></strong><span>Ditados respondidos</span></div><div><strong id="voiceUnits"></strong><span>Trechos com voz comparada</span></div></div>
+<h3>Resultado por trecho</h3><div id="resultRows"></div>
+<div class="step-footer"><button type="button" class="link-btn" id="changeSelection">Alterar seleção</button><button type="button" class="button primary" id="continueStudy">Continuar estudo</button></div></section>
 </section>
 </main>
 <dialog id="source" aria-labelledby="importTitle"><form id="loadForm">

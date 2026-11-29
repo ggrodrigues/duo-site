@@ -1,19 +1,20 @@
 'use strict';
 
 window.DuoPractice = (() => {
-  let host, dialog, clip, section = 'voice', task, voiceUrl, recorder, stream;
+  let host, panelRoot, clip, section = 'voice', task, voiceUrl, recorder, stream;
   let micRequest = 0, clockTimer = 0, savedAnswer = '', disclosed = false;
-  const $ = id => dialog.querySelector('#' + id);
+  const $ = id => panelRoot.querySelector('#' + id);
   const cancelled = () => new DOMException('Exercício interrompido', 'AbortError');
 
   function init(adapter) {
-    if (dialog) return;
+    if (panelRoot) return;
+    panelRoot = document.getElementById('studyPractice');
+    if (!panelRoot) throw new Error('A seção de prática não está disponível.');
     host = adapter;
-    dialog = document.createElement('dialog');
-    dialog.id = 'practiceDialog';
-    dialog.setAttribute('aria-labelledby', 'practiceTitle');
-    dialog.innerHTML = `
-      <div class="dialog-head"><h2 id="practiceTitle">Praticar o trecho</h2><button id="practiceClose" class="dismiss" type="button" aria-label="Fechar prática">×</button></div>
+    panelRoot.hidden = true;
+    panelRoot.setAttribute('aria-labelledby', 'practiceTitle');
+    panelRoot.innerHTML = `
+      <h2 id="practiceTitle">Praticar esta fala</h2>
       <p id="practiceTime" class="practice-meta"></p>
       <div class="practice-modes" role="group" aria-label="Escolha o exercício">
         <button type="button" data-exercise="voice" aria-pressed="true">Pronúncia</button>
@@ -23,7 +24,7 @@ window.DuoPractice = (() => {
       <section data-panel="voice" aria-label="Pronúncia">
         <p>Ouça o original, grave sua voz e compare as duas versões.</p>
         <div class="practice-bar"><button id="voiceOriginal" class="button secondary" type="button">Ouvir original</button><button id="voiceRecord" class="button primary" type="button">Gravar minha voz</button></div>
-        <p class="practice-meta">A gravação fica no aparelho até você fechar a prática.</p>
+        <p class="practice-meta">A gravação fica neste aparelho e é descartada ao sair desta fala.</p>
         <div id="voiceResult" hidden>
           <label for="voiceAudio">Minha gravação</label><audio id="voiceAudio" controls preload="metadata"></audio>
           <button id="voiceCompare" class="button primary" type="button">Ouvir original e minha voz</button>
@@ -31,12 +32,13 @@ window.DuoPractice = (() => {
       </section>
       <section data-panel="dictation" aria-label="Ditado" hidden>
         <p>Ouça o trecho e escreva o que entendeu em inglês.</p>
+        <p id="dictPlayerHint" class="practice-meta" hidden>Se aparecer legenda dentro do vídeo do YouTube, desligue CC no player para praticar de ouvido.</p>
         <div class="practice-bar"><button id="dictListen" class="button secondary" type="button">Ouvir o trecho</button></div>
         <label for="dictInput">Sua resposta</label>
         <textarea id="dictInput" rows="3" lang="en" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
         <div class="practice-bar"><button id="dictCheck" class="button primary" type="button">Conferir palavras</button><button id="dictReveal" class="button secondary" type="button" aria-expanded="false" aria-controls="dictSolution">Revelar original</button></div>
         <p id="dictSolution" lang="en" hidden></p>
-        <div id="dictFeedback" hidden><p id="dictScore"></p><ul id="dictWords" aria-label="Resultado por palavra"></ul></div>
+        <div id="dictFeedback" hidden><p id="dictScore"></p><p class="practice-meta">✓ Correta · − Faltou · + A mais</p><ul id="dictWords" aria-label="Resultado por palavra"></ul></div>
       </section>
       <section data-panel="shadow" aria-label="Repetição guiada" hidden>
         <p>Ouça e repita em voz alta. A cada rodada, você tem um silêncio da mesma duração do trecho para falar.</p>
@@ -45,12 +47,7 @@ window.DuoPractice = (() => {
       </section>
       <div class="practice-foot"><span id="practiceStatus" role="status"></span><span id="practiceClock" aria-hidden="true"></span>
       <button id="practiceStop" class="link-btn" type="button" hidden>Interromper</button></div>`;
-    document.body.append(dialog);
-    document.getElementById('practiceBtn').addEventListener('click', open);
-    $('practiceClose').onclick = close;
-    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
-    dialog.addEventListener('close', cleanup);
-    dialog.querySelectorAll('[data-exercise]').forEach(button => {
+    panelRoot.querySelectorAll('[data-exercise]').forEach(button => {
       button.onclick = () => choose(button.dataset.exercise);
     });
     $('practiceStop').onclick = () => cancelWork(true);
@@ -64,7 +61,7 @@ window.DuoPractice = (() => {
     $('dictInput').oninput = () => { savedAnswer = $('dictInput').value; $('dictFeedback').hidden = true; };
     $('shadowStart').onclick = shadow;
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && dialog.open) cancelWork(true);
+      if (document.hidden && clip) cancelWork(true);
     });
     window.addEventListener('pagehide', close);
   }
@@ -73,8 +70,10 @@ window.DuoPractice = (() => {
       String(Math.floor(seconds % 60)).padStart(2, '0');
   }
   function open() {
-    if (!dialog || dialog.open) return;
+    if (!panelRoot) return;
     const selection = host.getSelection();
+    const nextSection = clip ? section : 'voice';
+    close();
     if (!selection || !Number.isFinite(selection.start) || !Number.isFinite(selection.end) ||
         selection.end <= selection.start || !selection.text?.trim()) return;
     host.stop();
@@ -82,17 +81,14 @@ window.DuoPractice = (() => {
     $('practiceTime').textContent = host.formatTime(clip.start) + ' – ' + host.formatTime(clip.end);
     $('dictInput').value = savedAnswer = '';
     $('dictFeedback').hidden = true;
+    $('dictPlayerHint').hidden = !document.querySelector('#media iframe');
     reveal(false);
-    dialog.showModal();
-    choose('voice', true);
+    panelRoot.hidden = false;
+    choose(nextSection, true);
   }
   function close() {
-    if (!dialog?.open) return;
-    cleanup();
-    dialog.close();
-  }
-  function cleanup() {
-    if (!clip) return;
+    if (!panelRoot || !clip) return;
+    panelRoot.hidden = true;
     cancelWork(false);
     releaseAudio();
     document.body.classList.remove('practice-dictating');
@@ -103,11 +99,11 @@ window.DuoPractice = (() => {
   }
   function choose(name, first = false) {
     if (!first && section === name) return;
-    cancelWork(false);
+    if (!first) cancelWork(false);
     section = name;
     document.body.classList.toggle('practice-dictating', section === 'dictation');
-    dialog.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
-    dialog.querySelectorAll('[data-exercise]').forEach(button =>
+    panelRoot.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
+    panelRoot.querySelectorAll('[data-exercise]').forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.exercise === name)));
     status('');
   }
@@ -128,14 +124,17 @@ window.DuoPractice = (() => {
     if (announce && running) status('Exercício interrompido.');
     highlight(-1);
   }
-  async function run(action, completed) {
+  async function run(action, completed, resultType) {
     cancelWork(false);
     const controller = new AbortController();
     task = controller;
     $('practiceStop').hidden = false;
     try {
       await action(controller.signal);
-      if (task === controller) status(completed);
+      if (task === controller) {
+        status(completed);
+        if (resultType) host.onResult?.({type:resultType});
+      }
     } catch (error) {
       if (task === controller && error?.name !== 'AbortError')
         status(error?.message || 'A reprodução falhou. Tente ouvir o trecho novamente.');
@@ -175,7 +174,7 @@ window.DuoPractice = (() => {
     const request = ++micRequest;
     try {
       const granted = await navigator.mediaDevices.getUserMedia({audio:true, video:false});
-      if (request !== micRequest || !dialog.open) { granted.getTracks().forEach(track => track.stop()); return; }
+      if (request !== micRequest || !clip) { granted.getTracks().forEach(track => track.stop()); return; }
       stream = granted; micPending = false;
       const device = new MediaRecorder(stream);
       recorder = device;
@@ -235,38 +234,64 @@ window.DuoPractice = (() => {
       if (signal.aborted) throw cancelled();
       status('Comparando: agora, sua gravação.');
       await playRecording(signal);
-    }, 'Comparação concluída.');
+    }, 'Comparação concluída.', 'voice');
   }
   function tokens(str) {
     const words = str.match(/[\p{L}\p{N}]+(?:['’‘][\p{L}\p{N}]+)*/gu) || [];
     return words.map(raw => ({raw, key:raw.toLowerCase().replace(/[’‘]/g, "'")}));
   }
-  // Use a longest-common-subsequence alignment so one omitted word does not shift every later result.
+  // Hirschberg's algorithm recovers the exact word alignment with linear working memory.
   function alignment(expected, actual) {
-    const n = expected.length, m = actual.length, result = [];
-    let i = 0, j = 0;
-    if ((n + 1) * (m + 1) > 1500000) {
-      // Large passages: align by nearby words with bounded memory.
-      while (i < n && j < m) {
-        if (expected[i].key === actual[j].key) { result.push(['ok', expected[i++].raw]); j++; continue; }
-        const look = actual.slice(j + 1, j + 12).findIndex(w => w.key === expected[i].key);
-        if (look >= 0) { result.push(['extra', actual[j++].raw]); continue; }
-        result.push(['missing', expected[i++].raw]);
+    const result = [];
+    function row(a, b, c, d, backwards) {
+      const width = d - c, scores = new Uint32Array(width + 1);
+      for (let k = 0; k < b - a; k++) {
+        const word = expected[backwards ? b - k - 1 : a + k].key;
+        let diagonal = 0;
+        for (let j = 1; j <= width; j++) {
+          const previous = scores[j];
+          scores[j] = word === actual[backwards ? d - j : c + j - 1].key
+            ? diagonal + 1 : Math.max(previous, scores[j - 1]);
+          diagonal = previous;
+        }
       }
-    } else {
-      const stride = m + 1, lengths = new Uint32Array((n + 1) * stride);
-      for (let a = n - 1; a >= 0; a--)
-        for (let b = m - 1; b >= 0; b--)
-          lengths[a * stride + b] = expected[a].key === actual[b].key ? 1 + lengths[(a+1)*stride+b+1] :
-            Math.max(lengths[(a+1)*stride+b], lengths[a*stride+b+1]);
-      while (i < n && j < m) {
-        if (expected[i].key === actual[j].key) { result.push(['ok', expected[i++].raw]); j++; }
-        else if (lengths[(i+1)*stride+j] >= lengths[i*stride+j+1]) result.push(['missing',expected[i++].raw]);
-        else result.push(['extra',actual[j++].raw]);
-      }
+      return scores;
     }
-    while (i < n) result.push(['missing',expected[i++].raw]);
-    while (j < m) result.push(['extra',actual[j++].raw]);
+    function split(a, mid, b, c, d) {
+      const left = row(a, mid, c, d, false), right = row(mid, b, c, d, true);
+      let best = -1, index = c;
+      for (let j = c; j <= d; j++) {
+        const score = left[j - c] + right[d - j];
+        if (score > best) { best = score; index = j; }
+      }
+      return index;
+    }
+    function align(a, b, c, d) {
+      while (a < b && c < d && expected[a].key === actual[c].key) {
+        result.push(['ok', expected[a++].raw]); c++;
+      }
+      const endB = b;
+      while (a < b && c < d && expected[b-1].key === actual[d-1].key) { b--; d--; }
+      if (a === b) {
+        for (let i = c; i < d; i++) result.push(['extra', actual[i].raw]);
+      } else if (c === d) {
+        for (let i = a; i < b; i++) result.push(['missing', expected[i].raw]);
+      } else if (b - a === 1) {
+        let matched = false;
+        for (let i = c; i < d; i++) {
+          if (!matched && expected[a].key === actual[i].key) {
+            result.push(['ok', expected[a].raw]); matched = true;
+          } else result.push(['extra', actual[i].raw]);
+        }
+        if (!matched) result.push(['missing', expected[a].raw]);
+      } else {
+        const mid = Math.floor((a + b) / 2), cut = split(a, mid, b, c, d);
+        align(a, mid, c, cut);
+        align(mid, b, cut, d);
+      }
+      for (let i = b; i < endB; i++) result.push(['ok', expected[i].raw]);
+    }
+    align(0, expected.length, 0, actual.length);
     return result;
   }
   function reveal(show) {
@@ -290,8 +315,12 @@ window.DuoPractice = (() => {
     }
     const correct = diff.filter(([k]) => k === 'ok').length;
     $('dictWords').replaceChildren(list); $('dictFeedback').hidden = false;
-    $('dictScore').textContent = '✓ Correta  ·  − Faltou  ·  + A mais';
-    status(correct + ' de ' + expected.length + ' palavras do original na ordem correta.');
+    const total = expected.length, extra = actual.length - correct;
+    const percent = Math.round(100 * correct / (total + extra));
+    $('dictScore').textContent = correct + ' acerto(s) ÷ (' + total + ' do original + ' +
+      extra + ' a mais) = ' + percent + '%.';
+    status('Ditado concluído com ' + percent + '% de acerto.');
+    host.onResult?.({type:'dictation', correct, total, extra});
   }
   function highlight(i) {
     [...$('shadowRounds').children].forEach((li, index) => {
@@ -320,7 +349,7 @@ window.DuoPractice = (() => {
         status('Rodada ' + (i+1) + ' de 3. Sua vez de falar.');
         await quietGap(ms, signal);
       }
-    }, 'As três rodadas terminaram.');
+    }, 'As três rodadas terminaram.', 'shadow');
   }
-  return {init,close};
+  return {init,open,close};
 })();
