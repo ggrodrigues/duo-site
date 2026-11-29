@@ -79,7 +79,7 @@ window.DuoPractice = (() => {
         selection.end <= selection.start || !selection.text?.trim()) return;
     host.stop();
     clip = {...selection};
-    $('practiceTime').textContent = time(clip.start) + ' – ' + time(clip.end);
+    $('practiceTime').textContent = host.formatTime(clip.start) + ' – ' + host.formatTime(clip.end);
     $('dictInput').value = savedAnswer = '';
     $('dictFeedback').hidden = true;
     reveal(false);

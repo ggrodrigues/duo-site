@@ -519,6 +519,7 @@ $('playSequence').onclick = async () => {
 };
 $('sharePractice').onclick = () => DuoShare.present(lesson,saved);
 DuoPractice.init({
+  formatTime: fmt,
   getSelection: () => duration && !failed && finish > start ? {
     start, end:finish, text:phrases[selectedPhrase]?.text || DuoImport.textFor(lesson.cues,start,finish)
   } : null,
