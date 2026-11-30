@@ -29,11 +29,13 @@ const studyFlow = (() => {
   }
   function asUnit(clip) {
     if (!Number.isFinite(clip?.a) || !Number.isFinite(clip.b) || clip.a < 0) return null;
+    const rec = lesson.recommendation;
+    if (rec && lesson.captionCoverage !== 'full' && (clip.a < rec.a || clip.b > rec.b)) return null;
     const a = clip.a, b = Math.min(clip.b, duration);
     if (b <= a) return null;
     const exact = available.get(interval({a,b}));
     const text = exact?.text || clip.text || DuoImport.textFor(lesson.cues, a, b);
-    if (typeof text !== 'string' || !text.trim()) return null;
+    if (!DuoPhrases.hasSpeech(text)) return null;
     const name = clip.name || exact?.name || (clip.number ? 'Trecho ' + clip.number : 'Trecho personalizado');
     return {a,b,text,name};
   }
@@ -181,7 +183,10 @@ const studyFlow = (() => {
   function showSegment(focus = true) {
     if (!lesson) return;
     setPhase('segment',focus);
-    if (!failed && duration) setMode('whole');
+    if (!failed && duration) {
+      setMode(lesson.recommendation || received ? 'selected' : 'whole');
+      if (lesson.recommendation || received) positionSelection();
+    }
   }
   function openUnit(index) {
     if (!session || !units[index]) return;
@@ -189,7 +194,7 @@ const studyFlow = (() => {
     session.go(index);
     const unit = units[index];
     applyClip(unit); setMode('selected');
-    if (video) video.currentTime = start; else yt?.seekTo?.(start, true);
+    positionSelection();
     $('unitPosition').textContent = 'Trecho ' + (index + 1) + ' de ' + units.length;
     $('unitName').textContent = unit.name + ' · ' + fmt(start) + ' – ' + fmt(finish);
     render(); DuoPractice.open();

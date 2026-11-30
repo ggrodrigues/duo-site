@@ -80,7 +80,8 @@ window.DuoRecommendations = (() => {
         const icon = element('span', 'rec-play'); icon.setAttribute('aria-hidden', 'true');
         const text = element('span', 'rec-copy');
         const title = element('strong', '', item.title);
-        const meta = element('small', '', [item.publisher, item.topic, item.level, durationLabel(item.end - item.start)].filter(Boolean).join(' · '));
+        const meta = element('small', '', [item.publisher, item.topic, item.level, durationLabel(item.end - item.start),
+          item.captionCoverage === 'full' ? 'Legenda do vídeo' : 'Legenda do trecho'].filter(Boolean).join(' · '));
         text.append(title, meta); select.append(icon, text); row.append(select); rows.append(row);
         select.addEventListener('click', async () => {
           if (picking) return;

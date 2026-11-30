@@ -97,5 +97,21 @@
     }
     return lastActive(1,0,capacity-1);
   }
-  window.DuoPhrases={build,at};
+  function hasSpeech(text) {
+    if (typeof text !== 'string') return false;
+    const spoken = text.replace(/\[[^\]]*\]|\((?:music|laughter|applause|footsteps|silence|inaudible|noise)\)/gi,' ').replace(/[♪♫]/g,' ').trim();
+    return /[\p{L}\p{N}]/u.test(spoken) && !/^(?:music|applause|laughter|inaudible|silence)[.!…]*$/iu.test(spoken);
+  }
+  function forLesson(lesson, duration) {
+    const spoken = lesson.cues.filter(c => hasSpeech(c.text));
+    if (!lesson.recommendation || !lesson.suggestedCues?.length) return build(spoken,duration);
+    const {a,b} = lesson.recommendation;
+    const suggested = lesson.suggestedCues.filter(c => c.start < duration).map(c => ({
+      start:c.start, end:Math.min(c.end,duration), text:c.text
+    }));
+    // Preserve the exact practice boundaries, even when an original subtitle spans two exercises.
+    return [...build(spoken.filter(c => c.end <= a),duration), ...suggested,
+      ...build(spoken.filter(c => c.start >= b),duration)];
+  }
+  window.DuoPhrases={build,forLesson,hasSpeech,at};
 })();

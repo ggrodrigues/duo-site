@@ -90,7 +90,7 @@
 <div class="ready-actions"><button type="button" id="quickStudy" class="button primary" disabled><svg aria-hidden="true"><use href="#i-play"/></svg>Ir direto para estudar</button><button type="button" id="goSegment" class="button secondary" disabled><svg aria-hidden="true"><use href="#i-range"/></svg>Revisar trechos</button></div>
 <p id="videoStatus" role="status" hidden></p>
 <a id="sourceCredit" hidden class="credit" target="_blank" rel="noopener noreferrer"></a>
-<div id="clipInfo" class="clip-info" hidden><p id="clipGoal"></p><a id="clipOriginal" target="_blank" rel="noopener noreferrer">Abrir trecho no YouTube</a><details><summary>Fonte e créditos do trecho</summary><p id="clipCredits"></p><a id="clipCaptionSource" target="_blank" rel="noopener noreferrer">Fonte da legenda</a><a id="clipLicense" target="_blank" rel="noopener noreferrer">Condições de uso</a><a id="clipCaptionLicense" target="_blank" rel="noopener noreferrer">Licença da legenda e da tradução</a></details></div>
+<div id="clipInfo" class="clip-info" hidden><p id="clipGoal"></p><p id="clipCoverage"></p><a id="clipOriginal" target="_blank" rel="noopener noreferrer">Abrir trecho no YouTube</a><details><summary>Fonte e créditos do trecho</summary><p id="clipCredits"></p><a id="clipCaptionSource" target="_blank" rel="noopener noreferrer">Fonte da legenda</a><a id="clipLicense" target="_blank" rel="noopener noreferrer">Condições de uso</a><a id="clipCaptionLicense" target="_blank" rel="noopener noreferrer">Licença da legenda e da tradução</a></details></div>
 </div></section></div>
 <section id="segmentStep" aria-labelledby="segmentTitle" hidden>
 <div class="step-intro"><p class="context-name" data-current-video></p><h2 id="segmentTitle" tabindex="-1">Separe os trechos que quer estudar</h2>
@@ -99,17 +99,18 @@
 <div class="study-nav"><button type="button" class="small-button" id="prevUnit">Anterior</button><div class="study-position"><strong id="unitPosition"></strong><small id="unitName"></small></div><button type="button" class="small-button" id="nextUnit">Próximo</button></div></section>
 <div class="workspace" id="lessonStage">
 <div class="video-panel"><section class="screen" aria-label="Player de vídeo"><div id="media"></div><div class="transport"><span id="mode">Vídeo inteiro</span><span id="clock">00:00 / —</span></div></section>
+<section class="captions" id="setupCaptions" data-dictation-answer aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legendas</h2></div><span id="captionRange" class="timestamp"></span></div>
+<div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
+<div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p><button id="allowTranslation" hidden type="button" class="small-button">Enviar o trecho ao MyMemory para tradução</button></div>
+<button type="button" id="backToCaptions" class="small-button" hidden>Voltar ao trecho legendado</button></section><p id="message" role="status"></p></div>
 <section class="editor" id="setupEditing" aria-label="Selecionar trecho"><fieldset id="editing" disabled><legend class="sr">Selecionar trecho</legend>
 <div class="timeline"><div class="time-point"><label for="from">Início</label><input id="from" value="00:00" aria-label="Tempo de início"><button id="markA" title="Marcar início no ponto atual" aria-label="Marcar início no ponto atual"><svg><use href="#i-pin"/></svg></button></div>
-<div class="rangebox"><div class="rail"><div id="fill"></div></div><input id="a" type="range" min="0" max="1" step="0.1" value="0" aria-label="Marcador de início"><input id="b" type="range" min="0" max="1" step="0.1" value="1" aria-label="Marcador de fim"></div>
+<div class="rangebox"><div class="rail"><div id="fill"></div></div><input id="a" type="range" min="0" max="1" step="0.001" value="0" aria-label="Marcador de início"><input id="b" type="range" min="0" max="1" step="0.001" value="1" aria-label="Marcador de fim"></div>
 <div class="time-point"><label for="to">Fim</label><input id="to" value="00:00" aria-label="Tempo de fim"><button id="markB" title="Marcar fim no ponto atual" aria-label="Marcar fim no ponto atual"><svg><use href="#i-pin"/></svg></button></div></div>
 <span id="end" class="sr"></span>
 <div class="selection-actions"><button id="preview" class="small-button" type="button"><svg><use href="#i-loop"/></svg>Repetir</button><button id="save" class="small-button accent" type="button"><svg><use href="#i-plus"/></svg>Adicionar trecho</button></div></fieldset>
-<button id="whole" class="link-btn" disabled type="button">Voltar ao vídeo inteiro</button></section><p id="message" role="status"></p></div>
-<section class="captions" id="setupCaptions" data-dictation-answer aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legenda do trecho</h2></div><span id="captionRange" class="timestamp"></span></div>
-<div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
-<div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p><button id="allowTranslation" hidden type="button" class="small-button">Enviar o trecho ao MyMemory para tradução</button></div>
-</section><div id="studyPractice" hidden></div></div>
+<button id="whole" class="link-btn" disabled type="button">Voltar ao vídeo inteiro</button></section>
+<div id="studyPractice" hidden></div></div>
 <div id="selectTools"><div id="clipTools"><section id="cueSection" class="transcript" aria-labelledby="cueTitle" hidden>
 <div class="card-title"><svg aria-hidden="true"><use href="#i-sound"/></svg><h2 id="cueTitle">Falas do vídeo</h2><span id="cueCount" class="cue-count">0</span></div>
 <p class="cue-help" id="cueHelp">Toque em uma fala para ouvir. Somente as falas marcadas entram no estudo.</p>
