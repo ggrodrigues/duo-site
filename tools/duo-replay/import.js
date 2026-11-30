@@ -177,13 +177,46 @@
     return {kind:'media',id:link.origin+'/'+video.uuid,title:video.name,videoUrl,originalLanguage:lang,cues,ptCues,
       credit:[video.channel?.displayName,video.licence?.label].filter(Boolean).join(' · '),sourceUrl:link.origin+'/w/'+link.id};
   }
+  async function publicYoutubeCaptions(id) {
+    const youtubeUrl = 'https://www.youtube.com/watch?v=' + id;
+    const origin = 'https://amara.org';
+    const query = new URLSearchParams({video_url:youtubeUrl});
+    const data = await request(origin + '/api/videos/?' + query);
+    const editions = (data?.objects || []).filter(item => /^[a-zA-Z0-9_-]+$/.test(item.id) &&
+      item.all_urls?.some(url => {
+        try { const source = parseLink(url); return source.kind === 'youtube' && source.id === id; }
+        catch { return false; }
+      }));
+    const publishedTracks = item => (item.languages || []).filter(track => track.published === true);
+    const verified = editions.filter(item => english(item.primary_audio_language_code));
+    const edition = verified.find(item => publishedTracks(item).some(track => english(track.code)));
+    if (!edition) {
+      if (editions.length && editions.every(item => item.primary_audio_language_code &&
+          item.primary_audio_language_code !== 'und' && !english(item.primary_audio_language_code))) {
+        throw problem('non-english','A fonte identifica o áudio original deste vídeo em outro idioma. Escolha um vídeo em inglês.');
+      }
+      if (verified.length) throw problem('no-english-captions','A fonte não disponibilizou uma legenda pública em inglês para esta edição. Adicione a legenda ou cole a transcrição com os horários.');
+      throw problem('unverified-youtube','Não encontramos uma faixa pública para este link. Se o áudio for em inglês, adicione a legenda ou cole a transcrição com os horários.');
+    }
+    const tracks = publishedTracks(edition);
+    const en = tracks.find(t => t.code === 'en') || tracks.find(t => english(t.code));
+    const pt = tracks.find(t => /^pt[-_]br$/i.test(t.code)) || tracks.find(t => portuguese(t.code));
+    const fetchTrack = async (track, language) => {
+      const url = origin + '/api/videos/' + edition.id + '/languages/' + encodeURIComponent(track.code) + '/subtitles/?format=vtt';
+      return parseCaptions(await request(url,'text'),language);
+    };
+    const [cues,ptCues] = await Promise.all([fetchTrack(en,'en'), pt ? fetchTrack(pt,'pt').catch(() => []) : []]);
+    return {kind:'youtube', id, title:edition.title || 'Vídeo do YouTube', knownDuration:Number(edition.duration) || undefined,
+      originalLanguage:edition.primary_audio_language_code, cues, ptCues, publicCaptions:true,
+      sourceUrl:origin + '/videos/' + edition.id + '/', credit:'Legendas públicas no Amara'};
+  }
   async function fromUrl(raw) {
     const link=parseLink(raw);
     if (link.kind==='peertube') return peerImport(link);
     const curated = await window.DuoClipCatalog?.lessonFor(link.id);
     if (curated) return curated;
     if (Object.hasOwn(commons,link.id)) return commonsImport(link.id,commons[link.id]);
-    throw problem('unverified-youtube','O Duo não conseguiu confirmar a legenda e o idioma original deste link. Se o áudio original for inglês, você pode adicionar uma legenda sincronizada que tenha autorização para usar.');
+    return publicYoutubeCaptions(link.id);
   }
 
   async function subtitleFile(file, lang) {
@@ -226,7 +259,7 @@
     }
     const [cues,ptCues]=await Promise.all([englishFile?subtitleFile(englishFile,'en'):validateTrackLanguage(pastedCaptions(englishTranscript),'en'),portugueseFile?subtitleFile(portugueseFile,'pt'):Promise.resolve([])]);
     return {kind:videoFile?'file':'youtube',id:videoFile?JSON.stringify([videoFile.name,videoFile.size,videoFile.lastModified]):link.id,
-      title:videoFile?.name||'Vídeo do YouTube',videoFile,cues,ptCues,originalLanguage:'en',credit:'Áudio original declarado pelo usuário · Legendas importadas'};
+      title:videoFile?.name||'Vídeo do YouTube',videoFile,personalCaptions:true,cues,ptCues,originalLanguage:'en',credit:'Áudio original declarado pelo usuário · Legendas importadas'};
   }
   async function sample() {
     const data=await request('assets/sample/morning-meeting.json');
@@ -273,5 +306,5 @@
     if(translations.size>=100)translations.delete(translations.keys().next().value);
     translations.set(text,output);return output;
   }
-  window.DuoImport={exampleUrl:'https://youtu.be/ZaZf6h0Pus8',fromUrl,fromFiles,sample,parseLink,parseCaptions,textFor,fitDuration,translate};
+  window.DuoImport={exampleUrl:'https://youtu.be/ZaZf6h0Pus8',fromUrl,fromFiles,sample,parseLink,parseCaptions,subtitleFile,textFor,fitDuration,translate};
 })();

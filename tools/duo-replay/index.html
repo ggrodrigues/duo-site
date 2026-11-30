@@ -13,6 +13,7 @@
 <script defer src="recommendations.js"></script>
 <script defer src="import.js"></script>
 <script defer src="phrases.js"></script>
+<script defer src="bilingual.js"></script>
 <link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="share.css">
 <script defer src="library.js"></script>
@@ -20,6 +21,7 @@
 <script defer src="share.js"></script>
 <link rel="stylesheet" href="steps.css">
 <link rel="stylesheet" href="segment.css">
+<link rel="stylesheet" href="captions-list.css">
 <script defer src="session.js"></script>
 <script defer src="workflow.js"></script>
 <script defer src="replay.js"></script>
@@ -70,7 +72,7 @@
 <div id="videoStep">
 <section id="source" class="youtube-import" aria-labelledby="importTitle"><form id="loadForm" novalidate>
 <div class="source-link-panel"><div class="import-heading"><span class="source-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="7" fill="currentColor"/><path d="m17 14 10 6-10 6z" fill="#fff"/></svg></span><h2 id="importTitle" tabindex="-1">Escolha um vídeo do YouTube</h2><button id="close" class="link-btn" type="button" hidden>Cancelar troca</button></div>
-<p class="form-hint" id="urlHelp">Use um vídeo com áudio e legendas em inglês.</p>
+<p class="form-hint" id="urlHelp">Use um vídeo com áudio e legendas em inglês. Se faltar a tradução, o Duo pode enviar as falas públicas selecionadas ao MyMemory.</p>
 <label for="url">Link do YouTube</label>
 <div class="url-entry"><input id="url" name="url" type="text" inputmode="url" enterkeyhint="go" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" aria-describedby="urlHelp"><button id="importLink" class="button primary" type="submit">Carregar vídeo</button></div>
 <p id="invalid" role="status" aria-live="polite"></p></div>
@@ -81,6 +83,7 @@
 <label for="englishFile">Ou escolha uma legenda em inglês (.srt ou .vtt)</label><input type="file" id="englishFile" accept=".srt,.vtt">
 <label for="portugueseFile">Legenda em português (opcional)</label><input type="file" id="portugueseFile" accept=".srt,.vtt">
 <details id="otherVideo"><summary>Usar um arquivo de vídeo do aparelho</summary><label for="file">Arquivo de vídeo</label><input type="file" id="file" accept="video/*"></details>
+<label class="check"><input type="checkbox" id="translateImported">Usar o MyMemory para traduzir as falas selecionadas se faltar português no aparelho.</label>
 <label class="check"><input type="checkbox" id="originalEnglish">Confirmo que o áudio original e a legenda são em inglês e que posso usar esse material.</label>
 <button id="importFiles" type="button" class="button secondary">Carregar com esta legenda</button></div></details>
 </form></section>
@@ -92,6 +95,11 @@
 <a id="sourceCredit" hidden class="credit" target="_blank" rel="noopener noreferrer"></a>
 <div id="clipInfo" class="clip-info" hidden><p id="clipGoal"></p><p id="clipCoverage"></p><a id="clipOriginal" target="_blank" rel="noopener noreferrer">Abrir trecho no YouTube</a><details><summary>Fonte e créditos do trecho</summary><p id="clipCredits"></p><a id="clipCaptionSource" target="_blank" rel="noopener noreferrer">Fonte da legenda</a><a id="clipLicense" target="_blank" rel="noopener noreferrer">Condições de uso</a><a id="clipCaptionLicense" target="_blank" rel="noopener noreferrer">Licença da legenda e da tradução</a></details></div>
 </div></section></div>
+<aside id="bilingualRecovery" class="bilingual-recovery" aria-label="Preparar tradução dos trechos" hidden>
+<p id="bilingualStatus" role="status"></p>
+<div class="bilingual-actions"><button id="retryBilingual" type="button" class="small-button">Tentar novamente</button><button id="enableBilingualNetwork" type="button" class="small-button">Traduzir estas falas com o MyMemory</button>
+<button id="attachPortuguese" type="button" class="link-btn">Adicionar legenda em português</button><input type="file" id="recoveryPtFile" accept=".srt,.vtt" hidden></div>
+<p id="recoveryPtError" role="status"></p></aside>
 <section id="segmentStep" aria-labelledby="segmentTitle" hidden>
 <div class="step-intro"><p class="context-name" data-current-video></p><h2 id="segmentTitle" tabindex="-1">Selecione seus trechos</h2></div></section>
 <section id="studyStep" aria-labelledby="studyTitle" hidden><div class="study-overview">
@@ -115,7 +123,7 @@
 <div class="video-panel"><section class="screen" aria-label="Player de vídeo"><div id="media"></div><div class="transport"><span id="mode">Vídeo inteiro</span><span id="clock">00:00 / —</span></div></section>
 <section class="captions" id="setupCaptions" data-dictation-answer aria-labelledby="ccHeading"><div class="card-top"><div class="card-title"><svg><use href="#i-cc"/></svg><h2 id="ccHeading">Legendas</h2></div><span id="captionRange" class="timestamp"></span></div>
 <div class="caption-part"><div class="language-head"><h3 lang="pt-BR">Inglês</h3><button class="toggle" type="button" id="toggleEn" aria-controls="captionEn" aria-pressed="true">Ocultar inglês</button></div><p id="captionEn" lang="en" dir="auto">Importe um vídeo para ver a legenda.</p></div>
-<div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-controls="captionPt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p><button id="allowTranslation" hidden type="button" class="small-button">Enviar o trecho ao MyMemory para tradução</button></div>
+<div class="caption-part translation"><div class="language-head"><h3>Português</h3><button class="toggle" type="button" id="togglePt" aria-controls="captionPt" aria-pressed="true">Ocultar tradução</button></div><p id="captionPt" dir="auto">A tradução aparecerá aqui.</p></div>
 <button type="button" id="backToCaptions" class="small-button" hidden>Voltar ao trecho legendado</button></section><p id="message" role="status"></p></div>
 <div id="selectTools" class="segment-panel" hidden>
 <div class="segment-tabs" role="tablist" aria-label="Forma de selecionar trechos">

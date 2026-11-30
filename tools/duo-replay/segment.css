@@ -102,9 +102,111 @@
 .segment-share { margin-top: 4px; min-height: 35px; padding-inline: 0; font-size: .88rem; }
 .segment-panel .share-note { font-size: .82rem; margin: 9px 0 0; }
 #lessonStage #selectTools .editor { border: 0; padding: 0; border-radius: 0; }
-.segment-panel .timeline { margin-top: 4px; }
+.segment-panel .timeline {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "from to" "bar bar";
+  gap: 0 6px;
+  margin-top: 4px;
+}
+.segment-panel .time-point {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.segment-panel .time-point:first-child { grid-area: from; }
+.segment-panel .time-point:last-child { grid-area: to; justify-content: flex-end; }
 .segment-panel .time-point input { width: 8.4ch; min-height: 31px; }
 .segment-panel .time-point button { min-height: 30px; width: 29px; }
+.segment-panel .rangebox {
+  --lane: 24px;
+  --thumb-width: 32px;
+  --rail-height: 5px;
+  grid-area: bar;
+  height: calc(var(--lane) + var(--rail-height) + var(--lane));
+  direction: ltr;
+}
+/* Both native thumbs travel from half a thumb width to the opposite inset. */
+.segment-panel .rail {
+  top: var(--lane);
+  left: calc(var(--thumb-width) / 2);
+  right: calc(var(--thumb-width) / 2);
+  height: var(--rail-height);
+  pointer-events: none;
+}
+.segment-panel #fill { width: calc(var(--right) - var(--left)); }
+.segment-panel .rail::before, .segment-panel .rail::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+.segment-panel .rail::before {
+  left: var(--left);
+  bottom: 100%;
+  background: #20445b;
+  clip-path: polygon(0 0, 100% 0, 100% 42%, 50% 100%, 0 42%);
+}
+.segment-panel .rail::after {
+  left: var(--right);
+  top: 100%;
+  background: #ab481f;
+  clip-path: polygon(50% 0, 100% 58%, 100% 100%, 0 100%, 0 58%);
+}
+#setupEditing .rangebox input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: 100%;
+  height: var(--lane);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+}
+#setupEditing .rangebox #b { top: auto; left: 0; bottom: 0; }
+#setupEditing .rangebox input:focus-visible { outline-offset: -2px; border-radius: 5px; }
+#setupEditing .rangebox input::-webkit-slider-runnable-track {
+  height: var(--lane);
+  border: 0;
+  background: transparent;
+}
+#setupEditing .rangebox input::-moz-range-track,
+#setupEditing .rangebox input::-moz-range-progress { height: var(--lane); border: 0; background: transparent; }
+#setupEditing .rangebox input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb-width);
+  height: var(--lane);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+#setupEditing .rangebox input[type="range"]::-moz-range-thumb {
+  width: var(--thumb-width);
+  height: var(--lane);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+@media (pointer: coarse) {
+  .segment-panel .rangebox { --lane: 32px; --thumb-width: 44px; }
+}
+@media (forced-colors: active) {
+  .segment-panel .rail, .segment-panel #fill,
+  .segment-panel .rail::before, .segment-panel .rail::after { forced-color-adjust: none; }
+  .segment-panel .rail { background: GrayText; }
+  .segment-panel #fill { background: Highlight; }
+  .segment-panel .rail::before, .segment-panel .rail::after { background: CanvasText; }
+}
 .segment-panel .selection-actions { margin: 6px 0 0; }
 .segment-saved { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--rule); }
 .segment-saved .empty { margin-top: 5px; color: var(--muted); font-size: .9rem; }
@@ -123,5 +225,5 @@
   #selectTools .cue-time { font-size: .75rem; }
   #selectTools .cue-pick-row label { min-width: 32px; }
   .segment-panel .time-point button { width: 24px; }
-  .segment-panel .timeline { gap: 4px; }
+  .segment-panel .timeline { column-gap: 4px; }
 }
