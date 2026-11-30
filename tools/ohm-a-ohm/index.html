@@ -578,13 +578,13 @@ body[data-screen='confronto'] .ohm-top { display: none; }
 @media (prefers-reduced-motion: reduce) { .cf-box[data-ready='true'] .cf-next { animation: none; } }
 
 /* ===== HUD da fase: Animações e Música dentro da faixa do topo, sem cobrir a descrição ===== */
-body[data-screen='jogo'] .game-motion-toggle,
-body[data-screen='jogo'] .game-music-toggle { top: max(4px, env(safe-area-inset-top)); height: 40px; min-height: 40px; }
-body[data-screen='jogo'] .game-motion-toggle { width: 96px; }
-body[data-screen='jogo'] .ohm-top { flex: 0 0 44px; padding-right: 152px; }
-body[data-screen='jogo'] .ohm-stage-heading { position: relative; z-index: 5; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-motion-toggle,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-music-toggle { top: max(4px, env(safe-area-inset-top)); height: 40px; min-height: 40px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-motion-toggle { width: 96px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top { flex: 0 0 44px; padding-right: 152px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading { position: relative; z-index: 5; }
 /* ===== Botão de dica compacto + pop-up ===== */
-body[data-screen='jogo'] #hint-buy { min-height: 32px; padding: 3px 12px; font-size: 13px; font-weight: 700; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) #hint-buy { min-height: 32px; padding: 3px 12px; font-size: 13px; font-weight: 700; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
 .hint-dialog .victory-card { max-width: 360px; }
 .hint-dialog :is(p, .hint-text) { margin: 8px 0 0; line-height: 1.5; }
 .hint-dialog .hint-steps { margin: 0; padding-left: 1.4em; text-align: left; }
@@ -624,7 +624,7 @@ body[data-screen='jogo'] #hint-buy { min-height: 32px; padding: 3px 12px; font-s
 .foe-bar i[data-crack='true'] { background-image: url('ui/batalha/pip-quebrando.webp'); animation: heart-pop .4s ease-out; }
 body[data-phase-kind='arvore'] .ohm-stage-heading { border: 1px solid #ffd36b; box-shadow: 0 0 14px #ffd36b44; }
 body[data-phase-kind='chefe'] .ohm-stage-heading { border: 1px solid #d9a6ff; box-shadow: 0 0 16px #b45cff66; }
-body[data-screen='jogo']:is([data-phase-kind='arvore'], [data-phase-kind='chefe']) .ohm-stage .board { background-color: color-mix(in srgb, var(--mystery-ink) 52%, transparent); }
+body:is([data-screen='jogo'],[data-screen='calculadora']):is([data-phase-kind='arvore'], [data-phase-kind='chefe']) .ohm-stage .board { background-color: color-mix(in srgb, var(--mystery-ink) 52%, transparent); }
 .foe-name { white-space: normal; text-align: center; max-width: 100%; }
 .cf-box[data-side='beast'] { grid-template-columns: minmax(0, 1fr) auto; border-color: #e05cff; box-shadow: 0 0 0 3px #1c0526, 0 14px 40px rgba(0, 0, 0, .6), 0 0 26px rgba(224, 92, 255, .4); }
 .cf-box[data-side='beast'] .cf-portrait { order: 2; border-color: #e05cff; background: radial-gradient(circle at 50% 55%, #3d0f4f, #12041c 70%); }
@@ -1269,13 +1269,13 @@ body[data-screen='configuracoes'] .ohm-back, body[data-screen='novo-jogo'] .ohm-
   height: 100%;
   pointer-events: none;
 }
-body:is([data-screen='jogo'], [data-screen='abertura']) { isolation: isolate; }
-body[data-screen='jogo'] .ohm-shell {
+body:is([data-screen='jogo'], [data-screen='calculadora'], [data-screen='abertura']) { isolation: isolate; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-shell {
   padding-top: max(12px, env(safe-area-inset-top));
   padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
-body[data-screen='jogo'] .ohm-stage .appbar { padding: 0 9px; border-radius: 7px; }
-body[data-screen='jogo'] .ohm-top .ohm-back {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .appbar { padding: 0 9px; border-radius: 7px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top .ohm-back {
   padding-inline: 11px;
   border: 1px solid;
   border-radius: 8px;
@@ -1356,8 +1356,8 @@ body[data-screen='jogo'] .ohm-top .ohm-back {
 }
 
 @media (max-width: 720px) {
-  body[data-screen='jogo'] .ohm-stage-heading { padding-block: 10px; }
-  body[data-screen='jogo'] .ohm-stage-heading p { margin-top: 5px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading { padding-block: 10px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading p { margin-top: 5px; }
 }
 
 /* Compact, touch-friendly guidance without hiding the circuit. */
@@ -1388,7 +1388,7 @@ body[data-screen='mapa'] .ohm-shell,
 body[data-screen='abertura'] .ohm-shell { width: 100%; margin: 0; padding: 0; }
 body[data-screen='abertura'] .ohm-top { display: none; }
 .ohm-map { position: fixed; inset: 0; isolation: isolate; }
-body:is([data-screen='mapa'], [data-screen='jogo'], [data-screen='abertura']) {
+body:is([data-screen='mapa'], [data-screen='jogo'], [data-screen='calculadora'], [data-screen='abertura']) {
   --hud-top: max(12px, env(safe-area-inset-top));
   --hud-right: max(13px, env(safe-area-inset-right));
   --hud-bottom: max(13px, env(safe-area-inset-bottom));
@@ -1795,7 +1795,7 @@ body[data-screen='mapa'] .ohm-back:hover {
 }
 .map-stone:focus-visible { outline: 3px solid white; outline-offset: 5px; }
 @media (max-width: 620px) { .map-stone-title { max-width: 112px; font-size: 11px; } }
-@media (max-width: 360px) { .uib .uib-label, body[data-screen='jogo'] .dock-play .animate::after, body[data-screen='jogo'] .game-dock #piece .piece-label { font-size: 11px; padding-inline: 4px; } }
+@media (max-width: 360px) { .uib .uib-label, body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate::after, body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock #piece .piece-label { font-size: 11px; padding-inline: 4px; } }
 /* Alvo de toque de pelo menos 44 px mesmo quando a pedra desenhada é menor. */
 .map-stone::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .map-stone[data-kind='comum'] { width: clamp(34px, 4.6vw, 48px); height: clamp(34px, 4.6vw, 48px); font-size: clamp(13px, 2.3vw, 18px); }
@@ -1816,7 +1816,7 @@ body[data-screen='mapa'] .ohm-back:hover {
   pointer-events: none;
 }
 
-body[data-screen='jogo'] {
+body:is([data-screen='jogo'],[data-screen='calculadora']) {
   --mystery-rgb: 216, 154, 94;
   --mystery-ink: #18120f;
   --scene: url('mystery/resistores.webp');
@@ -1824,23 +1824,23 @@ body[data-screen='jogo'] {
 body[data-chapter='capacitores'] { --scene: url('mystery/capacitores.webp'); --mystery-rgb: 109, 194, 216; --mystery-ink: #0b1728; }
 body[data-chapter='indutores'] { --scene: url('mystery/indutores.webp'); --mystery-rgb: 150, 183, 122; --mystery-ink: #101a17; }
 body[data-chapter='mistos'] { --scene: url('mystery/mistos.webp'); --mystery-rgb: 199, 153, 223; --mystery-ink: #191222; }
-body[data-screen='jogo'] .ohm-stage-heading,
-body[data-screen='jogo'] .ohm-stage .appbar,
-body[data-screen='jogo'] .ohm-top .ohm-back {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .appbar,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top .ohm-back {
   border-color: rgba(var(--mystery-rgb), .45);
   background: color-mix(in srgb, var(--mystery-ink) 93%, transparent);
 }
-body[data-screen='jogo'] .ohm-stage .board {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .board {
   background-color: color-mix(in srgb, var(--mystery-ink) 82%, transparent);
   background-image: radial-gradient(circle, rgba(var(--mystery-rgb), .23) .8px, transparent 1px);
   border-color: rgba(var(--mystery-rgb), .47);
   box-shadow: 0 14px 46px #000a, 0 0 1px 1px rgba(var(--mystery-rgb), .1);
 }
-body[data-screen='jogo'] :is(.readout, .board-message, .controls) {
+body:is([data-screen='jogo'],[data-screen='calculadora']) :is(.readout, .board-message, .controls) {
   background: color-mix(in srgb, var(--mystery-ink) 95%, transparent);
   border-color: rgba(var(--mystery-rgb), .28);
 }
-body[data-screen='jogo'] .ohm-stage .mystery-title {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .mystery-title {
   margin: 0 0 3px;
   color: rgb(var(--mystery-rgb));
   font: 650 clamp(11px, 2.5vw, 13px)/1.2 var(--mono);
@@ -1848,7 +1848,7 @@ body[data-screen='jogo'] .ohm-stage .mystery-title {
   text-transform: uppercase;
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  body[data-screen='jogo'] .ohm-stage-heading {
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading {
     padding-top: 48px;
     background:
       linear-gradient(180deg, transparent, var(--mystery-ink) 70px),
@@ -1938,9 +1938,9 @@ body[data-chapter='resistores'] {
 .game-piece-slot .piece[aria-pressed='true'] { background: none; }
 .game-piece-slot .piece:disabled { opacity: .42; }
 .game-piece-slot .resistor-symbol,
-body[data-screen='jogo'] .drag-ghost .resistor-symbol { display: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .drag-ghost .resistor-symbol { display: none; }
 .game-piece-slot .axial-resistor,
-body[data-screen='jogo'] .drag-ghost .axial-resistor {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .drag-ghost .axial-resistor {
   position: relative;
   display: grid;
   place-items: center;
@@ -1980,37 +1980,37 @@ body[data-screen='jogo'] .drag-ghost .axial-resistor {
   color: #e9dbb8;
   font-size: 10px;
 }
-body[data-screen='jogo'] .drag-ghost { padding: 0; background: transparent; border: 0; box-shadow: none; }
-body[data-screen='jogo'] .board-goal { padding-top: 6px; }
-body[data-screen='jogo'] .ohm-stage #board { height: clamp(190px, calc(100dvh - 455px), 490px); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .drag-ghost { padding: 0; background: transparent; border: 0; box-shadow: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal { padding-top: 6px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage #board { height: clamp(190px, calc(100dvh - 455px), 490px); }
 @media (max-width: 720px) and (orientation: portrait) {
-  body[data-screen='jogo'] .ohm-stage #board { height: clamp(160px, calc(100dvh - 476px), 335px); }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage #board { height: clamp(160px, calc(100dvh - 476px), 335px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  body[data-screen='jogo'] .ohm-shell { padding-top: 6px; }
-  body[data-screen='jogo'] .ohm-stage-heading { padding-block: 6px; }
-  body[data-screen='jogo'] .ohm-stage-heading p:not(.mystery-title) { margin-top: 3px; }
-  body[data-screen='jogo'] .ohm-stage #board { height: clamp(142px, calc(100dvh - 240px), 250px); }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-shell { padding-top: 6px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading { padding-block: 6px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading p:not(.mystery-title) { margin-top: 3px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage #board { height: clamp(142px, calc(100dvh - 240px), 250px); }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  body[data-screen='jogo'] .ohm-stage {
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage {
     display: grid;
     grid-template-columns: minmax(145px, 24%) minmax(0, 1fr);
     align-items: start;
     gap: 10px;
   }
-  body[data-screen='jogo'] .ohm-stage .bench { padding-top: 0; }
-  body[data-screen='jogo'] .ohm-stage .readout { padding-block: 5px; }
-  body[data-screen='jogo'] .board-goal-card { gap: 1px; padding-block: 3px; }
-  body[data-screen='jogo'] .game-play-slot .animate { min-height: 46px; }
-  body[data-screen='jogo'] .game-piece-slot { padding-top: 0; min-height: 49px; }
-  body[data-screen='jogo'] .game-piece-slot .piece { min-height: 49px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .bench { padding-top: 0; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .readout { padding-block: 5px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal-card { gap: 1px; padding-block: 3px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .game-play-slot .animate { min-height: 46px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .game-piece-slot { padding-top: 0; min-height: 49px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .game-piece-slot .piece { min-height: 49px; }
 }
 @media (max-width: 720px) and (orientation: portrait) and (max-height: 720px) {
-  body[data-screen='jogo'] .ohm-stage-heading { padding-top: 36px; }
-  body[data-screen='jogo'] .ohm-stage .readout { padding-block: 6px; }
-  body[data-screen='jogo'] .board-goal-card { gap: 2px; padding-block: 5px; }
-  body[data-screen='jogo'] .ohm-stage .appbar { margin-bottom: 3px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading { padding-top: 36px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .readout { padding-block: 6px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal-card { gap: 2px; padding-block: 5px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .appbar { margin-bottom: 3px; }
 }
 
 .drawing[data-scanning='true']::after {
@@ -2150,113 +2150,113 @@ body[data-screen='jogo'] .ohm-stage #board { height: clamp(190px, calc(100dvh - 
 .lesson-text { margin: 0; font-size: 16px; line-height: 1.45; color: #f4e7cc; text-align: left; }
 </style>
   <style>/* The play surface owns the viewport. Menus and map keep their own layouts. */
-body[data-screen='jogo'] {
+body:is([data-screen='jogo'],[data-screen='calculadora']) {
   height:100dvh; min-height:0; overflow:hidden;
   overscroll-behavior:none;
 }
-body[data-screen='jogo'] .ohm-shell {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-shell {
   height:100%; min-height:0; display:flex; flex-direction:column;
   gap:5px; padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
 }
-body[data-screen='jogo'] .ohm-top { margin:0; flex:0 0 44px; padding-right:48px; }
-body[data-screen='jogo'] .ohm-stage {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top { margin:0; flex:0 0 44px; padding-right:48px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage {
   display:flex; flex:1; min-height:0; flex-direction:column; gap:5px;
 }
-body[data-screen='jogo'] .ohm-stage-heading {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading {
   flex:none; padding:5px 10px; background:var(--mystery-ink); border-radius:9px;
 }
-body[data-screen='jogo'] .ohm-stage h1 {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage h1 {
   font-size:clamp(15px,2.3vw,20px); line-height:1.15; margin:0;
   overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
 }
-body[data-screen='jogo'] .ohm-stage .mystery-title,
-body[data-screen='jogo'] #ohm-parts,
-body[data-screen='jogo'] #hint-rules { display:none; }
-body[data-screen='jogo'] .ohm-game-info {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .mystery-title,
+body:is([data-screen='jogo'],[data-screen='calculadora']) #ohm-parts,
+body:is([data-screen='jogo'],[data-screen='calculadora']) #hint-rules { display:none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-game-info {
   display:flex; flex-wrap:wrap; align-items:center; gap:0 8px;
 }
-body[data-screen='jogo'] .hint-wallet { justify-content:start; gap:7px; }
-body[data-screen='jogo'] .hint-wallet button { font-size:13px; padding:4px 8px; }
-body[data-screen='jogo'] .tutorial-open { margin-left:auto; padding:4px; color:#e5d5ab; }
-body[data-screen='jogo'] .ohm-stage #ohm-hint {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .hint-wallet { justify-content:start; gap:7px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .hint-wallet button { font-size:13px; padding:4px 8px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .tutorial-open { margin-left:auto; padding:4px; color:#e5d5ab; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage #ohm-hint {
   flex-basis:100%; margin:0; max-height:48px; overflow:auto; font-size:13px;
 }
-body[data-screen='jogo'] .ohm-stage .bench {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .bench {
   flex:1; min-height:0; display:flex; flex-direction:column; padding:0;
 }
-body[data-screen='jogo'] .ohm-stage .appbar { margin:0; min-height:44px; flex:none; }
-body[data-screen='jogo'] .board-actions button { min-height:44px; }
-body[data-screen='jogo'] .ohm-stage .board {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .appbar { margin:0; min-height:44px; flex:none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-actions button { min-height:44px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .board {
   flex:1; min-height:0; display:flex; flex-direction:column;
 }
-body[data-screen='jogo'] .readout {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .readout {
   flex:none; padding:4px 9px; gap:4px 8px; flex-wrap:nowrap;
 }
-body[data-screen='jogo'] .meter-label { font-size:12px; }
-body[data-screen='jogo'] .terminal-range { display:none; }
-body[data-screen='jogo'] #equivalent { font-size:18px; }
-body[data-screen='jogo'] #equivalent[data-open='true'] { font-size:12px; }
-body[data-screen='jogo'] .board-goal { flex:none; padding:4px 8px; gap:8px; }
-body[data-screen='jogo'] .board-goal-card {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .meter-label { font-size:12px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .terminal-range { display:none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) #equivalent { font-size:18px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) #equivalent[data-open='true'] { font-size:12px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal { flex:none; padding:4px 8px; gap:8px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal-card {
   display:flex; flex:0 1 auto; gap:8px; padding:3px 7px; align-items:center;
 }
-body[data-screen='jogo'] .board-goal-label { font-size:11px; letter-spacing:0; }
-body[data-screen='jogo'] .goal-resistor { padding-inline:9px; }
-body[data-screen='jogo'] .goal-resistor strong { min-width:86px; font-size:20px; padding:4px 12px; }
-body[data-screen='jogo'] .game-play-slot .animate { min-height:44px; width:48px; }
-body[data-screen='jogo'] .animate-icon { width:22px; height:24px; }
-body[data-screen='jogo'] .assembly { flex:1; min-height:0; display:flex; flex-direction:column; }
-body[data-screen='jogo'] .game-piece-slot { min-height:44px; padding:0; flex:none; }
-body[data-screen='jogo'] .game-piece-slot .piece { min-height:44px; padding:1px 8px; }
-body[data-screen='jogo'] .drawing { flex:1; min-height:0; }
-body[data-screen='jogo'] .ohm-stage #board { width:100%; height:100%; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal-label { font-size:11px; letter-spacing:0; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .goal-resistor { padding-inline:9px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .goal-resistor strong { min-width:86px; font-size:20px; padding:4px 12px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-play-slot .animate { min-height:44px; width:48px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .animate-icon { width:22px; height:24px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .assembly { flex:1; min-height:0; display:flex; flex-direction:column; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-piece-slot { min-height:44px; padding:0; flex:none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-piece-slot .piece { min-height:44px; padding:1px 8px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .drawing { flex:1; min-height:0; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage #board { width:100%; height:100%; }
 /* Routine instructions live in the guided tour; urgent drag feedback remains. */
-body[data-screen='jogo'] .board-message { display:none; }
-body[data-screen='jogo'] .ohm-stage .board { position:relative; }
-body[data-screen='jogo'] .board-message[data-active='true'] {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-message { display:none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .board { position:relative; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-message[data-active='true'] {
   display:block; position:absolute; z-index:5; left:50%; bottom:10px; transform:translateX(-50%);
   width:min(520px, calc(100% - 20px)); padding:6px 10px; min-height:0; max-height:52px; overflow:auto; font-size:13px;
   background:rgba(6, 10, 20, .86); border:1px solid #c98a3c; border-radius:10px; pointer-events:none; text-align:center;
 }
-body[data-screen='jogo'] .resistor-actions { flex:none; padding:2px 6px; }
-body[data-screen='jogo'] .resistor-actions button { min-height:44px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .resistor-actions { flex:none; padding:2px 6px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .resistor-actions button { min-height:44px; }
 /* A failed attempt is a small overlay, not a new row shrinking the board. */
-body[data-screen='jogo'] .attempt-result {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .attempt-result {
   position:absolute; z-index:4; bottom:8px; left:50%; transform:translateX(-50%);
   margin:0; width:min(520px,calc(100% - 16px)); max-height:45%; overflow:auto;
   padding:7px 10px; gap:5px 8px; box-shadow:0 3px 16px #0008;
 }
-body[data-screen='jogo'] .attempt-copy strong { font-size:15px; }
-body[data-screen='jogo'] .attempt-copy span { font-size:13px; }
-body[data-screen='jogo'] #attempt-action { min-height:44px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .attempt-copy strong { font-size:15px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .attempt-copy span { font-size:13px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) #attempt-action { min-height:44px; }
 @media (max-height: 780px) {
-  body[data-screen='jogo'] .attempt-result { flex-wrap: nowrap; padding: 6px 8px; }
-  body[data-screen='jogo'] .attempt-copy { min-width: 0; }
-  body[data-screen='jogo'] .attempt-copy span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; }
-  body[data-screen='jogo'] #attempt-action { flex: none; padding-inline: 12px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .attempt-result { flex-wrap: nowrap; padding: 6px 8px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .attempt-copy { min-width: 0; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .attempt-copy span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) #attempt-action { flex: none; padding-inline: 12px; }
 }
 @media (orientation:landscape) and (max-height:560px) {
-  body[data-screen='jogo'] .ohm-stage { display:grid; grid-template-columns:minmax(145px,22%) minmax(0,1fr); gap:7px; }
-  body[data-screen='jogo'] .ohm-stage-heading { min-height:0; max-height:100%; overflow:auto; }
-  body[data-screen='jogo'] .ohm-stage h1 { white-space:normal; }
-  body[data-screen='jogo'] .ohm-game-info { flex-direction:column; align-items:stretch; }
-  body[data-screen='jogo'] .hint-wallet { flex-wrap:wrap; }
-  body[data-screen='jogo'] .tutorial-open { margin:0; }
-  body[data-screen='jogo'] .assembly { flex-direction:row; }
-  body[data-screen='jogo'] .game-piece-slot { width:95px; min-width:95px; align-items:center; }
-  body[data-screen='jogo'] .game-piece-slot .piece { min-width:90px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage { display:grid; grid-template-columns:minmax(145px,22%) minmax(0,1fr); gap:7px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading { min-height:0; max-height:100%; overflow:auto; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage h1 { white-space:normal; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-game-info { flex-direction:column; align-items:stretch; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .hint-wallet { flex-wrap:wrap; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .tutorial-open { margin:0; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .assembly { flex-direction:row; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .game-piece-slot { width:95px; min-width:95px; align-items:center; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .game-piece-slot .piece { min-width:90px; }
 }
 /* Extremely short viewports / enlarged UI retain access via an internal panel,
    never via page scrolling or silently clipped controls. */
 @media (max-height:450px) and (orientation:portrait), (max-height:320px) {
-  body[data-screen='jogo'] .ohm-stage { overflow:auto; overscroll-behavior:contain; }
-  body[data-screen='jogo'] .ohm-stage .bench { min-height:280px; flex-shrink:0; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage { overflow:auto; overscroll-behavior:contain; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .bench { min-height:280px; flex-shrink:0; }
 }
 
 /* Explicit gameplay animation mode; never silently hide this state. */
 .game-motion-toggle { position:fixed; top:var(--hud-top); right:calc(var(--hud-right) + 50px); z-index:4; width:112px; font:600 12px/1.2 'Source Sans 3',sans-serif; padding:4px; }
 .game-motion-toggle[aria-pressed='false'] { border-color:#ffb35c; color:#ffe2a4; }
-body[data-screen='jogo'] .ohm-top { padding-right:166px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top { padding-right:166px; }
 /* Keep mission help separate from the new motion control on desktop too. */
 body[data-screen='mapa'] .map-mission.game-hud-button { top:calc(var(--hud-top) + 51px); right:var(--hud-right); }
 </style>
@@ -2364,7 +2364,7 @@ body[data-screen="mapa"] .map-pan, body[data-screen="mapa"] .map-districts { gap
 .coach-card, .tour-card { background: var(--card-dark); color: #f4f0e6; border: 2px solid #ffcd50; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .55); }
 .coach-card small, .tour-card small { color: #ffcd50; }
 .tour-card :is(p, h2, h3, strong, span) { color: inherit; }
-body[data-screen='jogo'] #hint-buy { background: rgba(8, 14, 24, .72); border: 1px solid var(--gold-line); color: #f6deaa; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) #hint-buy { background: rgba(8, 14, 24, .72); border: 1px solid var(--gold-line); color: #f6deaa; }
 .splash-title, .splash-sub, .foe-name, .map-stone-title, .map-stone-stars, .combo-pop b, .map-stone[data-kind='chefe']::before { font-family: 'Source Sans 3', sans-serif; }
 .cf-skip { font-family: 'Source Sans 3', sans-serif; }
 .cf-rest { visibility: hidden; }
@@ -2482,18 +2482,18 @@ body[data-screen='jogo'] #hint-buy { background: rgba(8, 14, 24, .72); border: 1
 .battle-hud .artifact-btn { width: 40px; height: 40px; }
 .battle-hud .artifact-btn img { width: 32px; height: 32px; }
 /* Arena do inimigo: faixa própria entre o alvo e o tabuleiro; o circuito nunca passa por trás. */
-body[data-screen='jogo'] .foe { position: relative; flex: none; top: auto; left: auto; right: auto; transform: none; display: block; align-self: center; width: clamp(104px, 20.5dvh, 250px); height: clamp(104px, 20.5dvh, 250px); margin: -6px auto 4px; }
-body[data-screen='jogo'] .foe[hidden] { display: none; }
-body[data-screen='jogo'] .foe[data-boss='true'] { width: clamp(116px, 23dvh, 272px); height: clamp(116px, 23dvh, 272px); }
-body[data-screen='jogo'] .drawing { min-height: 150px; }
-body[data-screen='jogo'] .foe canvas { width: 100%; height: 100%; }
-body[data-screen='jogo'] .foe .foe-bar { position: absolute; left: 50%; bottom: 19px; transform: translateX(-50%); }
-body[data-screen='jogo'] .foe .foe-name { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; max-width: none; }
-@media (max-height: 690px) and (min-height: 641px) and (orientation: portrait) { body[data-screen='jogo'] .foe { width: 124px; height: 124px; } body[data-screen='jogo'] .foe[data-boss='true'] { width: 136px; height: 136px; } }
-@media (max-height: 640px) and (orientation: portrait) { body[data-screen='jogo'] .foe { width: 100px; height: 100px; } body[data-screen='jogo'] .foe[data-boss='true'] { width: 112px; height: 112px; } body[data-screen='jogo'] .foe .foe-name { font-size: 9px; } }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .foe { position: relative; flex: none; top: auto; left: auto; right: auto; transform: none; display: block; align-self: center; width: clamp(104px, 20.5dvh, 250px); height: clamp(104px, 20.5dvh, 250px); margin: -6px auto 4px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .foe[hidden] { display: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .foe[data-boss='true'] { width: clamp(116px, 23dvh, 272px); height: clamp(116px, 23dvh, 272px); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .drawing { min-height: 150px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .foe canvas { width: 100%; height: 100%; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .foe .foe-bar { position: absolute; left: 50%; bottom: 19px; transform: translateX(-50%); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .foe .foe-name { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; max-width: none; }
+@media (max-height: 690px) and (min-height: 641px) and (orientation: portrait) { body:is([data-screen='jogo'],[data-screen='calculadora']) .foe { width: 124px; height: 124px; } body:is([data-screen='jogo'],[data-screen='calculadora']) .foe[data-boss='true'] { width: 136px; height: 136px; } }
+@media (max-height: 640px) and (orientation: portrait) { body:is([data-screen='jogo'],[data-screen='calculadora']) .foe { width: 100px; height: 100px; } body:is([data-screen='jogo'],[data-screen='calculadora']) .foe[data-boss='true'] { width: 112px; height: 112px; } body:is([data-screen='jogo'],[data-screen='calculadora']) .foe .foe-name { font-size: 9px; } }
 /* o painel "você errou" e as mensagens ficam acima da faixa de recursos */
-body[data-screen='jogo'] .board:has(#battle-hud #hearts:not([hidden])) .attempt-result,
-body[data-screen='jogo'] .board:has(#battle-hud #hearts:not([hidden])) .board-message[data-active='true'] { bottom: calc(var(--hud-h, 56px) + 6px); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board:has(#battle-hud #hearts:not([hidden])) .attempt-result,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board:has(#battle-hud #hearts:not([hidden])) .board-message[data-active='true'] { bottom: calc(var(--hud-h, 56px) + 6px); }
 .artifacts[hidden] { display: none; }
 .artifact-btn::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .artifact-btn { position: relative; width: 42px; height: 42px; padding: 0; border-radius: 12px; border: 2px solid var(--rar, #c9a45c); background: radial-gradient(circle at 35% 30%, #2b3446, #0e1320 75%); box-shadow: 0 0 10px color-mix(in srgb, var(--rar, #c9a45c) 55%, transparent), inset 0 0 0 1px #ffffff1a; cursor: pointer; display: grid; place-items: center; }
@@ -2530,39 +2530,39 @@ body[data-screen='jogo'] .board:has(#battle-hud #hearts:not([hidden])) .board-me
 .game-menu-btn, .game-menu { display: none; }
 /* só existe no mapa e nas fases (na tela inicial ele não tem o que abrir) */
 body:not([data-screen='mapa']):not([data-screen='jogo']) :is(.game-menu-btn, .game-menu) { display: none !important; }
-body[data-screen='jogo'] :is(.game-motion-toggle, .game-music-toggle) { display: none !important; }
-body[data-screen='jogo'] .game-menu-btn {
+body:is([data-screen='jogo'],[data-screen='calculadora']) :is(.game-motion-toggle, .game-music-toggle) { display: none !important; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-menu-btn {
   display: block; position: fixed; z-index: 6;
   top: max(4px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
   width: 44px; height: 44px; padding: 0; border-radius: 12px; font-size: 21px;
 }
-body[data-screen='jogo'] .game-menu:not([hidden]) {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-menu:not([hidden]) {
   display: flex; flex-direction: column; gap: 4px; position: fixed; z-index: 7;
   top: calc(max(4px, env(safe-area-inset-top)) + 50px); right: max(8px, env(safe-area-inset-right));
   min-width: 210px; padding: 6px; border-radius: 14px;
   background: color-mix(in srgb, var(--mystery-ink) 97%, transparent); border: 1px solid rgba(var(--mystery-rgb), .5);
   box-shadow: 0 12px 30px #000b;
 }
-body[data-screen='jogo'] .game-menu button {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-menu button {
   min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; text-align: left;
   background: transparent; color: #f3e6c4; font: 650 15px/1.2 'Source Sans 3', system-ui, sans-serif;
 }
-body[data-screen='jogo'] .game-menu button:hover { background: rgba(var(--mystery-rgb), .16); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-menu button:hover { background: rgba(var(--mystery-rgb), .16); }
 
 /* Linha do topo: voltar (só a seta) · lugar + etapas · menu */
-body[data-screen='jogo'] .ohm-top .ohm-back {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top .ohm-back {
   width: 44px; height: 44px; padding: 0; display: grid; place-items: center; font-size: 0; border-radius: 12px;
 }
-body[data-screen='jogo'] .ohm-top .ohm-back::before { content: '←'; font-size: 22px; line-height: 1; }
-body[data-screen='jogo'] .ohm-stage-heading {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top .ohm-back::before { content: '←'; font-size: 22px; line-height: 1; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading {
   position: fixed; z-index: 5; top: max(4px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   height: 44px; max-width: calc(100vw - 128px); display: flex; align-items: center; gap: 10px;
   padding: 0 16px !important; border-radius: 22px; border: 1px solid rgba(var(--mystery-rgb), .45);
   background: color-mix(in srgb, var(--mystery-ink) 93%, transparent) !important;
 }
-body[data-screen='jogo'] .ohm-stage h1 { font-size: clamp(15px, 2.4vw, 19px); }
-body[data-screen='jogo'] .ohm-game-info { display: contents; }
-body[data-screen='jogo'] .tutorial-open { display: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage h1 { font-size: clamp(15px, 2.4vw, 19px); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-game-info { display: contents; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .tutorial-open { display: none; }
 .stage-dots { display: flex; gap: 5px; flex: none; }
 .stage-dots:empty { display: none; }
 .stage-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(var(--mystery-rgb, 211, 179, 117), .8); }
@@ -2570,51 +2570,51 @@ body[data-screen='jogo'] .tutorial-open { display: none; }
 .stage-dots i[data-state='now'] { background: #fff1c9; border-color: #fff1c9; box-shadow: 0 0 8px #ffd27a; }
 
 /* Sem rótulos e leituras que não ajudam a jogar */
-body[data-screen='jogo'] .ohm-stage .appbar,
-body[data-screen='jogo'] .ohm-stage .readout { display: none; }
-body[data-screen='jogo'] .board-goal { justify-content: center; padding-top: 8px; }
-body[data-screen='jogo'] .board-goal-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
-body[data-screen='jogo'] .board > #ohm-hint {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .appbar,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage .readout { display: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal { justify-content: center; padding-top: 8px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board-goal-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .board > #ohm-hint {
   flex: none; margin: 2px 12px 0; padding: 5px 10px; border-radius: 10px; text-align: center;
   font-size: 13px; color: #ffe2a6; background: rgba(0, 0, 0, .28); max-height: 68px; overflow: auto;
 }
 
 /* Barra de ações embaixo */
-body[data-screen='jogo'] .game-dock:not([hidden]) {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock:not([hidden]) {
   flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 16px;
   width: min(100%, 620px); margin-inline: auto;
   background: color-mix(in srgb, var(--mystery-ink) 95%, transparent); border: 1px solid rgba(var(--mystery-rgb), .35);
 }
-body[data-screen='jogo'] .dock-tools { display: flex; gap: 4px; flex: none; }
-body[data-screen='jogo'] .dock-tools button {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools { display: flex; gap: 4px; flex: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools button {
   width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0;
   display: grid; place-items: center; color: #f0dfb4;
 }
-body[data-screen='jogo'] .dock-tools .undo-icon { font-size: 22px; line-height: 1; }
-body[data-screen='jogo'] .dock-tools #reset::before { content: '↺'; font-size: 22px; line-height: 1; }
-body[data-screen='jogo'] .dock-tools button:disabled { opacity: .35; }
-body[data-screen='jogo'] .dock-piece { flex: 1; min-width: 0; display: grid; place-items: center; }
-body[data-screen='jogo'] .dock-piece .game-piece-slot { min-height: 52px; }
-body[data-screen='jogo'] .dock-play { display: flex; gap: 8px; align-items: center; flex: none; }
-body[data-screen='jogo'] .dock-play .hint-wallet { position: relative; display: block; }
-body[data-screen='jogo'] .dock-play .hint-wallet[hidden] { display: none; }
-body[data-screen='jogo'] .dock-play #hint-buy { min-height: 44px; padding: 0 12px; border-radius: 22px; font-size: 14px; }
-body[data-screen='jogo'] .dock-play #hint-balance {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools .undo-icon { font-size: 22px; line-height: 1; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools #reset::before { content: '↺'; font-size: 22px; line-height: 1; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools button:disabled { opacity: .35; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-piece { flex: 1; min-width: 0; display: grid; place-items: center; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-piece .game-piece-slot { min-height: 52px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play { display: flex; gap: 8px; align-items: center; flex: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .hint-wallet { position: relative; display: block; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .hint-wallet[hidden] { display: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play #hint-buy { min-height: 44px; padding: 0 12px; border-radius: 22px; font-size: 14px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play #hint-balance {
   position: absolute; top: -9px; right: -7px; padding: 1px 6px 1px 3px; border-radius: 10px; font-size: 12px;
   background: #2a1d0e; border: 1px solid #f0b04b; color: #ffd27a; pointer-events: none;
 }
-body[data-screen='jogo'] .dock-play #hint-balance svg { width: 12px; height: 12px; }
-body[data-screen='jogo'] .dock-play .game-play-slot .animate { width: 60px; min-height: 52px; border-radius: 14px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play #hint-balance svg { width: 12px; height: 12px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .game-play-slot .animate { width: 60px; min-height: 52px; border-radius: 14px; }
 @media (orientation: landscape) and (max-height: 560px) {
-  body[data-screen='jogo'] .ohm-stage { display: flex !important; flex-direction: column; }
-  body[data-screen='jogo'] .foe { position: absolute; top: 4px; right: 8px; left: auto; margin: 0; width: 96px; height: 96px; z-index: 4; }
-  body[data-screen='jogo'] .foe[data-boss='true'] { width: 106px; height: 106px; }
-  body[data-screen='jogo'] .battle-hud { position: absolute; left: 6px; top: 6px; z-index: 4; padding: 2px; max-width: calc(50% - 90px); }
-  body[data-screen='jogo'] .battle-hud .artifact-btn { width: 32px; height: 32px; }
-  body[data-screen='jogo'] .battle-hud .artifact-btn img { width: 26px; height: 26px; }
-  body[data-screen='jogo'] .drawing { min-height: 120px; }
-  body[data-screen='jogo'] .foe .foe-bar i { width: 18px; height: 8px; }
-  body[data-screen='jogo'] .foe .foe-bar { gap: 2px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage { display: flex !important; flex-direction: column; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .foe { position: absolute; top: 4px; right: 8px; left: auto; margin: 0; width: 96px; height: 96px; z-index: 4; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .foe[data-boss='true'] { width: 106px; height: 106px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .battle-hud { position: absolute; left: 6px; top: 6px; z-index: 4; padding: 2px; max-width: calc(50% - 90px); }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .battle-hud .artifact-btn { width: 32px; height: 32px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .battle-hud .artifact-btn img { width: 26px; height: 26px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .drawing { min-height: 120px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .foe .foe-bar i { width: 18px; height: 8px; }
+  body:is([data-screen='jogo'],[data-screen='calculadora']) .foe .foe-bar { gap: 2px; }
 }
 
 /* Bandeja: capacitor eletrolítico azul e indutor de ferrite com espiras de cobre */
@@ -2680,11 +2680,11 @@ body[data-element='L'] .axial-resistor i {
 .cf-skip:hover, .cf-skip:focus-visible { background-image: url('ui/pill-glow.webp') !important; }
 .cf-skip:active { background-image: url('ui/pill-down.webp') !important; }
 
-body[data-screen='jogo'] .talk .cf-skip { top: calc(max(4px, env(safe-area-inset-top)) + 74px); right: max(8px, env(safe-area-inset-right)); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .talk .cf-skip { top: calc(max(4px, env(safe-area-inset-top)) + 74px); right: max(8px, env(safe-area-inset-right)); }
 /* Dica: placa redonda com a lâmpada; as faíscas viram um selinho no canto */
-body[data-screen='jogo'] .dock-play #hint-buy.uib { width: 60px !important; height: 68px !important; }
-body[data-screen='jogo'] .dock-play .hint-wallet { width: 60px; height: 68px; }
-body[data-screen='jogo'] .dock-play #hint-balance { top: -4px; right: -8px; z-index: 2; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play #hint-buy.uib { width: 60px !important; height: 68px !important; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .hint-wallet { width: 60px; height: 68px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play #hint-balance { top: -4px; right: -8px; z-index: 2; }
 
 /* Mapa: Início à esquerda, Menu à direita; trocar de mundo pelas placas; arrastar move a câmera */
 body[data-screen='mapa'] .ohm-back.uib { position: fixed; z-index: 6; top: var(--hud-top); left: var(--hud-left); }
@@ -2717,33 +2717,33 @@ body[data-screen='mapa'] .map-districts button:disabled { background-image: url(
 
 
 /* Tabuleiro: Trilha à esquerda, Menu à direita, linha do topo mais alta para caber o nome */
-body[data-screen='jogo'] .ohm-top { flex: 0 0 70px !important; }
-body[data-screen='jogo'] .ohm-top .ohm-back.uib { width: 60px !important; height: 68px !important; }
-body[data-screen='jogo'] .ohm-top .ohm-back.uib::before { content: '' !important; font-size: 0; }
-body[data-screen='jogo'] .game-menu-btn.uib { top: max(4px, env(safe-area-inset-top)); }
-body[data-screen='jogo'] .ohm-stage-heading { top: max(12px, calc(env(safe-area-inset-top) + 8px)) !important; max-width: calc(100vw - 150px); }
-body[data-screen='jogo'] .game-menu:not([hidden]) { top: calc(max(4px, env(safe-area-inset-top)) + 70px); }
-body[data-screen='jogo'] .dock-tools button.uib { width: 60px !important; height: 68px !important; }
-body[data-screen='jogo'] .dock-tools #reset.uib::before { content: '' !important; font-size: 0; }
-body[data-screen='jogo'] .game-dock:not([hidden]) { padding: 4px 8px 2px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top { flex: 0 0 70px !important; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top .ohm-back.uib { width: 60px !important; height: 68px !important; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-top .ohm-back.uib::before { content: '' !important; font-size: 0; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-menu-btn.uib { top: max(4px, env(safe-area-inset-top)); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .ohm-stage-heading { top: max(12px, calc(env(safe-area-inset-top) + 8px)) !important; max-width: calc(100vw - 150px); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-menu:not([hidden]) { top: calc(max(4px, env(safe-area-inset-top)) + 70px); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools button.uib { width: 60px !important; height: 68px !important; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-tools #reset.uib::before { content: '' !important; font-size: 0; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock:not([hidden]) { padding: 4px 8px 2px; }
 
 /* Testar (▶): placa dourada maior, mesma família; triângulo de cobre polido */
-body[data-screen='jogo'] .dock-play .game-play-slot .animate {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .game-play-slot .animate {
   position: relative; width: 60px !important; height: 68px !important; min-height: 0 !important; padding: 0 !important;
   border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible;
 }
-body[data-screen='jogo'] .dock-play .animate::before { content: ''; position: absolute; top: 0; left: 50%; width: 52px; height: 52px; margin-left: -26px;
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate::before { content: ''; position: absolute; top: 0; left: 50%; width: 52px; height: 52px; margin-left: -26px;
   background: url('ui/btn-glow.webp') center / contain no-repeat; filter: drop-shadow(0 3px 4px #000b); }
-body[data-screen='jogo'] .dock-play .animate:disabled::before { background-image: url('ui/btn-off.webp'); }
-body[data-screen='jogo'] .dock-play .animate:active::before { background-image: url('ui/btn-down.webp'); }
-body[data-screen='jogo'] .dock-play .animate .animate-icon { position: absolute; z-index: 1; top: 26px; left: 50%; width: 22px; height: 24px; margin: -12px 0 0 -9px;
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate:disabled::before { background-image: url('ui/btn-off.webp'); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate:active::before { background-image: url('ui/btn-down.webp'); }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate .animate-icon { position: absolute; z-index: 1; top: 26px; left: 50%; width: 22px; height: 24px; margin: -12px 0 0 -9px;
   background: linear-gradient(160deg, #ffe0a8, #e08a3c 45%, #8a3f16); }
-body[data-screen='jogo'] .dock-play .animate:disabled .animate-icon { background: #8c8c8c; }
-body[data-screen='jogo'] .dock-play .animate[data-playing='true'] .animate-icon { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 3px; }
-body[data-screen='jogo'] .dock-play .animate::after { content: 'Testar'; position: absolute; z-index: 1; top: 49px; left: 50%; transform: translateX(-50%);
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate:disabled .animate-icon { background: #8c8c8c; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate[data-playing='true'] .animate-icon { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 3px; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate::after { content: 'Testar'; position: absolute; z-index: 1; top: 49px; left: 50%; transform: translateX(-50%);
   padding: 1px 6px; border-radius: 8px; white-space: nowrap; font: 800 12px/1.25 'Source Sans 3', system-ui, sans-serif;
   color: #ffe6b0; background: rgba(20, 12, 6, .85); box-shadow: 0 0 0 1px #c98a3c99; text-shadow: 0 1px 1px #000; }
-body[data-screen='jogo'] .dock-play .animate:disabled::after { color: #9c9389; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .dock-play .animate:disabled::after { color: #9c9389; }
 
 /* Raio do teletransporte */
 .map-bolt { position: absolute; z-index: 5; pointer-events: none; animation: bolt-fade .42s ease-out forwards; }
@@ -2757,38 +2757,175 @@ body[data-screen='jogo'] .dock-play .animate:disabled::after { color: #9c9389; }
 
 /* Barra de baixo como grade de 5 colunas iguais: Desfazer · Recomeçar · Resistor · Dica · Testar.
    Todos com o centro do desenho na mesma altura (26 px) e o nome na mesma linha (49 px), em qualquer largura. */
-body[data-screen='jogo'] .game-dock:not([hidden]) {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock:not([hidden]) {
   display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; align-items: start;
   gap: 0 !important; padding: 6px 4px 4px !important;
 }
-body[data-screen='jogo'] .game-dock .dock-tools,
-body[data-screen='jogo'] .game-dock .dock-play,
-body[data-screen='jogo'] .game-dock .dock-piece,
-body[data-screen='jogo'] .game-dock .dock-piece .game-piece-slot,
-body[data-screen='jogo'] .game-dock .dock-play .game-play-slot { display: contents !important; }
-body[data-screen='jogo'] .game-dock #piece {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock .dock-tools,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock .dock-play,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock .dock-piece,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock .dock-piece .game-piece-slot,
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock .dock-play .game-play-slot { display: contents !important; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock #piece {
   position: relative; width: 74px !important; min-width: 0 !important; height: 68px !important; min-height: 0 !important;
   padding: 0 !important; margin: 0; display: block !important; background: none !important; border: 0 !important;
 }
-body[data-screen='jogo'] .game-dock #piece .axial-resistor {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock #piece .axial-resistor {
   position: absolute; top: 26px; left: 50%; width: 70px !important; height: 24px; margin: -12px 0 0 -35px;
 }
-body[data-screen='jogo'] .game-dock #piece .piece-label {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock #piece .piece-label {
   position: absolute; top: 49px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 8px; white-space: nowrap;
   font: 800 12px/1.25 'Source Sans 3', system-ui, sans-serif; color: #ffe6b0; background: rgba(20, 12, 6, .85);
   box-shadow: 0 0 0 1px #c98a3c99; text-shadow: 0 1px 1px #000;
 }
-body[data-screen='jogo'] .game-dock #piece .piece-stock {
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock #piece .piece-stock {
   position: absolute; top: 2px; right: -2px; left: auto; z-index: 2; min-width: 24px; padding: 1px 5px; border-radius: 10px;
   font: 800 12px/1.2 'Source Sans 3', system-ui, sans-serif; color: #ffd27a; background: #2a1d0e; border: 1px solid #f0b04b; text-align: center;
 }
-body[data-screen='jogo'] .game-dock #piece:disabled .axial-resistor { opacity: .45; }
-body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #animate) { justify-self: center; margin: 0 !important; transform: none; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock #piece:disabled .axial-resistor { opacity: .45; }
+body:is([data-screen='jogo'],[data-screen='calculadora']) .game-dock :is(#undo, #reset, #piece, .hint-wallet, #animate) { justify-self: center; margin: 0 !important; transform: none; }
 
 /* Valor da peça mudou nesta etapa */
 #piece.piece-new .piece-label { animation: piece-new 0.65s ease-in-out 4; }
 @keyframes piece-new { 0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 1px #c98a3c99; }
   50% { transform: translateX(-50%) scale(1.25); box-shadow: 0 0 0 2px #ffd27a, 0 0 14px #ffb347; color: #fff; } }
+
+/* ===== Calculadora: a mesma pele do jogo, na oficina do MAX ===== */
+body[data-screen='calculadora'] { --mystery-rgb: 216, 154, 94; --mystery-ink: #17110d; --scene: url('calc/fundo-v.webp'); }
+@media (orientation: landscape) { body[data-screen='calculadora'] { --scene: url('calc/fundo-h.webp'); } }
+body[data-screen='calculadora'][data-calc-kind='C'] { --mystery-rgb: 109, 194, 216; --mystery-ink: #0b1728; }
+body[data-screen='calculadora'][data-calc-kind='L'] { --mystery-rgb: 150, 183, 122; --mystery-ink: #101a17; }
+body[data-screen='calculadora'] #mystery-backdrop {
+  background: radial-gradient(ellipse at 50% 48%, #0000 35%, #0007 100%), var(--scene) 50% 100% / cover no-repeat, #120c08;
+}
+/* Bancada: moldura de cobre por cima da grade de pontos */
+body[data-screen='calculadora'] .ohm-stage .board {
+  border-style: solid !important; border-color: transparent !important; border-width: 16px !important; border-radius: 0 !important;
+  border-image: url('calc/moldura.webp') 50 / 16px stretch !important; background-clip: padding-box; box-shadow: 0 10px 24px #000a;
+}
+body[data-screen='calculadora'] .ohm-top { flex: 0 0 62px !important; }
+body[data-screen='calculadora'] .ohm-stage-heading {
+  height: 50px; min-width: min(250px, calc(100vw - 130px)); justify-content: center; padding: 0 30px 3px !important;
+  border: 0 !important; border-radius: 0; background: url('menus/placa-titulo.webp') center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 4px 6px #000a);
+}
+body[data-screen='calculadora'] .ohm-stage h1 { color: #ffe6b0; font-weight: 800; text-shadow: 0 1px 2px #000; }
+.calc-tabs[hidden] { display: none !important; }
+.calc-tabs { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; }
+.calc-tabs button {
+  height: 48px; min-width: 0; padding: 0 10px 2px; border: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: url('ui/pill.webp') center / 100% 100% no-repeat; color: #e9d8b4; cursor: pointer;
+  font: 800 clamp(13px, 3.6vw, 16px)/1 'Source Sans 3', system-ui, sans-serif; text-shadow: 0 1px 2px #000; filter: drop-shadow(0 3px 3px #0009);
+  -webkit-tap-highlight-color: transparent;
+}
+.calc-tabs button[aria-selected='true'] { background-image: url('ui/pill-glow.webp'); color: #fff3d2; }
+.calc-tabs button:active { background-image: url('ui/pill-down.webp'); }
+.calc-tabs button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.calc-tab-ico { flex: none; width: 28px; height: 28px; margin-left: -4px; background: center / contain no-repeat; filter: drop-shadow(0 2px 2px #000a); }
+.calc-tabs [data-kind='R'] .calc-tab-ico { background-image: url('calc/icone-resistor.webp'); }
+.calc-tabs [data-kind='C'] .calc-tab-ico { background-image: url('calc/icone-capacitor.webp'); }
+.calc-tabs [data-kind='L'] .calc-tab-ico { background-image: url('calc/icone-indutor.webp'); }
+.calc-tabs button[aria-selected='false'] .calc-tab-ico { filter: drop-shadow(0 2px 2px #000a) saturate(.7) brightness(.85); }
+body[data-screen='calculadora'] .ohm-stage .readout {
+  display: flex !important; flex: none; align-items: center; justify-content: space-between; gap: 10px; min-height: 66px; margin: 0 0 6px;
+  padding: 0 4px !important; border-style: solid !important; border-color: transparent !important; border-width: 17px 30px !important; border-radius: 0 !important;
+  border-image: url('calc/visor.webp') 56 100 fill / 17px 30px stretch !important; background: none !important; box-shadow: none !important;
+  filter: drop-shadow(0 6px 8px #000a);
+}
+body[data-screen='calculadora'] .meter-label { color: rgb(var(--mystery-rgb)); font: 800 12px/1.25 'Source Sans 3', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+body[data-screen='calculadora'] #meter-group { display: block; font-size: 14px; letter-spacing: .06em; color: #f4e2bd; }
+body[data-screen='calculadora'] .terminal-range { display: inline; color: inherit; font: inherit; }
+body[data-screen='calculadora'] #equivalent { color: #fff1cf; font: 800 clamp(22px, 6.4vw, 30px)/1.1 var(--mono); text-shadow: 0 0 10px rgba(var(--mystery-rgb), .8); white-space: nowrap; }
+body[data-screen='calculadora'] #equivalent[data-open='true'] { font-size: 14px; color: #c9b998; text-shadow: none; }
+body[data-screen='calculadora'] .board-message {
+  display: block; position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%);
+  width: min(520px, calc(100% - 20px)); padding: 6px 10px; font-size: 13px; text-align: center; pointer-events: none;
+  background: rgba(6, 10, 20, .7); border: 1px solid rgba(var(--mystery-rgb), .45); border-radius: 10px; color: #e9dcc0;
+}
+body[data-screen='calculadora'] .board:has(.value-picker:not([hidden])) .board-message:not([data-active='true']) { visibility: hidden; }
+body[data-screen='calculadora'] .dock-play .animate::after { content: 'Calcular'; }
+body[data-screen='calculadora'] .dock-play .animate .animate-icon,
+body[data-screen='calculadora'] .dock-play .animate:disabled .animate-icon {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; clip-path: none; background: url('calc/icone-calcular.webp') center / contain no-repeat;
+}
+body[data-screen='calculadora'] .dock-play .animate:disabled .animate-icon { filter: grayscale(1) brightness(.75); }
+body[data-screen='calculadora'] .dock-play .animate[data-playing='true'] .animate-icon {
+  width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 3px; background: linear-gradient(160deg, #ffe0a8, #e08a3c 45%, #8a3f16);
+}
+/* Peça pintada na bandeja e no arrasto */
+body[data-screen='calculadora'] :is(.game-dock #piece, .drag-ghost) .axial-resistor::before { display: none; }
+body[data-screen='calculadora'] .game-dock #piece .axial-resistor { width: 80px !important; height: 25px; margin: -12px 0 0 -40px; }
+body[data-screen='calculadora'] :is(.game-dock #piece, .drag-ghost) .axial-resistor i {
+  width: 100%; height: 100%; border-radius: 0; box-shadow: none; background: url('calc/peca-resistor.webp') center / contain no-repeat;
+}
+body[data-screen='calculadora'][data-calc-kind='C'] :is(.game-dock #piece, .drag-ghost) .axial-resistor i { background-image: url('calc/peca-capacitor.webp'); }
+body[data-screen='calculadora'][data-calc-kind='L'] :is(.game-dock #piece, .drag-ghost) .axial-resistor i { background-image: url('calc/peca-indutor.webp'); }
+/* Seletor de valor com a moldura de cobre do jogo */
+body[data-screen='calculadora'] .value-picker {
+  border: 2px solid #c98a3c; border-radius: 14px; background: linear-gradient(180deg, #13252f, #0a161d);
+  box-shadow: 0 0 0 2px #2a1608, 0 14px 30px #000c, inset 0 0 0 1px #ffd9a033;
+}
+body[data-screen='calculadora'] .value-picker-title { color: rgb(var(--mystery-rgb)); }
+body[data-screen='calculadora'] .value-picker-confirm {
+  border: 1px solid #ffe0a0; border-radius: 10px; color: #3a1c0d; font-weight: 900;
+  background: linear-gradient(180deg, #ffd88f, #f0a64c 55%, #c9772e); box-shadow: 0 2px 0 #6b3512, 0 3px 8px #0008;
+}
+body[data-screen='calculadora'] .value-picker-confirm:disabled { filter: grayscale(1) brightness(.7); }
+/* Caderno "Passo a passo" */
+.calc-steps-panel[hidden] { display: none !important; }
+.calc-steps-panel {
+  position: absolute; z-index: 6; left: 50%; bottom: 6px; width: min(440px, calc(100% - 8px)); max-height: calc(100% - 30px); transform: translateX(-50%);
+  display: flex; flex-direction: column; padding: 4px 8px 6px; color: #2b1a0e;
+  border: 0 solid transparent; border-width: 30px 27px 27px; border-image: url('calc/caderno.webp') 78 70 70 fill / 30px 27px 27px stretch;
+  filter: drop-shadow(0 14px 22px #000c);
+}
+.calc-steps-panel::before {
+  content: ''; position: absolute; left: 50%; top: -35px; width: 74px; height: 32px; transform: translateX(-50%); pointer-events: none;
+  background: url('calc/caderno-clip.webp') center / 100% 100% no-repeat;
+}
+.calc-steps-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; margin-bottom: 6px; }
+.calc-steps-head h2 { margin: 0; font: 900 20px/1.1 'Source Sans 3', system-ui, sans-serif; color: #5a2c10; outline: none; }
+.calc-steps-close { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #5a2c1022; color: #5a2c10; font: 700 26px/1 system-ui; cursor: pointer; }
+.calc-steps-list { margin: 0; padding: 0; list-style: none; overflow: auto; min-height: 0; display: grid; gap: 8px; }
+.calc-steps-list li { display: grid; gap: 2px; padding: 7px 10px; border-radius: 8px; background: #fff8e85c; box-shadow: inset 0 0 0 1px #b88a5266; }
+.calc-steps-list strong { font: 800 15px/1.25 'Source Sans 3', system-ui, sans-serif; color: #7a3a12; }
+.calc-steps-list span { font: 600 14px/1.35 var(--mono); color: #2b1a0e; overflow-wrap: anywhere; }
+.calc-steps-total { flex: none; margin: 10px 0 0; font: 900 17px/1.3 'Source Sans 3', system-ui, sans-serif; color: #3a1c0d; text-align: center; }
+.calc-steps-play {
+  flex: none; align-self: center; margin-top: 10px; min-height: 50px; min-width: 260px; padding: 0 40px 3px; border: 0; border-radius: 0; cursor: pointer;
+  background: url('ui/caderno/botao.webp') center / 100% 100% no-repeat; color: #3a1a04; text-shadow: 0 1px 0 #ffe9a8;
+  font: 900 14px/1 'Source Sans 3', system-ui, sans-serif; filter: drop-shadow(0 3px 4px #0007);
+}
+.calc-steps-play:active { background-image: url('ui/caderno/botao-on.webp'); }
+.calc-steps-play:focus-visible { outline: none; filter: brightness(1.08) drop-shadow(0 0 8px #ffd27a); }
+.calc-steps-play[hidden] { display: none; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .calc-steps-panel:has(.calc-steps-list li) .calc-steps-total { display: none; }
+  .calc-steps-list { flex: 1; }
+}
+/* Celular deitado: abas e visor numa coluna à esquerda, bancada à direita, botões embaixo */
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-screen='calculadora'] .ohm-top { flex-basis: 50px !important; }
+  body[data-screen='calculadora'] .ohm-stage-heading { height: 40px; }
+  body[data-screen='calculadora'] .ohm-stage h1 { font-size: 15px; white-space: nowrap; }
+  body[data-screen='calculadora'] .ohm-stage .bench {
+    display: grid !important; grid-template-columns: minmax(170px, 30%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 8px; min-height: 0;
+  }
+  body[data-screen='calculadora'] .calc-tabs { grid-area: 1 / 1; grid-template-columns: 1fr; gap: 4px; }
+  body[data-screen='calculadora'] .calc-tabs button { height: 38px; }
+  body[data-screen='calculadora'] .ohm-stage .readout { grid-area: 2 / 1; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 0; padding: 6px 12px !important; }
+  body[data-screen='calculadora'] #equivalent { font-size: 22px; }
+  body[data-screen='calculadora'] .ohm-stage .board { grid-area: 1 / 2 / 4 / 3; min-height: 0; }
+  body[data-screen='calculadora'] .game-dock { grid-area: 4 / 1 / 5 / 3; }
+  body[data-screen='calculadora'] .board-message:not([data-active='true']) { display: none; }
+  body[data-screen='calculadora'] .calc-steps-panel { top: 34px; bottom: 4px; max-height: none; padding: 0 8px 2px; }
+  body[data-screen='calculadora'] .calc-steps-list { flex: 1; }
+  body[data-screen='calculadora'] .calc-steps-play { display: none; }
+  body[data-screen='calculadora'] .calc-steps-panel:has(.calc-steps-list li) .calc-steps-total { display: none; }
+  body[data-screen='calculadora'] .calc-steps-head h2 { font-size: 17px; }
+  body[data-screen='calculadora'] .calc-steps-close { width: 34px; height: 34px; font-size: 22px; }
+}
 </style></head>
 <body>
   <dialog id="faraday-shop" class="shop" aria-labelledby="shop-title">
@@ -2975,11 +3112,16 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
           </div>
         </header>
 
+        <div id="calc-tabs" class="calc-tabs" role="tablist" aria-label="Componente da calculadora" hidden>
+          <button type="button" role="tab" data-kind="R" aria-selected="true"><i class="calc-tab-ico" aria-hidden="true"></i><span>Resistor</span></button>
+          <button type="button" role="tab" data-kind="C" aria-selected="false"><i class="calc-tab-ico" aria-hidden="true"></i><span>Capacitor</span></button>
+          <button type="button" role="tab" data-kind="L" aria-selected="false"><i class="calc-tab-ico" aria-hidden="true"></i><span>Indutor</span></button>
+        </div>
+        <div class="readout">
+          <div class="meter-label"><span id="meter-group">Resistência</span> equivalente <span class="terminal-range">A–B</span></div>
+          <output id="equivalent" aria-label="Resistência equivalente entre A e B" aria-live="polite">Circuito aberto</output>
+        </div>
         <section class="board" aria-label="Circuito entre A e B">
-          <div class="readout">
-            <div class="meter-label">Resistência equivalente <span class="terminal-range">A–B</span></div>
-            <output id="equivalent" aria-label="Resistência equivalente entre A e B" aria-live="polite">Circuito aberto</output>
-          </div>
           <div id="board-goal" class="board-goal" hidden>
             <div class="board-goal-card">
               <span class="board-goal-label">Alvo</span>
@@ -3014,6 +3156,15 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
             <button id="remove-resistor" type="button">Remover resistor</button>
             <button id="cancel-reconnection" type="button" hidden>Cancelar reconexão</button>
           </div>
+          <section id="calc-steps-panel" class="calc-steps-panel" aria-labelledby="calc-steps-title" hidden>
+            <header class="calc-steps-head">
+              <h2 id="calc-steps-title" tabindex="-1">Passo a passo</h2>
+              <button id="calc-steps-close" class="calc-steps-close" type="button" aria-label="Fechar o passo a passo">×</button>
+            </header>
+            <ol id="calc-steps-list" class="calc-steps-list"></ol>
+            <p id="calc-steps-total" class="calc-steps-total"></p>
+            <button id="calc-steps-play" class="calc-steps-play" type="button">Ver a fusão no tabuleiro</button>
+          </section>
         </section>
 
         <dialog id="artifact-dialog" class="artifact-dialog" aria-labelledby="artifact-name">
@@ -3066,6 +3217,7 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
           <button id="animate" class="animate" type="button" aria-label="Animar equivalência" title="Animar equivalência" disabled>
             <span class="animate-icon" aria-hidden="true"></span>
           </button>
+          <button id="calc-steps" class="calc-steps-btn" type="button" aria-controls="calc-steps-panel" aria-expanded="false" hidden>Passos</button>
         </div>
         <div id="drag-ghost" class="drag-ghost" aria-hidden="true" hidden>
           <span class="resistor-symbol"></span>
@@ -3506,9 +3658,22 @@ window.DuoElement = (() => {
     return isResistance(ohms) ? ohms : null;
   }
 
+  // Na calculadora, capacitores e indutores trocam de prefixo (nF, μF, mF · μH, mH, H); no jogo ficam em μF e mH.
+  let prefixed = false;
+  const PREFIXES = {
+    C: [[1_000, 'mF'], [1, 'μF'], [1e-3, 'nF'], [1e-6, 'pF']],
+    L: [[1_000, 'H'], [1, 'mH'], [1e-3, 'μH'], [1e-6, 'nH']]
+  };
   function formatResistance(ohms) {
     if (!isResistance(ohms)) return '—';
     const element = window.DuoElement?.kind;
+    if (prefixed && (element === 'C' || element === 'L')) {
+      const list = PREFIXES[element];
+      const [factor, symbol] = list.find(([size]) => ohms >= size * 0.9995) ?? list[list.length - 1];
+      const value = ohms / factor;
+      const formatter = value < 0.001 || value >= 1_000_000 ? scientific : decimal;
+      return `${formatter.format(value)} ${symbol}`;
+    }
     if (element === 'C' || element === 'L') {
       // Capacitores em μF e indutores em mH, com a mesma escala de números dos resistores.
       return `${decimal.format(Math.round(ohms * 10) / 10)} ${element === 'C' ? 'μF' : 'mH'}`;
@@ -3519,7 +3684,7 @@ window.DuoElement = (() => {
     return `${formatter.format(value)} ${unitSymbol[unit]}`;
   }
 
-  const circuit = { measure, equivalent, resistors, usesAllComponents, reductionSteps, parseResistance, formatResistance };
+  const circuit = { measure, equivalent, resistors, usesAllComponents, reductionSteps, parseResistance, formatResistance, setPrefixed: on => { prefixed = Boolean(on); } };
   if (typeof window !== 'undefined') window.DuoCircuit = circuit;
   if (typeof module !== 'undefined' && module.exports) module.exports = circuit;
 })();
@@ -4829,12 +4994,28 @@ window.DuoElement = (() => {
 (() => {
   'use strict';
 
-  const scales = [
-    { id: 'milliohm', symbol: 'mΩ', name: 'miliohms', factor: 0.001 },
-    { id: 'ohm', symbol: 'Ω', name: 'ohms', factor: 1 },
-    { id: 'kohm', symbol: 'kΩ', name: 'quilo-ohms', factor: 1_000 },
-    { id: 'mohm', symbol: 'MΩ', name: 'megaohms', factor: 1_000_000 }
-  ];
+  // Multiplicadores do tambor por elemento (resistor em Ω, capacitor com base em μF, indutor com base em mH).
+  const SCALES = {
+    R: [
+      { id: 'milliohm', symbol: 'mΩ', name: 'miliohms', factor: 0.001 },
+      { id: 'ohm', symbol: 'Ω', name: 'ohms', factor: 1 },
+      { id: 'kohm', symbol: 'kΩ', name: 'quilo-ohms', factor: 1_000 },
+      { id: 'mohm', symbol: 'MΩ', name: 'megaohms', factor: 1_000_000 }
+    ],
+    C: [
+      { id: 'pf', symbol: 'pF', name: 'picofarads', factor: 1e-6 },
+      { id: 'nf', symbol: 'nF', name: 'nanofarads', factor: 1e-3 },
+      { id: 'uf', symbol: 'μF', name: 'microfarads', factor: 1 },
+      { id: 'mf', symbol: 'mF', name: 'milifarads', factor: 1_000 }
+    ],
+    L: [
+      { id: 'nh', symbol: 'nH', name: 'nano-henrys', factor: 1e-6 },
+      { id: 'uh', symbol: 'μH', name: 'micro-henrys', factor: 1e-3 },
+      { id: 'mh', symbol: 'mH', name: 'mili-henrys', factor: 1 },
+      { id: 'h', symbol: 'H', name: 'henrys', factor: 1_000 }
+    ]
+  };
+  let scales = SCALES.R;
   const digits = Array.from({ length: 10 }, (_, digit) => String(digit));
   const digitNames = ['Primeiro dígito', 'Segundo dígito', 'Terceiro dígito'];
   const format = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 9 });
@@ -4920,8 +5101,31 @@ window.DuoElement = (() => {
       return mantissa / 10 ** decimals * scales[values[3]].factor;
     }
 
+    function manualValue() {
+      const input = number.value.trim();
+      if (!/^\+?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(input)) return null;
+      const value = Number(input.replace(',', '.')) * scales[unit.selectedIndex].factor;
+      return Number.isFinite(value) && value > 0 ? value : null;
+    }
+
     function selectedValue() {
-      return manual.hidden ? dialValue() : window.DuoCircuit.parseResistance(number.value, unit.value);
+      return manual.hidden ? dialValue() : manualValue();
+    }
+
+    // Troca as unidades do tambor e da digitação para o elemento em uso (R, C ou L).
+    function useKind(kind) {
+      const next = SCALES[kind] ?? SCALES.R;
+      const group = window.DuoElement?.of(kind).group ?? 'resistência';
+      preview.setAttribute('aria-label', `Valor de ${group} selecionado`);
+      wheels.setAttribute('aria-label', `Seletores de ${group}`);
+      manual.querySelector('label').textContent = `Valor da ${group}`;
+      unit.setAttribute('aria-label', `Unidade da ${group}`);
+      if (next === scales) return;
+      scales = next;
+      const options = controls[3].options;
+      options.splice(0, options.length, ...scales.map(scale => scale.symbol));
+      controls[3].spin.setAttribute('aria-valuemax', options.length - 1);
+      unit.innerHTML = scales.map(scale => `<option value="${scale.id}">${scale.symbol}</option>`).join('');
     }
 
     function formatValue(ohms, scale) {
@@ -5075,6 +5279,7 @@ window.DuoElement = (() => {
     }
 
     function open({ x, y, id, ohms, label }) {
+      useKind(window.DuoElement?.kind);
       setDials(Number.isFinite(ohms) && ohms > 0 ? ohms : 100);
       showManual(false);
       const letter = window.DuoElement?.info.letter ?? 'R';
@@ -5107,7 +5312,7 @@ window.DuoElement = (() => {
         const scale = scales[values[3]];
         const magnitude = value / scale.factor;
         number.value = String(Number.isFinite(magnitude) ? magnitude : value).replace('.', ',');
-        unit.value = Number.isFinite(magnitude) ? scale.id : 'ohm';
+        unit.selectedIndex = Number.isFinite(magnitude) ? values[3] : 1;
         showManual(true);
         render();
         number.focus();
@@ -5195,7 +5400,7 @@ window.DuoElement = (() => {
   const picker = window.DuoValuePicker.create(drawing, { onConfirm: confirmValue, onCancel: cancelValue });
   const board = window.DuoBoard.create(canvas, { formatResistance: circuit.formatResistance, onLayout: syncTargets });
 
-  const name = id => meta.get(id)?.label || `R${id}`;
+  const name = id => meta.get(id)?.label || `${window.DuoElement?.info.letter ?? 'R'}${id}`;
   function setTree(next) {
     tree = next;
     graph = T.toGraph(tree, meta);
@@ -5638,7 +5843,8 @@ window.DuoElement = (() => {
     const layout = board.getLayout();
     const part = layout.parts.find(item => item.id === id) ?? { x: layout.width / 2, y: layout.height / 2 };
     picker.open({ ...part, id, ohms: meta.get(id).ohms ?? lastOhms, label: meta.get(id).label });
-    message(meta.get(id).ohms == null ? `Defina a resistência de ${name(id)} e confirme.` : 'Ajuste as rodas para alterar a resistência.', true);
+    const group = window.DuoElement.info.group;
+    message(meta.get(id).ohms == null ? `Defina a ${group} de ${name(id)} e confirme.` : `Ajuste as rodas para alterar a ${group}.`, true);
     return true;
   }
   function confirmValue(ohms) {
@@ -5830,7 +6036,7 @@ window.DuoElement = (() => {
     nextId = Math.max(saved?.nextId ?? 1, maxId + 1);
     lastOhms = saved?.lastOhms ?? 100;
     history.length = 0;
-    piece.querySelector('.piece-label').textContent = game ? circuit.formatResistance(game.ohms) : 'Resistor';
+    piece.querySelector('.piece-label').textContent = game ? circuit.formatResistance(game.ohms) : window.DuoElement.info.One;
     // Faixas de cor de verdade para o valor da peça (antes eram sempre as do 100 Ω).
     const bands = resistorBands(game?.ohms ?? 100);
     for (const body of document.querySelectorAll('#piece .axial-resistor i, #drag-ghost .axial-resistor i')) {
@@ -5870,7 +6076,7 @@ window.DuoElement = (() => {
     for (const id of T.ids(answerTree)) answerMeta.set(id, id === 1 && game.base ? { ohms: game.base.ohms, fixed: true } : { ohms: game.ohms });
     board.setAnswer(T.toGraph(T.norm(answerTree), answerMeta));
   }
-  window.DuoEditor = { open, close, animate: animateCircuit, resetResult, nodes: nodePoints, parts: partPoints, slots: slotPoints, tree: () => tree, guide, showAnswer, insight: on => board.setInsight(on) };
+  window.DuoEditor = { open, close, animate: animateCircuit, resetResult, nodes: nodePoints, parts: partPoints, slots: slotPoints, tree: () => tree, graph: () => graph, label: id => name(id), guide, showAnswer, insight: on => board.setInsight(on) };
 })();
 
 </script>
@@ -9848,7 +10054,13 @@ window.DuoHints = {
   const editor = window.DuoEditor;
   const map = window.DuoMap;
   let game = read(saveKey);
-  let calculator = null;
+  // Calculadora: um circuito guardado para cada elemento (resistor, capacitor, indutor).
+  const CALC_KEY = 'duo-tools.ohm-a-ohm.calc.v1';
+  const calc = (() => {
+    const raw = read(CALC_KEY);
+    const kind = ['R', 'C', 'L'].includes(raw?.kind) ? raw.kind : 'R';
+    return { kind, R: raw?.R ?? null, C: raw?.C ?? null, L: raw?.L ?? null };
+  })();
   let snapshot = null;
   let view;
   let outcome = null;
@@ -9987,8 +10199,8 @@ window.DuoHints = {
     if (view === 'historia' || view === 'confronto') updateMusic();
   });
   function updateMusic() {
-    const inGame = ['abertura', 'historia', 'confronto', 'mapa', 'jogo'].includes(view);
-    musicToggle.hidden = !inGame || view === 'abertura' || view === 'confronto' || view === 'historia';
+    const inGame = ['abertura', 'historia', 'confronto', 'mapa', 'jogo', 'calculadora'].includes(view);
+    musicToggle.hidden = !inGame || ['abertura', 'confronto', 'historia', 'calculadora'].includes(view);
     updateMotionControl();
     musicToggle.setAttribute('aria-pressed', String(music.checked));
     audio.music({
@@ -9997,7 +10209,7 @@ window.DuoHints = {
         : view === 'confronto' ? (storyMusic === 'barao' ? audio.bossTrack : audio.mapTrack) : shopOpen ? audio.shopTrack : view === 'mapa' ? audio.mapTrackFor(window.DuoMap.area)
         : view === 'historia' && storyMusic === 'barao' ? audio.bossTrack : audio.mapTrack,
       enabled: inGame && music.checked,
-      level: view === 'jogo' ? .8 : 1,
+      level: view === 'jogo' ? .8 : view === 'calculadora' ? .55 : 1,
       ducked: outcome === 'testing' || (view === 'jogo' && victory.open)
     });
     const songName = !music.checked || document.hidden || gameOverOn ? null : null;
@@ -10156,30 +10368,35 @@ window.DuoHints = {
     // Fase comum pela metade: volta na etapa em que o jogador parou.
     round = phase && activePhase === game.phase
       ? Math.max(0, Math.min(phase.rounds.length - 1, game.editor?.round ?? 0)) : 0;
-    $('ohm-stage-title').textContent = isGame ? `Fase ${activePhase + 1}` : 'Calculadora de circuito equivalente';
+    $('ohm-stage-title').textContent = isGame ? `Fase ${activePhase + 1}` : 'Calculadora de circuitos';
     const theme = phase ? map.themeFor?.(activePhase) : null;
     if (theme) $('ohm-stage-title').textContent += ' · ' + theme.name;
     $('ohm-stage').style.setProperty('--phase-accent', theme?.accent || '#4d8869');
     $('ohm-game-info').hidden = !phase;
     $('board-goal').hidden = !phase;
-    pieceSlot.hidden = !phase;
-    controls.hidden = Boolean(phase);
-    (phase ? pieceSlot : controls).prepend(piece);
-    (phase ? $('game-play-slot') : controls).append(playButton);
-    // Jogo: ações na barra de baixo; calculadora: layout antigo.
+    pieceSlot.hidden = false;
+    controls.hidden = true;
+    pieceSlot.prepend(piece);
+    $('game-play-slot').append(playButton);
+    // Jogo e calculadora: ações na barra de baixo, com os botões pintados.
     const dock = $('game-dock');
-    dock.hidden = !phase;
+    dock.hidden = false;
+    if (!$('undo').classList.contains('uib')) {
+      window.DuoUI.button($('undo'), 'undo', 'Desfazer');
+      window.DuoUI.button($('reset'), 'reset', 'Recomeçar');
+    }
+    dock.querySelector('.dock-tools').append($('undo'), $('reset'));
+    dock.querySelector('.dock-piece').append(pieceSlot);
+    $('calc-tabs').hidden = $('calc-steps').hidden = Boolean(phase);
+    closeCalcSteps();
+    window.DuoCircuit.setPrefixed(!phase);
     if (phase) {
-      if (!$('undo').classList.contains('uib')) {
-        window.DuoUI.button($('undo'), 'undo', 'Desfazer');
-        window.DuoUI.button($('reset'), 'reset', 'Recomeçar');
-      }
-      dock.querySelector('.dock-tools').append($('undo'), $('reset'));
-      dock.querySelector('.dock-piece').append(pieceSlot);
+      delete document.body.dataset.calcKind;
       dock.querySelector('.dock-play').append($('hint-wallet'), $('game-play-slot'));
       $('board-goal').after($('ohm-hint'));
     } else {
-      document.querySelector('.board-actions').append($('undo'), $('reset'));
+      $('hint-wallet').hidden = true;
+      dock.querySelector('.dock-play').append($('calc-steps'), $('game-play-slot'));
       $('stage-dots').replaceChildren();
       $('ohm-stage-title').removeAttribute('aria-label');
     }
@@ -10220,14 +10437,129 @@ window.DuoHints = {
     window.DuoFoe.hide();
     $('hearts').hidden = true;
     $('artifacts').hidden = true;
-    window.DuoElement.set('R');
+    openCalc(calc.kind);
+  }
+
+  // ===== Calculadora: abas de elemento e caderno "Passo a passo" =====
+  let calcBusy = false;
+  function openCalc(kind) {
+    calc.kind = kind;
+    window.DuoElement.set(kind);
+    document.body.dataset.calcKind = kind;
+    const group = window.DuoElement.info.group;
+    $('meter-group').textContent = group[0].toUpperCase() + group.slice(1);
+    $('equivalent').setAttribute('aria-label', `${$('meter-group').textContent} equivalente entre A e B`);
+    for (const tab of $('calc-tabs').querySelectorAll('[data-kind]')) {
+      const on = tab.dataset.kind === kind;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    closeCalcSteps();
     editor.open({
       level: null,
-      saved: calculator,
-      onUpdate: next => { calculator = next; },
+      saved: calc[kind],
+      onUpdate: next => {
+        const { graph, nextId, nextNodeId, lastOhms } = next;
+        // Depois do "Calcular" o circuito vira só o equivalente (dá para desfazer); o salvo continua sendo o circuito montado.
+        const fused = graph.resistors.length === 1 && graph.resistors[0].id < 0;
+        if (!fused && (calc[kind]?.graph !== graph || calc[kind]?.lastOhms !== lastOhms)) {
+          calc[kind] = { graph, nextId, nextNodeId, lastOhms };
+          save(CALC_KEY, calc);
+        }
+        calcBusy = next.animating;
+        const steps = $('calc-steps');
+        steps.disabled = next.ohms === null || next.editing || next.animating;
+        if (steps.disabled && !next.animating) closeCalcSteps();
+        else if (!$('calc-steps-panel').hidden) renderCalcSteps();
+      },
       onTest: null
     });
   }
+  $('calc-tabs').addEventListener('click', event => {
+    const tab = event.target.closest('[data-kind]');
+    if (!tab || view !== 'calculadora' || tab.dataset.kind === calc.kind || calcBusy) return;
+    openCalc(tab.dataset.kind);
+    save(CALC_KEY, calc);
+    tab.focus({ preventScroll: true });
+  });
+  $('calc-tabs').addEventListener('keydown', event => {
+    const order = ['R', 'C', 'L'];
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step || view !== 'calculadora') return;
+    event.preventDefault();
+    const next = order[(order.indexOf(calc.kind) + step + order.length) % order.length];
+    $('calc-tabs').querySelector(`[data-kind="${next}"]`).click();
+  });
+
+  function calcStepLines(graph) {
+    const fmt = window.DuoCircuit.formatResistance;
+    const info = window.DuoElement.info;
+    const capacitor = info.kind === 'C';
+    const names = new Map(graph.resistors.map(edge => [edge.id, editor.label(edge.id)]));
+    return window.DuoCircuit.reductionSteps(graph).map((step, index) => {
+      const result = step.after.resistors.find(edge => edge.id === step.resultId);
+      const order = step.ids.map((id, at) => ({ id, value: step.values[at] }))
+        .sort((a, b) => (a.id < 0) - (b.id < 0) || (a.id < 0 ? b.id - a.id : a.id - b.id));
+      step = { ...step, ids: order.map(item => item.id), values: order.map(item => item.value) };
+      const parts = step.ids.map(id => names.get(id));
+      names.set(step.resultId, result?.label ?? info.letter + 'ₑq');
+      const out = names.get(step.resultId);
+      const values = step.values.map(fmt);
+      const total = fmt(step.ohms);
+      const list = parts.length === 2 ? parts.join(' e ') : parts.slice(0, -1).join(', ') + ' e ' + parts[parts.length - 1];
+      if (step.mode === 'nodal') {
+        return { title: `${index + 1}. Rede em ponte`, lines: [`${list} não estão nem em série nem em paralelo.`, `Resolvido pelas leis de Kirchhoff: ${out} = ${total}`] };
+      }
+      const mode = step.mode === 'series' ? 'Em série' : 'Em paralelo';
+      // Resistor e indutor somam em série; capacitor soma em paralelo. O outro caso é "produto pela soma".
+      const adds = (step.mode === 'series') !== capacitor;
+      const equal = step.values.every(value => Math.abs(value - step.values[0]) <= 1e-9 * Math.abs(step.values[0]));
+      let lines;
+      if (adds) lines = [`${out} = ${parts.join(' + ')}`, `= ${values.join(' + ')} = ${total}`];
+      else if (equal) lines = [`${parts.length} iguais: divide um pelo número de ${info.many}.`, `${out} = ${values[0]} ÷ ${parts.length} = ${total}`];
+      else if (parts.length === 2) lines = [`${out} = (${parts[0]} × ${parts[1]}) ÷ (${parts[0]} + ${parts[1]})`, `= (${values[0]} × ${values[1]}) ÷ (${values[0]} + ${values[1]}) = ${total}`];
+      else lines = [`1 ÷ ${out} = ${parts.map(part => '1/' + part).join(' + ')}`, `${out} = 1 ÷ (${values.map(value => '1/' + value).join(' + ')}) = ${total}`];
+      return { title: `${index + 1}. ${mode}: ${list}`, lines };
+    });
+  }
+
+  function renderCalcSteps() {
+    const graph = editor.graph();
+    const { ohms } = window.DuoCircuit.measure(graph);
+    const info = window.DuoElement.info;
+    const fmt = window.DuoCircuit.formatResistance;
+    const items = ohms === null ? [] : calcStepLines(graph);
+    const list = $('calc-steps-list');
+    list.replaceChildren(...items.map(item => {
+      const li = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      li.append(title, ...item.lines.map(text => Object.assign(document.createElement('span'), { textContent: text })));
+      return li;
+    }));
+    const count = graph.resistors.length;
+    $('calc-steps-total').textContent = ohms === null
+      ? `Ligue A até B e defina os valores para ver as contas.`
+      : count === 1 ? `Só um ${info.one} entre A e B: o equivalente é ele mesmo, ${fmt(ohms)}.`
+      : `Equivalente A–B = ${fmt(ohms)}`;
+    $('calc-steps-play').hidden = count < 2 || ohms === null;
+  }
+  function openCalcSteps() {
+    renderCalcSteps();
+    $('calc-steps-panel').hidden = false;
+    $('calc-steps').setAttribute('aria-expanded', 'true');
+    $('calc-steps-title').focus({ preventScroll: true });
+  }
+  function closeCalcSteps() {
+    $('calc-steps-panel').hidden = true;
+    $('calc-steps').setAttribute('aria-expanded', 'false');
+  }
+  window.DuoUI.button($('calc-steps'), 'mission', 'Passos');
+  $('calc-steps').querySelector('.uib-ico').style.backgroundImage = `url('${window.DuoUI.src('calc/icone-passos.webp')}')`;
+  $('calc-steps').addEventListener('click', () => ($('calc-steps-panel').hidden ? openCalcSteps() : closeCalcSteps()));
+  $('calc-steps-close').addEventListener('click', () => { closeCalcSteps(); $('calc-steps').focus({ preventScroll: true }); });
+  $('calc-steps-play').addEventListener('click', () => { closeCalcSteps(); if (!playButton.disabled) playButton.click(); });
+  $('calc-steps-panel').addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeCalcSteps(); $('calc-steps').focus({ preventScroll: true }); } });
 
   const sparkIcon = '<svg class="spark-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 1 3 13h7l-1 10 12-14h-8z" fill="currentColor"/><path d="m18 1 1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor"/></svg>';
   const hintKey = () => `${activePhase}:${round}`;
@@ -11769,11 +12101,13 @@ window.DuoHints = {
     back.setAttribute('aria-label', back.textContent.replace(/^← /, ''));
     if (view === 'mapa') { window.DuoUI.button(back, 'home', 'Início'); back.setAttribute('aria-label', 'Voltar ao menu inicial'); }
     else if (view === 'jogo') { window.DuoUI.button(back, 'map', 'Trilha'); back.setAttribute('aria-label', 'Voltar à trilha'); }
+    else if (view === 'calculadora') { window.DuoUI.button(back, 'home', 'Menu'); back.setAttribute('aria-label', 'Voltar ao menu inicial'); }
     else back.classList.remove('uib');
     if (section === 'ohm-stage') showStage(view);
     updateMusic();
     map.showBackdrop(view === 'abertura' ? 0 : null);
     mystery.show(view === 'jogo' ? activePhase : null);
+    if (view === 'calculadora') $('mystery-backdrop').hidden = false;
     if (view === 'abertura') showIntro();
     if (view === 'historia') {
       if (storyKind === 'final') {
