@@ -5,7 +5,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   align-items: stretch;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
   padding: 4px;
   max-width: none;
   min-height: 0;
@@ -18,8 +18,8 @@
   gap: 10px;
   align-items: center;
   min-width: 0;
-  min-height: 53px;
-  padding: 7px 12px;
+  min-height: 44px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 9px;
   background: #f8faf9;
@@ -36,7 +36,7 @@
 .stepper > button[aria-current="step"] {
   color: #fff;
   border-color: #173e56;
-  background: #173e56;
+  background: var(--navy);
 }
 .step-number {
   flex: none;
@@ -62,7 +62,7 @@
 }
 .step-copy { display: grid; gap: 2px; min-width: 0; }
 .step-copy strong { line-height: 1.2; font-size: 1rem; }
-.step-copy small { line-height: 1.25; font-size: .83rem; color: inherit; }
+
 #videoStep, #segmentStep, #studyStep, #resultStep,
 #setupEditing, #setupCaptions, #studyPractice {
   min-width: 0;
@@ -105,20 +105,30 @@
   object-fit: cover;
 }
 .chosen-content { min-width: 0; align-self: center; overflow-wrap: anywhere; }
-#videoStepTitle, .step-intro .context-name {
+.step-intro .context-name {
   margin: 0 0 6px;
   color: #526671;
   font: 700 .875rem/1.35 "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   letter-spacing: .01em;
 }
-.chosen-content #videoTitle {
+#videoStepTitle {
   margin: 0;
   color: var(--ink);
   font-size: clamp(1.45rem, 2.8vw, 2.25rem);
   line-height: 1.14;
   letter-spacing: -.035em;
 }
-#videoSummary { margin-top: 8px; color: var(--muted); }
+#videoSummary {
+  display:inline-block;
+  margin-top:10px;
+  padding:3px 9px;
+  border:1px solid #c3d7d3;
+  border-radius:20px;
+  color:#254e48;
+  background:#ecf4f0;
+  font-size:.9rem;
+  font-weight:650;
+}
 .ready-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .ready-actions .button { padding-inline: 15px; }
 .chosen-content .credit, .chosen-content #videoStatus:not(:empty) { margin: 12px 0 0; }
@@ -162,27 +172,44 @@ label.clip-choice {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.study-overview {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 20px;
+  padding-block:3px 6px;
+}
+#studyTitle {
+  max-width:28ch; min-width:0; overflow-wrap:anywhere;
+  color:var(--ink); font-size:clamp(1.25rem,2.4vw,1.85rem); line-height:1.2;
+}
 .study-nav {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: #fff;
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center; gap:6px; min-width:0; flex:none;
 }
 .study-position {
-  display: grid;
-  min-width: 0;
-  color: var(--ink);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  display:grid; min-width:0; padding-inline-end:8px; color:var(--ink);
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
 }
-.study-position small { color: var(--muted); font-weight: 400; }
-.study-nav button { min-height: 40px; }
+.study-position strong { font-size:1rem; }
+.study-position small { color:var(--muted); font-size:.85rem; }
+.study-nav button { min-height:42px; }
+.study-nav #finishStudy { background:var(--navy); color:white; }
+#studio[data-phase="study"] #captionEn {
+  font-size:clamp(1.25rem,2.2vw,1.65rem); line-height:1.4; font-weight:650;
+}
+#studio[data-phase="study"] #captionPt { font-size:1.04rem; line-height:1.45; }
+#studio[data-phase="study"] #setupCaptions .toggle {
+  min-height:36px; padding-inline:8px; font-weight:650; text-decoration:none;
+}
+#studio[data-phase="study"] #setupCaptions .toggle:is(:hover,:focus-visible) {
+  text-decoration:underline; text-underline-offset:3px;
+}
+@media(max-width:740px) {
+  .study-overview { display:grid; gap:7px; padding:0; }
+  #studyTitle { max-width:none; }
+  .study-nav { grid-template-columns:minmax(0,1fr) auto auto; width:100%; }
+}
 .study-review {
   margin-top: 16px;
   padding-inline: clamp(14px, 2vw, 24px);
@@ -282,9 +309,8 @@ label.clip-choice {
   .stepper > button { gap: 5px; padding: 5px 4px; min-height: 46px; justify-content: center; text-align: center; }
   .step-number { width: 21px; height: 21px; font-size: .78rem; }
   .step-copy strong { font-size: .86rem; }
-  .step-copy small { display: none; }
   .step-footer { padding-top: 12px; margin-top: 12px; }
-  .study-nav { gap: 5px; margin-bottom: 9px; padding: 7px; }
+  .study-nav { gap:5px; }
   .study-nav button { padding-inline: 8px; min-height: 42px; }
   .study-position small { font-size: .8rem; }
   .grade-card { padding: 14px; }
@@ -295,7 +321,7 @@ label.clip-choice {
 }
 @media (max-width: 380px) {
   .ready-actions .button { width: 100%; }
-  .stepper > button { flex-direction: column; gap: 3px; }
+  .stepper > button { flex-direction:row; gap:4px; }
   .step-copy strong { font-size: .82rem; }
   .step-footer > .button { flex-grow: 1; }
 }

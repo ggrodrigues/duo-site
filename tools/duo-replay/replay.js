@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 let yt, video, localUrl, mediaKey, ready, duration, start, finish, active;
 let playback = 'whole', phrases = [], selectedPhrase = -1, livePhrase = -1;
+let showAllPhrases = false;
 let pendingSeek = null, awaitingPreview = false, waitingForPause = false, scrollHoldUntil = 0;
 let run = null, sequence = null, received = null, invitation = null;
 let saved = [], lastSeek = 0, generation = 0, failed = false, storageAvailable = true;
@@ -12,7 +13,6 @@ const translations = new Map();
 let captionClock = null, captionKey = '', displayedEnglish = '';
 
 function visibility() {
-  $('cueList').classList.toggle('hide-cue-text', !showEnglish);
   $('captionEn').hidden = !showEnglish;
   $('captionPt').hidden = !showPortuguese;
   $('toggleEn').setAttribute('aria-pressed', String(showEnglish));
@@ -25,6 +25,12 @@ function visibility() {
 // During playback use the exact subtitle cue, even when several cues make up
 // one saved exercise. Pausing a bounded exercise restores its full reference.
 function refreshCaptions(force = false) {
+  if (studyFlow.phase !== 'study') {
+    if (captionKey) {
+      captionKey = ''; ++captionRevision; clearTimeout(translationTimer);
+    }
+    return;
+  }
   const timed = Number.isFinite(captionClock) && lesson && duration > 0;
   const enIndex = timed ? DuoPhrases.at(lesson.cues,captionClock) : -1;
   const ptIndex = timed ? DuoPhrases.at(lesson.ptCues,captionClock) : -1;
@@ -145,29 +151,58 @@ function showCurrent(index, playing) {
   const row = rows[index]?.lastElementChild;
   if (!row) return;
   row.setAttribute('aria-current', 'true');
-  if (playing && playback === 'whole' && performance.now() > scrollHoldUntil && !list.contains(document.activeElement)) {
+  if (!rows[index].hidden && playing && playback === 'whole' && performance.now() > scrollHoldUntil && !list.contains(document.activeElement)) {
     const bounds = list.getBoundingClientRect(), pos = row.getBoundingClientRect();
     if (pos.top < bounds.top || pos.bottom > bounds.bottom) list.scrollTop += pos.top - bounds.top - (bounds.height - pos.height) / 2;
   }
+}
+function showPhraseScope() {
+  const rows = $('cueList').children;
+  const count = Array.from(rows).filter(row => row.dataset.inScene === 'true').length;
+  const expandable = lesson?.captionCoverage === 'full' && count > 0 && count < rows.length;
+  const inSceneOnly = expandable && !showAllPhrases;
+  for (const row of rows) row.hidden = inSceneOnly && row.dataset.inScene !== 'true';
+  $('cueTitle').textContent = inSceneOnly ? 'Falas da cena' : 'Falas do vídeo';
+  $('cueCount').textContent = inSceneOnly ? count : rows.length;
+  $('cueHelp').textContent = expandable && showAllPhrases ?
+    'Marque uma fala fora da cena para incluí-la no estudo.' :
+    'Marque as falas para estudar. Toque em uma para ouvir.';
+  const toggle = $('toggleAllPhrases');
+  toggle.hidden = !expandable;
+  toggle.setAttribute('aria-expanded',String(expandable && showAllPhrases));
+  toggle.textContent = showAllPhrases ? 'Voltar às falas da cena' : 'Ver todas as ' + rows.length + ' falas';
 }
 function renderPhrases() {
   const list = $('cueList'), fragment = document.createDocumentFragment();
   phrases.forEach((phrase, index) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'cue-row';
     button.dataset.index = index; button.setAttribute('aria-pressed', String(index === selectedPhrase));
-    const time = document.createElement('span'); time.className = 'cue-time'; time.textContent = fmt(phrase.start);
-    const text = document.createElement('span'); text.className = 'cue-text'; text.lang = 'en'; text.textContent = phrase.text;
-    const fallback = document.createElement('span'); fallback.className = 'cue-fallback'; fallback.textContent = 'Fala ' + (index + 1);
-    button.append(time,text,fallback);
-    const row = document.createElement('div'); row.className = 'cue-pick-row';
     const name = 'Fala ' + (index + 1);
-    row.append(studyFlow.checkbox({a:phrase.start,b:phrase.end,text:phrase.text,name},name),button);
+    const time = document.createElement('span'); time.className = 'cue-time';
+    time.textContent = fmt(phrase.start) + ' – ' + fmt(phrase.end);
+    const label = document.createElement('span'); label.className = 'segment-cue-name'; label.textContent = name;
+    const icon = document.createElement('span'); icon.className = 'segment-play-icon'; icon.setAttribute('aria-hidden','true');
+    button.append(icon,label,time);
+    button.setAttribute('aria-label','Ouvir ' + name + ', de ' + fmt(phrase.start) + ' a ' + fmt(phrase.end));
+    const row = document.createElement('div'); row.className = 'cue-pick-row';
+    const check = document.createElement('label'); check.className = 'clip-choice';
+    const scene = lesson?.recommendation;
+    const inScene = !!scene && phrase.start < scene.b && phrase.end > scene.a;
+    row.dataset.inScene = String(inScene);
+    const checkName = scene && !inScene ? name + ' (fora da cena)' : name;
+    check.append(studyFlow.checkbox({a:phrase.start,b:phrase.end,text:phrase.text,name},checkName));
+    row.append(check,button);
     fragment.append(row);
   });
   list.replaceChildren(fragment); livePhrase = -1;
-  $('cueCount').textContent = phrases.length;
+  showPhraseScope();
   $('cueSection').hidden = !phrases.length || failed;
 }
+$('toggleAllPhrases').onclick = () => {
+  showAllPhrases = !showAllPhrases;
+  showPhraseScope();
+  $('cueList').scrollTop = 0;
+};
 function selectPhrase(index, clock = null) {
   const phrase = phrases[index];
   if (!phrase) return;
@@ -176,7 +211,7 @@ function selectPhrase(index, clock = null) {
 $('cueList').addEventListener('click', e => {
   const button = e.target.closest('button[data-index]');
   if (!button || failed || !duration) return;
-  setMode('once'); selectPhrase(Number(button.dataset.index)); say(''); restart();
+  stopSequence(); setMode('once'); selectPhrase(Number(button.dataset.index)); say(''); restart();
 });
 for (const event of ['wheel','touchstart']) {
   $('cueList').addEventListener(event, () => { scrollHoldUntil = performance.now() + 4000; }, {passive:true});
@@ -208,7 +243,12 @@ function clipButton(clip, shared) {
   const label = document.createElement('span'); label.textContent = clipName(clip);
   const times = document.createElement('small'); times.textContent = fmt(clip.a) + ' – ' + fmt(clip.b);
   btn.append(icon,label,times);
-  btn.onclick = () => { stopSequence(); applyClip(clip); repeat(id); };
+  btn.setAttribute('aria-label','Repetir ' + clipName(clip) + ', de ' + fmt(clip.a) + ' a ' + fmt(clip.b));
+  btn.onclick = () => {
+    stopSequence();
+    if (playback === 'loop' && active === id) { stopPlayer(); return; }
+    applyClip(clip); repeat(id);
+  };
   return btn;
 }
 function applyClip(clip) {
@@ -237,7 +277,7 @@ function renderList() {
   }
   if (!saved.length) {
     const p = document.createElement('p'); p.className = 'empty';
-    p.textContent = 'Os trechos que você adicionar a este vídeo aparecerão aqui.'; list.append(p);
+    p.textContent = 'Nenhum trecho salvo.'; list.append(p);
   }
   saved.forEach(clip => {
     const row = document.createElement('div'); row.className = 'row';
@@ -265,6 +305,7 @@ function reset(key) {
   DuoPractice.close(); stopSequence(); stopPlayer();
   mediaKey = 'duo-replay.v1.' + key;
   ++generation; clearTimeout(slowTimer);
+  showAllPhrases = false;
   awaitingPreview = waitingForPause = false; ready = false; duration = start = finish = 0; failed = false; phrases = []; selectedPhrase = -1; studyFlow.reset(); renderPhrases(); setMode('whole');
   if (yt) { yt.destroy?.(); yt = null; }
   if (video) { video.pause(); video.removeAttribute('src'); video.load(); video = null; }
@@ -533,6 +574,12 @@ function commitTypedBounds() {
 }
 for (const [range, field] of [['a','from'],['b','to']]) {
   $(range).oninput = () => updateBound(range, Number($(range).value));
+  $(range).onkeydown = event => {
+    if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const direction = event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -1 : 1;
+    updateBound(range, (range === 'a' ? start : finish) + direction * (event.shiftKey ? 1 : .1));
+  };
   $(field).onfocus = () => { if (duration && playback === 'whole') setMode('selected'); };
   $(field).onchange = $(field).onblur = commitTypedBounds;
   $(field).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $(field).blur(); } };
@@ -549,7 +596,11 @@ $('markB').onclick = () => {
   if (t <= start) start = Math.max(a,t-5);
   updateBound('b',t);
 };
-$('preview').onclick = () => { if (commitTypedBounds()) repeat(null); };
+$('preview').onclick = () => {
+  stopSequence();
+  if (playback === 'loop') { stopPlayer(); return; }
+  if (commitTypedBounds()) repeat(null);
+};
 $('whole').onclick = () => { setMode('whole'); say(''); play(); };
 $('backToCaptions').onclick = () => {
   const clip = limitedCoverage();
@@ -629,9 +680,12 @@ async function importLesson(getLesson, file = null, fromShare = null) {
     translations.clear(); permittedPassage = '';
     showImporter(false);
     $('videoTitle').textContent = next.title;
-    document.querySelectorAll('[data-current-video]').forEach(el => { el.textContent = next.title; });
+    document.querySelectorAll('[data-current-video]').forEach(el => { el.textContent = next.originalTitle || next.title; });
     const poster = $('chosenPoster');
-    const image = next.kind === 'youtube' ? 'https://i.ytimg.com/vi/' + next.id + '/mqdefault.jpg' : next.posterUrl;
+    const featured = $('youtubeClips').dataset;
+    const youtubePoster = next.id === featured.featuredVideo && featured.featuredPoster ?
+      featured.featuredPoster : 'https://i.ytimg.com/vi/' + next.id + '/mqdefault.jpg';
+    const image = next.kind === 'youtube' ? youtubePoster : next.posterUrl;
     poster.onerror = () => { poster.hidden = true; };
     poster.hidden = !image;
     if (image) poster.src = image; else poster.removeAttribute('src');

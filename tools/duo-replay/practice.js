@@ -1,7 +1,7 @@
 'use strict';
 
 window.DuoPractice = (() => {
-  let host, panelRoot, clip, section = 'listen', task, voiceUrl, recorder, stream;
+  let host, panelRoot, modePicker, clip, section = 'listen', task, voiceUrl, recorder, stream;
   let micRequest = 0, clockTimer = 0, savedAnswer = '', disclosed = false;
   const $ = id => panelRoot.querySelector('#' + id);
   const cancelled = () => new DOMException('Exercício interrompido', 'AbortError');
@@ -10,31 +10,21 @@ window.DuoPractice = (() => {
     if (panelRoot) return;
     panelRoot = document.getElementById('studyPractice');
     if (!panelRoot) throw new Error('A seção de prática não está disponível.');
+    modePicker = document.getElementById('studyModes');
+    modePicker.hidden = true;
     host = adapter;
     panelRoot.hidden = true;
-    panelRoot.setAttribute('aria-labelledby', 'practiceTitle');
+    panelRoot.setAttribute('aria-label', 'Atividade do trecho');
     panelRoot.innerHTML = `
-      <div class="practice-heading"><h2 id="practiceTitle">Prática da fala</h2><p id="practiceTime" class="practice-meta"></p></div>
-      <div class="practice-modes" role="tablist" aria-label="Atividades de estudo">
-        <button type="button" id="listenTab" role="tab" data-exercise="listen" aria-controls="listenPanel" aria-selected="true">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg>Escuta
-        </button>
-        <button type="button" id="voiceTab" role="tab" data-exercise="voice" aria-controls="voicePanel" aria-selected="false" tabindex="-1">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>Pronúncia
-        </button>
-        <button type="button" id="dictationTab" role="tab" data-exercise="dictation" aria-controls="dictationPanel" aria-selected="false" tabindex="-1">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12a2 2 0 0 1 3 3L7 19l-4 1zM14 6l4 4M11 20h10"/></svg>Ditado
-        </button>
-      </div>
       <section id="listenPanel" data-panel="listen" role="tabpanel" aria-labelledby="listenTab">
-        <h3>Ouça no seu ritmo</h3>
-        <p>Ouça a fala uma vez ou faça três rodadas. Depois de cada reprodução, uma pausa do tamanho da fala dá tempo para repetir em voz alta.</p>
-        <div class="practice-bar"><button id="listenOnce" class="button primary" type="button">Ouvir uma vez</button><button id="shadowStart" class="button secondary" type="button">Repetir 3× com pausas</button></div>
+        <h3>Pratique a escuta</h3>
+        <p>Nas três rodadas, repita a fala em voz alta durante as pausas.</p>
+        <div class="practice-bar"><button id="listenOnce" class="button primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Ouvir uma vez</button><button id="shadowStart" class="button secondary" type="button"><svg aria-hidden="true"><use href="#i-loop"/></svg>Repetir 3× com pausas</button></div>
         <ol id="shadowRounds" hidden aria-label="Andamento das três rodadas"><li>Rodada 1</li><li>Rodada 2</li><li>Rodada 3</li></ol>
       </section>
       <section id="voicePanel" data-panel="voice" role="tabpanel" aria-labelledby="voiceTab" hidden>
-        <h3>Compare sua pronúncia</h3>
-        <p>Ouça o original, grave sua voz e compare as duas versões.</p>
+        <h3>Pratique a pronúncia</h3>
+        <p>Ouça a fala original e grave sua voz para comparar.</p>
         <div class="practice-bar"><button id="voiceOriginal" class="button secondary" type="button">Ouvir original</button><button id="voiceRecord" class="button primary" type="button">Gravar minha voz</button></div>
         <p class="practice-meta">A gravação fica neste aparelho e é descartada ao sair desta fala.</p>
         <div id="voiceResult" hidden>
@@ -44,7 +34,7 @@ window.DuoPractice = (() => {
       </section>
       <section id="dictationPanel" data-panel="dictation" role="tabpanel" aria-labelledby="dictationTab" hidden>
         <h3>O que você ouviu?</h3>
-        <p>Ouça o trecho e escreva o que entendeu em inglês.</p>
+        <p>Escreva em inglês e confira quais palavras acertou.</p>
         <p id="dictPlayerHint" class="practice-meta" hidden>Se aparecer legenda dentro do vídeo do YouTube, desligue CC no player para praticar de ouvido.</p>
         <div class="practice-bar"><button id="dictListen" class="button secondary" type="button">Ouvir o trecho</button></div>
         <label for="dictInput">Sua resposta</label>
@@ -55,7 +45,7 @@ window.DuoPractice = (() => {
       </section>
       <div class="practice-foot"><span id="practiceStatus" role="status"></span><span id="practiceClock" aria-hidden="true"></span>
       <button id="practiceStop" class="link-btn" type="button" hidden>Interromper</button></div>`;
-    const tabs = Array.from(panelRoot.querySelectorAll('[data-exercise]'));
+    const tabs = Array.from(modePicker.querySelectorAll('[data-exercise]'));
     tabs.forEach((button, index) => {
       button.onclick = () => choose(button.dataset.exercise);
       button.onkeydown = event => {
@@ -100,7 +90,7 @@ window.DuoPractice = (() => {
         selection.end <= selection.start || !selection.text?.trim()) return;
     host.stop();
     clip = {...selection};
-    $('practiceTime').textContent = host.formatTime(clip.start) + ' – ' + host.formatTime(clip.end);
+    modePicker.hidden = false;
     $('dictInput').value = savedAnswer = '';
     $('dictFeedback').hidden = true;
     $('dictPlayerHint').hidden = !document.querySelector('#media iframe');
@@ -113,7 +103,7 @@ window.DuoPractice = (() => {
   }
   function close() {
     if (!panelRoot || !clip) return;
-    panelRoot.hidden = true;
+    panelRoot.hidden = modePicker.hidden = true;
     cancelWork(false);
     releaseAudio();
     document.body.classList.remove('practice-dictating');
@@ -128,7 +118,7 @@ window.DuoPractice = (() => {
     section = name;
     document.body.classList.toggle('practice-dictating', section === 'dictation');
     panelRoot.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
-    panelRoot.querySelectorAll('[data-exercise]').forEach(button => {
+    modePicker.querySelectorAll('[data-exercise]').forEach(button => {
       const current = button.dataset.exercise === name;
       button.setAttribute('aria-selected', String(current));
       button.tabIndex = current ? 0 : -1;

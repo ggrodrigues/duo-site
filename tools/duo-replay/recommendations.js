@@ -48,7 +48,7 @@ window.DuoRecommendations = (() => {
     toggle.setAttribute('aria-controls', prefix + '-body');
     if (featuredId) {
       header.id = prefix + '-title';
-      header.textContent = 'Vídeo para praticar';
+      header.textContent = 'Comece com esta cena';
       region.setAttribute('aria-labelledby', header.id);
     } else {
       toggle.append(headingText, count, chevron); header.append(toggle);
@@ -92,7 +92,17 @@ window.DuoRecommendations = (() => {
           item.cues.length + (item.cues.length === 1 ? ' fala' : ' falas'), 'Inglês e português'] :
           [item.publisher, item.topic, item.level, duration, item.captionCoverage === 'full' ? 'Legenda do vídeo' : 'Legenda do trecho'];
         const meta = element('small', '', details.filter(Boolean).join(' · '));
-        text.append(title, meta); select.append(icon, text); row.append(select); rows.append(row);
+        text.append(title, meta);
+        if (featuredId && root.dataset.featuredPoster) {
+          const art = element('span','rec-art');
+          const cover = element('img'); cover.alt = ''; cover.width = 320; cover.height = 180;
+          cover.addEventListener('error', () => { cover.hidden = true; }, {once:true});
+          cover.src = root.dataset.featuredPoster;
+          art.append(cover,icon);
+          text.append(element('span','rec-action','Selecionar esta cena'));
+          select.append(art,text);
+        } else select.append(icon,text);
+        row.append(select); rows.append(row);
         select.addEventListener('click', async () => {
           if (picking) return;
           picking = true;

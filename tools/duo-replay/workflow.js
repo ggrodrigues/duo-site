@@ -3,6 +3,7 @@
 const studyFlow = (() => {
   let phase = 'video', session = null, units = [], picks = [], initialized = false;
   let available = new Map(), pendingStudy = false;
+  let segmentTab = 'phrases', customRange = null;
   const interval = clip => Math.round(clip.a * 1000) + ':' + Math.round(clip.b * 1000);
   const grade = score => score.toLocaleString('pt-BR', {maximumFractionDigits:1});
   const musicCue = /^(?:(?:background|soft|upbeat|instrumental|dramatic|piano)\s+)*music(?: (?:playing|plays|starts|ends|fades)(?: (?:in|out|softly))?)?$/i;
@@ -72,14 +73,19 @@ const studyFlow = (() => {
     const hasVideo = Boolean(lesson) && !failed, canStudy = hasVideo && (!initialized || picks.length > 0);
     $('studio').dataset.phase = phase;
     $('videoStep').hidden = !inVideo;
-    $('segmentStep').hidden = $('selectTools').hidden = $('setupEditing').hidden = !inSegment;
+    $('segmentStep').hidden = $('selectTools').hidden = !inSegment;
+    $('setupCaptions').hidden = !inStudy;
+    $('preview').disabled = !initialized || !hasVideo;
     $('studyStep').hidden = $('studyTools').hidden = $('resultStep').hidden = !inStudy;
     $('lessonStage').hidden = inVideo;
     $('quickStudy').disabled = !canStudy;
     $('goSegment').disabled = !hasVideo;
     $('startStudy').disabled = !canStudy || !initialized;
     $('prevUnit').disabled = !session || session.index === 0;
-    $('nextUnit').disabled = !session || session.index >= units.length - 1;
+    const lastUnit = !!session && session.index === units.length-1;
+    $('nextUnit').disabled = !session || lastUnit;
+    $('nextUnit').hidden = lastUnit;
+    $('finishStudy').hidden = !lastUnit;
     const n = picks.length;
     const summary = !lesson ? '' : failed ? 'O vídeo não está disponível.' : !initialized ? 'Aguardando a duração do vídeo…' :
       n === 1 ? '1 trecho selecionado.' : n + ' trechos selecionados.';
@@ -94,10 +100,14 @@ const studyFlow = (() => {
     refreshShare();
   }
   function setPhase(next, focus = true) {
+    if (phase === 'segment' && next !== 'segment' && segmentTab === 'custom' && duration > 0) {
+      customRange = {a:start, b:finish};
+    }
     if (phase === 'study' && next !== 'study') DuoPractice.close();
     if (next !== 'study') pendingStudy = false;
     stopSequence(); stopPlayer();
     phase = next; render();
+    if (phase !== 'study') refreshCaptions();
     if (focus) {
       const title = next === 'video' ? ($('source').hidden ? $('videoStepTitle') : $('importTitle')) :
         next === 'segment' ? $('segmentTitle') : $('studyTitle');
@@ -109,6 +119,8 @@ const studyFlow = (() => {
     units = []; session = null; picks = []; available = new Map(); initialized = false;
     $('resultStep').open = false;
     setPhase('video',false);
+    customRange = null;
+    switchSegmentTab('phrases');
   }
   function mediaReady() {
     available = new Map();
@@ -180,12 +192,31 @@ const studyFlow = (() => {
     saveSelection();
   }
   function showVideo(focus = true) { setPhase('video',focus); }
+  function switchSegmentTab(next, focus = false) {
+    if (phase === 'segment' && segmentTab !== next && duration && !failed) {
+      if (segmentTab === 'custom') customRange = {a:start, b:finish};
+      stopSequence(); stopPlayer();
+      if (next === 'custom' && customRange && canPreview(customRange)) {
+        applyClip(customRange); positionSelection();
+      }
+    }
+    segmentTab = next;
+    for (const [tab, panel] of [['phrases','segmentPhrases'],['custom','segmentCustom']]) {
+      const button = $(tab + 'Tab'), activeTab = tab === next;
+      button.setAttribute('aria-selected',String(activeTab));
+      button.tabIndex = activeTab ? 0 : -1;
+      $(panel).hidden = !activeTab;
+      if (focus && activeTab) button.focus();
+    }
+  }
   function showSegment(focus = true) {
     if (!lesson) return;
     setPhase('segment',focus);
     if (!failed && duration) {
-      setMode(lesson.recommendation || received ? 'selected' : 'whole');
-      if (lesson.recommendation || received) positionSelection();
+      const restore = segmentTab === 'custom' && customRange && canPreview(customRange);
+      if (restore) applyClip(customRange);
+      setMode(restore || lesson.recommendation || received ? 'selected' : 'whole');
+      if (restore || lesson.recommendation || received) positionSelection();
     }
   }
   function openUnit(index) {
@@ -255,10 +286,33 @@ const studyFlow = (() => {
     }
   }
   function init() {
+    for (const tab of ['phrases','custom']) {
+      const button = $(tab + 'Tab');
+      button.onclick = () => switchSegmentTab(tab);
+      button.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 'phrases' : event.key === 'End' ? 'custom' :
+          tab === 'phrases' ? 'custom' : 'phrases';
+        switchSegmentTab(next,true);
+      };
+    }
     $('goSegment').onclick = () => showSegment();
     $('startStudy').onclick = $('quickStudy').onclick = () => startStudy();
-    $('prevUnit').onclick = () => openUnit(session.index - 1);
-    $('nextUnit').onclick = () => openUnit(session.index + 1);
+    $('prevUnit').onclick = () => {
+      openUnit(session.index - 1);
+      if ($('prevUnit').disabled) $('nextUnit').focus({preventScroll:true});
+    };
+    $('nextUnit').onclick = () => {
+      openUnit(session.index + 1);
+      if ($('nextUnit').hidden) $('finishStudy').focus({preventScroll:true});
+    };
+    $('finishStudy').onclick = () => {
+      $('resultStep').open = true;
+      renderResults();
+      $('resultTitle').focus();
+      $('resultStep').scrollIntoView({block:'start'});
+    };
     if ($('editSelection')) $('editSelection').onclick = () => showSegment();
     $('resultStep').addEventListener('toggle', () => { if ($('resultStep').open) renderResults(); });
     document.querySelector('.stepper').addEventListener('click', event => {

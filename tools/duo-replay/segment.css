@@ -1,0 +1,127 @@
+#studio[data-phase="segment"] #lessonStage {
+  grid-template-columns: minmax(0, 1.25fr) minmax(310px, 1fr);
+}
+.segment-panel {
+  min-width: 0;
+  padding: clamp(12px, 1.6vw, 18px);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.segment-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 14px;
+  border: 1px solid #d4dee0;
+  border-radius: 10px;
+  background: #edf1f1;
+}
+.segment-tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4em;
+  min-height: 39px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #405564;
+  font-weight: 650;
+}
+.segment-tabs button[aria-selected="true"] {
+  border-color: #254659;
+  background: #24485d;
+  color: #fff;
+}
+.segment-panel h3 { font-size: 1.02rem; }
+.segment-list-heading { display: flex; align-items: center; gap: 8px; }
+.segment-panel .cue-help { margin: 5px 0 9px; font-size: .89rem; }
+.segment-panel .cue-list {
+  max-height: min(35vh, 17rem);
+  border-block: 1px solid var(--rule);
+}
+#selectTools .cue-pick-row { gap: 0; border-bottom: 1px solid #e3e9eb; }
+#selectTools .cue-pick-row:last-child { border-bottom: 0; }
+#selectTools .cue-pick-row label { min-width: 36px; min-height: 42px; }
+#selectTools .cue-pick-row input { margin: 0; }
+#selectTools .cue-row {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 42px;
+  gap: 6px;
+  padding: 5px 6px;
+  border-block: 0;
+  font-size: .94rem;
+}
+.segment-cue-name { font-weight: 650; }
+.segment-play-icon {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #e8eff1;
+  color: #34566a;
+}
+.segment-play-icon::after {
+  content: "";
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  margin-left: 2px;
+}
+#selectTools .cue-time {
+  padding: 0;
+  color: #456171;
+  background: transparent;
+  font: 500 .82rem/1.3 ui-monospace, monospace;
+  text-align: right;
+}
+#selectTools .cue-row[aria-current="true"] .segment-play-icon { background: #25495d; color: #fff; }
+#selectTools .segment-playback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+#selectTools #whole { min-height: 34px; padding: 3px 5px; }
+#selectTools .step-footer {
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+#scopeSummary { color: var(--muted); font-size: .92rem; }
+#selectTools .step-footer .button { min-height: 42px; padding: 8px 15px; }
+.segment-share { margin-top: 4px; min-height: 35px; padding-inline: 0; font-size: .88rem; }
+.segment-panel .share-note { font-size: .82rem; margin: 9px 0 0; }
+#lessonStage #selectTools .editor { border: 0; padding: 0; border-radius: 0; }
+.segment-panel .timeline { margin-top: 4px; }
+.segment-panel .time-point input { width: 8.4ch; min-height: 31px; }
+.segment-panel .time-point button { min-height: 30px; width: 29px; }
+.segment-panel .selection-actions { margin: 6px 0 0; }
+.segment-saved { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--rule); }
+.segment-saved .empty { margin-top: 5px; color: var(--muted); font-size: .9rem; }
+.segment-saved .row { gap: 4px; }
+.segment-saved .row:first-child { margin-top: 6px; }
+.segment-saved .row .clip { min-width: 0; flex-wrap: wrap; gap: 4px 6px; }
+.segment-saved .row .clip small { margin-inline-start: 0; }
+.segment-saved .play-icon { width: 24px; height: 24px; }
+.segment-saved .remove, .segment-saved .rename-clip { min-width: 29px; }
+@media (max-width: 820px) {
+  #studio[data-phase="segment"] #lessonStage { grid-template-columns: minmax(0, 1fr); }
+  .segment-panel .cue-list { max-height: min(33vh, 15rem); }
+}
+@media (max-width: 365px) {
+  #selectTools .cue-row { gap: 4px; padding-inline: 3px; font-size: .88rem; }
+  #selectTools .cue-time { font-size: .75rem; }
+  #selectTools .cue-pick-row label { min-width: 32px; }
+  .segment-panel .time-point button { width: 24px; }
+  .segment-panel .timeline { gap: 4px; }
+}
