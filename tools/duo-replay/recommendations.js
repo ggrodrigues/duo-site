@@ -34,6 +34,7 @@ window.DuoRecommendations = (() => {
   }
 
   function create(root, onChoose) {
+    const featuredId = root.dataset.featuredVideo;
     const region = element('section', 'rec-section');
     const prefix = 'duo-recommendations-' + (++sequence);
     const header = element('h3', 'rec-heading');
@@ -45,8 +46,14 @@ window.DuoRecommendations = (() => {
     toggle.id = prefix + '-heading';
     toggle.setAttribute('aria-expanded', 'true');
     toggle.setAttribute('aria-controls', prefix + '-body');
-    toggle.append(headingText, count, chevron); header.append(toggle);
-    region.setAttribute('aria-labelledby', toggle.id);
+    if (featuredId) {
+      header.id = prefix + '-title';
+      header.textContent = 'Vídeo para praticar';
+      region.setAttribute('aria-labelledby', header.id);
+    } else {
+      toggle.append(headingText, count, chevron); header.append(toggle);
+      region.setAttribute('aria-labelledby', toggle.id);
+    }
 
     const body = element('div', 'rec-body'); body.id = prefix + '-body';
     const filters = element('div', 'rec-filters'); filters.hidden = true;
@@ -80,8 +87,11 @@ window.DuoRecommendations = (() => {
         const icon = element('span', 'rec-play'); icon.setAttribute('aria-hidden', 'true');
         const text = element('span', 'rec-copy');
         const title = element('strong', '', item.title);
-        const meta = element('small', '', [item.publisher, item.topic, item.level, durationLabel(item.end - item.start),
-          item.captionCoverage === 'full' ? 'Legenda do vídeo' : 'Legenda do trecho'].filter(Boolean).join(' · '));
+        const duration = durationLabel(item.end - item.start);
+        const details = featuredId ? [item.publisher, 'Cena de ' + duration,
+          item.cues.length + (item.cues.length === 1 ? ' fala' : ' falas'), 'Inglês e português'] :
+          [item.publisher, item.topic, item.level, duration, item.captionCoverage === 'full' ? 'Legenda do vídeo' : 'Legenda do trecho'];
+        const meta = element('small', '', details.filter(Boolean).join(' · '));
         text.append(title, meta); select.append(icon, text); row.append(select); rows.append(row);
         select.addEventListener('click', async () => {
           if (picking) return;
@@ -127,7 +137,7 @@ window.DuoRecommendations = (() => {
         try {
           const data = await window.DuoClipCatalog.list();
           if (!Array.isArray(data)) throw new Error('manifest');
-          items = data.filter(valid);
+          items = data.filter(item => valid(item) && (!featuredId || item.id === featuredId));
           if (!items.length) throw new Error('empty');
           const all = element('option', '', 'Todos os temas'); all.value = ''; topic.append(all);
           [...new Set(items.map(item => item.topic))].sort((a,b) => a.localeCompare(b, 'pt-BR')).forEach(value => {
@@ -137,7 +147,7 @@ window.DuoRecommendations = (() => {
           refresh();
         } catch {
           count.hidden = true; filters.hidden = true; list.hidden = true; more.hidden = true;
-          status.textContent = 'As sugestões estão indisponíveis. Você pode colar um link do YouTube acima.';
+          status.textContent = 'Não foi possível carregar a recomendação. Você pode colar o link do vídeo acima.';
         }
       }
     };

@@ -49,6 +49,7 @@
   margin:5px 0 0;
   list-style:none;
 }
+[data-featured-video] .rec-list { grid-template-columns: 1fr; }
 .rec-choice {
   display:flex;
   align-items:center;
