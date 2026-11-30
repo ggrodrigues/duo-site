@@ -66,7 +66,11 @@ function parseTime(raw) {
   if (parts.slice(1).some(n => n >= 60)) return NaN;
   return parts.reduce((sum, n) => sum * 60 + n, 0);
 }
-const say = message => { $('message').textContent = message; };
+function say(message) {
+  $('message').textContent = message;
+  $('videoStatus').textContent = message;
+  $('videoStatus').hidden = !message;
+}
 const now = () => video ? video.currentTime : yt?.getCurrentTime?.() || 0;
 const length = () => video ? video.duration : yt?.getDuration?.();
 const gap = () => Math.min(0.1, duration);
@@ -173,12 +177,16 @@ function applyClip(clip) {
   setSelected(phrases.findIndex(p => Math.abs(p.start - start) < .001 && Math.abs(p.end - finish) < .001));
   drawBounds(true);
 }
+function refreshShare() {
+  const clips = studyFlow.selectedClips;
+  const canShare = clips.length > 0 && DuoShare.eligible(lesson);
+  $('sharePractice').hidden = !canShare;
+  $('shareNote').hidden = canShare || !clips.length;
+  $('shareNote').textContent = 'Para compartilhar estes trechos por link, o vídeo precisa ter uma legenda pública que o Duo Replay consiga abrir.';
+}
 function renderList() {
   const list = $('list'); list.replaceChildren(); $('count').textContent = saved.length;
-  const canShare = saved.length > 0 && DuoShare.eligible(lesson);
-  $('sharePractice').hidden = !canShare;
-  $('shareNote').hidden = canShare || !saved.length;
-  $('shareNote').textContent = 'Para compartilhar estes trechos por link, o vídeo precisa ter uma legenda pública que o Duo Replay consiga abrir.';
+  refreshShare();
   $('received').hidden = !received;
   const receivedList = $('receivedList'); receivedList.replaceChildren();
   if (received) {
@@ -215,13 +223,13 @@ function renderList() {
 }
 function reset(key) {
   DuoPractice.close(); stopSequence(); stopPlayer();
+  mediaKey = 'duo-replay.v1.' + key;
   ++generation; clearTimeout(slowTimer);
   ready = false; duration = start = finish = 0; failed = false; phrases = []; selectedPhrase = -1; studyFlow.reset(); renderPhrases(); setMode('whole');
   if (yt) { yt.destroy?.(); yt = null; }
   if (video) { video.pause(); video.removeAttribute('src'); video.load(); video = null; }
   if (localUrl) { URL.revokeObjectURL(localUrl); localUrl = null; }
   $('media').replaceChildren(); $('editing').disabled = true; $('clock').textContent = '00:00 / —';
-  mediaKey = 'duo-replay.v1.' + key;
   try {
     const data = JSON.parse(localStorage.getItem(mediaKey) || '[]');
     saved = Array.isArray(data) ? data.filter(c => c && typeof c.id === 'string' && Number.isInteger(c.number) &&
@@ -231,7 +239,7 @@ function reset(key) {
 }
 function fail(message) {
   run?.finish(new Error(message)); stopSequence();
-  failed = true; studyFlow.returnToSelection(); setMode('whole'); $('cueSection').hidden = true; $('editing').disabled = true; renderList(); say(message);
+  failed = true; studyFlow.showVideo(false); setMode('whole'); $('cueSection').hidden = true; $('editing').disabled = true; renderList(); say(message);
 }
 function play() {
   if (video) {
@@ -255,34 +263,49 @@ function repeat(id) {
   if (!duration || failed) return;
   setMode('loop', id); say(''); restart();
 }
+function prepareTimeline(d) {
+  duration = d;
+  DuoImport.fitDuration(lesson,d);
+  phrases = DuoPhrases.build(lesson.cues,d);
+  if (!phrases.length) {
+    fail('Nenhuma fala da legenda está dentro da duração deste vídeo. Confira se a legenda corresponde ao vídeo.');
+    return;
+  }
+  studyFlow.mediaReady(); renderPhrases();
+  $('a').max = $('b').max = d; $('editing').disabled = false;
+  const initialClip = received?.clips.find(clip => clip.a < d) || lesson.recommendation;
+  if (initialClip && initialClip.a < d) {
+    applyClip(initialClip); setMode('selected');
+    if (video) video.currentTime = start;
+    else if (ready) yt?.seekTo?.(start,true);
+  } else selectPhrase(0);
+  renderList();
+  say(received?.clips.some(clip => clip.a >= d) ? 'Alguns trechos estão fora da duração atual do vídeo.' : '');
+}
 function tick() {
   if (!ready || failed) return;
   const d = length();
   if (!Number.isFinite(d) || d <= 0) return;
   if (!duration) {
-    duration = d;
-    DuoImport.fitDuration(lesson, d);
-    phrases = DuoPhrases.build(lesson.cues, d);
-    if (!phrases.length) { fail('Nenhuma fala da legenda está dentro da duração deste vídeo. Confira se a legenda corresponde ao vídeo.'); return; }
-    studyFlow.mediaReady(); renderPhrases();
-    $('a').max = $('b').max = d; $('editing').disabled = false;
-    const initialClip = received?.clips.find(clip => clip.a < duration) || lesson.recommendation;
-    if (initialClip && initialClip.a < duration) {
-      applyClip(initialClip); setMode('selected');
-      if (video) video.currentTime = start; else yt?.seekTo?.(start, true);
-    } else selectPhrase(0);
-    renderList();
-    say(received?.clips.some(clip => clip.a >= duration) ? 'Alguns trechos estão fora da duração atual do vídeo.' : '');
+    prepareTimeline(d);
+    if (failed) return;
   } else if (Math.abs(d-duration) > 0.5) {
-    duration = d; DuoImport.fitDuration(lesson, d);
-    phrases = DuoPhrases.build(lesson.cues, d); renderPhrases();
-    finish = Math.min(finish,d); start = Math.min(start, finish-gap());
+    duration = d; DuoImport.fitDuration(lesson,d);
+    phrases = DuoPhrases.build(lesson.cues,d);
+    studyFlow.mediaReady(); renderPhrases();
+    finish = Math.min(finish,d); start = Math.max(0,Math.min(start,finish-gap()));
     setSelected(phrases.findIndex(p => p.start === start && p.end === finish));
-    $('a').max = $('b').max = d; drawBounds();
+    $('a').max = $('b').max = d; drawBounds(); renderList();
   }
   const t = now();
   $('clock').textContent = fmt(Math.floor(t)) + ' / ' + fmt(Math.floor(d));
   const playing = video ? !video.paused && !video.seeking : yt?.getPlayerState?.() === 1;
+  if (playing && (studyFlow.phase === 'video' || $('studio').hidden)) { stopPlayer(); return; }
+  if (studyFlow.studying && !playing && !pendingSeek && !video && studyFlow.selection &&
+      yt?.getPlayerState?.() === 2 && (t < start-.5 || t > finish+.5) && performance.now()-lastSeek > 1500) {
+    lastSeek = performance.now();
+    yt.seekTo(start,true);
+  }
   if (pendingSeek) {
     // The iframe can briefly report the old clock after a backward seek.
     const age = performance.now() - lastSeek;
@@ -290,11 +313,20 @@ function tick() {
         Math.abs(t-pendingSeek.previous) < age/1000 + 0.45 && age < 1500)) return;
     if (playing) pendingSeek = null;
   }
-  if (studyFlow.studying && !studyFlow.watching && playing && playback === 'selected') {
+  if (studyFlow.studying && playing && playback === 'selected') {
     setMode('once');
     if (t < start || t >= finish) { restart(); return; }
   }
-  if (playing && t >= finish && playback === 'once') { finishOnce(); return; }
+  if (studyFlow.studying && playing && playback === 'once' && t < start-.35 && performance.now()-lastSeek > 1500) {
+    restart(); return;
+  }
+  if (playing && t >= finish && playback === 'once') {
+    if (studyFlow.studying && t > finish + .5) {
+      stopPlayer();
+      if (video) video.currentTime = start; else yt?.seekTo?.(start,true);
+    } else finishOnce();
+    return;
+  }
   if (playing && t >= finish && playback === 'loop' && performance.now() - lastSeek > (video ? 60 : 120)) { restart(); return; }
   const index = DuoPhrases.at(phrases,t);
   showCurrent(playing ? index : -1, playing);
@@ -308,7 +340,6 @@ function finishOnce() {
 function onEnded() {
   if (playback === 'loop') restart();
   else if (playback === 'once') finishOnce();
-  else if (playback === 'whole' && studyFlow.watching) studyFlow.finishWhole();
 }
 let apiPromise;
 function youtubeAPI() {
@@ -325,6 +356,7 @@ function youtubeAPI() {
 }
 async function openYoutube(id) {
   reset('yt.' + id);
+  if (Number.isFinite(lesson.knownDuration) && lesson.knownDuration > 0) prepareTimeline(lesson.knownDuration);
   const token = generation, frame = document.createElement('iframe');
   frame.title = 'Player do YouTube'; frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
   frame.allowFullscreen = true; frame.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -341,7 +373,13 @@ async function openYoutube(id) {
   try {
     await youtubeAPI(); if (generation !== token) return;
     yt = new YT.Player(frame, { events:{
-      onReady: () => { if (generation !== token) return; ready = true; clearTimeout(slowTimer); say('Dê play para carregar a duração do vídeo.'); tick(); },
+      onReady: () => {
+        if (generation !== token) return;
+        ready = true; clearTimeout(slowTimer);
+        say(duration ? '' : 'Se a duração demorar a aparecer, dê play no vídeo ao abrir os trechos.');
+        if (studyFlow.studying && studyFlow.selection) yt.seekTo(studyFlow.selection.a,true);
+        tick();
+      },
       onStateChange: e => { if (generation !== token) return; tick(); if (e.data === 0) onEnded(); },
       onAutoplayBlocked: () => {
         if (generation !== token) return;
@@ -360,21 +398,37 @@ function openMedia(item, file) {
   if (item.posterUrl) el.poster = item.posterUrl;
   el.controls = true; el.playsInline = true; el.preload = 'metadata'; video = el;
   el.onloadedmetadata = () => { if (video === el) { ready = true; tick(); } };
+  el.onseeking = () => {
+    if (video !== el || !studyFlow.studying || !studyFlow.selection) return;
+    if (el.currentTime < start-.05 || el.currentTime > finish+.08) el.currentTime = start;
+  };
   el.onended = () => { if (video === el) onEnded(); };
   el.onerror = () => { if (video === el) fail('Este navegador não conseguiu abrir o arquivo. Tente um vídeo MP4 compatível.'); };
   if (file) localUrl = URL.createObjectURL(file);
   el.src = file ? localUrl : item.videoUrl;
   $('media').append(el);
 }
+function commitTypedBounds() {
+  if (!duration || failed) return false;
+  const from = $('from'), to = $('to');
+  if (from.value === fmt(start) && to.value === fmt(finish)) return true;
+  const a = from.value === fmt(start) ? start : parseTime(from.value);
+  const b = to.value === fmt(finish) ? finish : parseTime(to.value);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    say('Use minutos e segundos, por exemplo 01:12.5.'); return false;
+  }
+  if (a < 0 || b > duration || b <= a) {
+    say('O início precisa vir antes do fim, dentro da duração do vídeo.'); return false;
+  }
+  setMode('selected'); setSelected(-1);
+  start = a; finish = b; drawBounds(true); say('');
+  return true;
+}
 for (const [range, field] of [['a','from'],['b','to']]) {
   $(range).oninput = () => updateBound(range, Number($(range).value));
   $(field).onfocus = () => { if (duration && playback === 'whole') setMode('selected'); };
-  $(field).onchange = () => {
-    const value = parseTime($(field).value);
-    if (!Number.isFinite(value)) { drawBounds(true); say('Use minutos:segundos, por exemplo 01:12.5.'); return; }
-    updateBound(range, value);
-  };
-  $(field).onkeydown = e => { if (e.key === 'Enter') $(field).blur(); };
+  $(field).onchange = $(field).onblur = commitTypedBounds;
+  $(field).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $(field).blur(); } };
 }
 $('markA').onclick = () => {
   const t = Math.max(0, Math.min(Math.round(now()*10)/10, duration-gap()));
@@ -386,9 +440,17 @@ $('markB').onclick = () => {
   if (t <= start) start = Math.max(0,t-5);
   updateBound('b',t);
 };
-$('preview').onclick = () => repeat(null);
+$('preview').onclick = () => { if (commitTypedBounds()) repeat(null); };
 $('whole').onclick = () => { setMode('whole'); say(''); play(); };
 $('save').onclick = () => {
+  if (!commitTypedBounds()) return;
+  if (!DuoImport.textFor(lesson.cues,start,finish).trim()) {
+    say('Inclua pelo menos uma fala em inglês no trecho.'); return;
+  }
+  const previous = saved.find(c => Math.abs(c.a-start)<.001 && Math.abs(c.b-finish)<.001);
+  if (previous) {
+    studyFlow.pick(previous,true); say(clipName(previous) + ' já está na sua seleção.'); return;
+  }
   const n = saved.reduce((m,c) => Math.max(m,c.number),0)+1;
   const clip = {id:crypto.randomUUID(),number:n,a:start,b:finish};
   saved.push(clip); studyFlow.pick(clip,true); persist(); renderList();
@@ -400,8 +462,8 @@ function showStep(id) {
 }
 function showImporter(open) {
   $('source').hidden = !open;
-  $('sessionContent').hidden = open;
-  $('change').hidden = open;
+  $('videoReady').hidden = open || !lesson;
+  $('change').hidden = open || !lesson;
   $('close').hidden = !lesson;
   studyFlow.render();
 }
@@ -417,7 +479,7 @@ function updateVideoLink() {
   } catch { /* The user may still be typing. */ }
 }
 function showSource() {
-  studyFlow.returnToSelection();
+  studyFlow.showVideo(false);
   $('invalid').textContent = '';
   if (lesson) $('url').value = '';
   for (const field of ['file','englishFile','portugueseFile']) $(field).value = '';
@@ -453,6 +515,12 @@ async function importLesson(getLesson, file = null, fromShare = null) {
     translations.clear(); permittedPassage = '';
     showImporter(false);
     $('videoTitle').textContent = next.title;
+    document.querySelectorAll('[data-current-video]').forEach(el => { el.textContent = next.title; });
+    const poster = $('chosenPoster');
+    const image = next.kind === 'youtube' ? 'https://i.ytimg.com/vi/' + next.id + '/mqdefault.jpg' : next.posterUrl;
+    poster.onerror = () => { poster.hidden = true; };
+    poster.hidden = !image;
+    if (image) poster.src = image; else poster.removeAttribute('src');
     const credit = $('sourceCredit');
     credit.hidden = !next.credit;
     credit.textContent = next.credit || '';
@@ -473,7 +541,7 @@ async function importLesson(getLesson, file = null, fromShare = null) {
     }
     if (next.kind === 'youtube') openYoutube(next.id);
     else openMedia(next, file);
-    $('selectTitle').focus({preventScroll:true});
+    $('videoStepTitle').focus({preventScroll:true});
   } catch (e) {
     if (attempt === importAttempt) {
       const target = fromShare ? $('inviteInfo') : $('invalid');
@@ -495,15 +563,15 @@ $('backFlow').onclick = () => { showStep('flow'); $('toPromo').focus({preventScr
 $('enterStudio').onclick = () => {
   showStep('studio');
   if (!lesson) showSource();
-  else $('change').focus({preventScroll:true});
+  else { showImporter(false); studyFlow.showVideo(); }
 };
 $('showGuide').onclick = () => {
-  cancelImport(); studyFlow.returnToSelection();
+  cancelImport(); studyFlow.showVideo(false);
   if (lesson) showImporter(false);
   showStep('flow'); $('toPromo').focus({preventScroll:true});
 };
 $('change').onclick = showSource;
-$('close').onclick = () => { cancelImport(); showImporter(false); $('change').focus(); };
+$('close').onclick = () => { cancelImport(); showImporter(false); $('videoStepTitle').focus(); };
 $('loadForm').onsubmit = event => {
   event.preventDefault();
   const url = $('url').value.trim();
@@ -575,7 +643,7 @@ $('playSequence').onclick = async () => {
   } catch (e) { if (e.name !== 'AbortError') say(e.message); }
   finally { if (sequence === current) stopSequence(); }
 };
-$('sharePractice').onclick = () => DuoShare.present(lesson,saved);
+$('sharePractice').onclick = () => DuoShare.present(lesson,studyFlow.selectedClips);
 DuoPractice.init({
   formatTime: fmt,
   getSelection: () => {

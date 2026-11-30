@@ -1,139 +1,212 @@
 'use strict';
 
 const studyFlow = (() => {
-  let phase = 'select', scope = 'clips', session = null, units = [];
-  let watching = false;
-  let picks = new Map(), byInterval = new Map();
+  let phase = 'video', session = null, units = [], picks = [], initialized = false;
+  let available = new Map(), pendingStudy = false;
   const interval = clip => Math.round(clip.a * 1000) + ':' + Math.round(clip.b * 1000);
   const grade = score => score.toLocaleString('pt-BR', {maximumFractionDigits:1});
-  const choiceKey = () => mediaKey + '.selection.v1';
-  const count = () => scope === 'all' ? phrases.length : picks.size;
+  const musicCue = /^(?:(?:background|soft|upbeat|instrumental|dramatic|piano)\s+)*music(?: (?:playing|plays|starts|ends|fades)(?: (?:in|out|softly))?)?$/i;
+  const soundEffect = /^(?:(?:audience |crowd )?(?:applause|clapping|laughs?|laughter|cheering)|silence|inaudible|(?:background )?noise|footsteps|door (?:opens|closes)|(?:dog )?barking|(?:phone )?ringing|sound of .+)$/i;
+  const everyday = /\b(?:hi|hello|thanks?|please|sorry|good (?:morning|afternoon|evening|night)|excuse me|how are you|my name|see you|would like|can (?:you|I)|where is|how much)\b/i;
 
-  function asUnit(clip) {
-    if (!Number.isFinite(clip?.a) || !Number.isFinite(clip?.b) || clip.a < 0 || clip.a >= duration || clip.b <= clip.a) return null;
-    const exact = byInterval.get(interval(clip));
-    const text = exact?.text || clip.text || DuoImport.textFor(lesson.cues,clip.a,Math.min(clip.b,duration));
-    if (!text?.trim()) return null;
-    return {a:clip.a,b:Math.min(clip.b,duration),name:clip.name || exact?.name || clipName(clip),text};
+  function keyForSelection() {
+    const rec = lesson?.recommendation;
+    return mediaKey + '.selection.v2.' + (rec ? interval(rec) : 'video');
   }
-  function persistSelection() {
+  function storedSelection() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(keyForSelection()));
+      if (Array.isArray(stored)) return stored;
+      const older = JSON.parse(localStorage.getItem(mediaKey + '.selection.v1'));
+      // Old clips belonged to the whole video's workspace. Only reuse them for that scope.
+      if (!lesson.recommendation && older?.scope === 'clips' && Array.isArray(older.clips)) return older.clips;
+    } catch {}
+    return null;
+  }
+  function saveSelection() {
     if (!mediaKey || received) return;
-    const clips = Array.from(picks.values(), ({a,b,name}) => ({a,b,name}));
-    try { localStorage.setItem(choiceKey(),JSON.stringify({scope,clips})); } catch {}
+    try { localStorage.setItem(keyForSelection(),JSON.stringify(picks.map(({a,b,name}) => ({a,b,name})))); } catch {}
+  }
+  function asUnit(clip) {
+    if (!Number.isFinite(clip?.a) || !Number.isFinite(clip.b) || clip.a < 0) return null;
+    const a = clip.a, b = Math.min(clip.b, duration);
+    if (b <= a) return null;
+    const exact = available.get(interval({a,b}));
+    const text = exact?.text || clip.text || DuoImport.textFor(lesson.cues, a, b);
+    if (typeof text !== 'string' || !text.trim()) return null;
+    const name = clip.name || exact?.name || (clip.number ? 'Trecho ' + clip.number : 'Trecho personalizado');
+    return {a,b,text,name};
+  }
+  function soundOnly(label) {
+    const cleaned = label.replace(/[♪♫.!]/g,'').trim();
+    return musicCue.test(cleaned) || soundEffect.test(cleaned);
+  }
+  function practiceScore(unit) {
+    const speech = unit.text.replace(/\[[^\]]*\]|\([^)]*\)/g, note => soundOnly(note.slice(1,-1)) ? ' ' : note);
+    const words = speech.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu);
+    if (!words || soundOnly(speech)) return null;
+    const short = words.length <= 12 && unit.b - unit.a <= 12;
+    const brevity = short ? Math.min(words.length,2) * 2 : 0;
+    return brevity + (speech.includes('?') ? 2 : 0) + (everyday.test(speech) ? 2 : 0);
+  }
+  function defaultSelection() {
+    const options = [...available.values()];
+    if (lesson.recommendation) return options;
+    const speech = options.map(unit => ({unit,score:practiceScore(unit)})).filter(entry => entry.score !== null);
+    const count = Math.min(5, Math.ceil(speech.length / 2));
+    const best = [];
+    // Choose one line per chronological block. For equally useful lines prefer the first,
+    // middle or last anchor of that block so the suggestions span the conversation.
+    speech.forEach(({unit,score}, index) => {
+      const position = count > 1 ? index * (count - 1) / (speech.length - 1) : 0;
+      const block = Math.round(position);
+      const weight = score - Math.abs(position - block);
+      if (!best[block] || weight > best[block].weight) best[block] = {unit,weight};
+    });
+    return best.map(entry => entry.unit);
   }
   function render() {
-    const select = phase === 'select', study = phase === 'study';
+    const inVideo = phase === 'video', inSegment = phase === 'segment', inStudy = phase === 'study';
+    const hasVideo = Boolean(lesson) && !failed, canStudy = hasVideo && (!initialized || picks.length > 0);
     $('studio').dataset.phase = phase;
-    $('watchAll').hidden = !study || scope !== 'all';
-    $('watchAll').textContent = watching ? 'Voltar ao trecho' : 'Assistir ao vídeo inteiro';
-    $('selectStep').hidden = $('selectTools').hidden = !select;
-    $('studyStep').hidden = $('studyTools').hidden = !study;
-    $('resultStep').hidden = phase !== 'results';
-    $('lessonStage').hidden = phase === 'results';
-    $('setupEditing').hidden = $('clipTools').hidden = !select || scope !== 'clips';
-    $('scopeClips').setAttribute('aria-pressed', String(scope === 'clips'));
-    $('scopeAllTitle').textContent = lesson?.recommendation ? 'Clipe inteiro' : 'Vídeo inteiro';
-    $('scopeAllHint').textContent = lesson?.recommendation ? 'Estude todas as falas deste trecho recomendado.' : 'Estude todas as falas, na ordem do vídeo.';
-    $('scopeAll').setAttribute('aria-pressed', String(scope === 'all'));
-    $('startStudy').disabled = failed || !duration || !count();
-    const n = count();
-    $('scopeSummary').textContent = !lesson ? 'Importe um vídeo para começar.' : !duration ? '' :
-      scope === 'all' ? n + (n === 1 ? ' fala' : ' falas') + (lesson.recommendation ? ' no clipe.' : ' no vídeo.') :
-      n ? n + (n === 1 ? ' trecho selecionado.' : ' trechos selecionados.') : 'Marque pelo menos uma fala para começar.';
+    $('videoStep').hidden = !inVideo;
+    $('segmentStep').hidden = $('selectTools').hidden = $('setupEditing').hidden = !inSegment;
+    $('studyStep').hidden = $('studyTools').hidden = $('resultStep').hidden = !inStudy;
+    $('lessonStage').hidden = inVideo;
+    $('quickStudy').disabled = !canStudy;
+    $('goSegment').disabled = !hasVideo;
+    $('startStudy').disabled = !canStudy || !initialized;
+    $('prevUnit').disabled = !session || session.index === 0;
+    $('nextUnit').disabled = !session || session.index >= units.length - 1;
+    const n = picks.length;
+    const summary = !lesson ? '' : failed ? 'O vídeo não está disponível.' : !initialized ? 'Aguardando a duração do vídeo…' :
+      n === 1 ? '1 trecho selecionado.' : n + ' trechos selecionados.';
+    $('videoSummary').textContent = summary;
+    $('scopeSummary').textContent = initialized && !n ? 'Marque pelo menos um trecho para estudar.' : summary;
     for (const button of document.querySelectorAll('.stepper [data-step]')) {
-      if (button.dataset.step === phase) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');
-      button.disabled = button.dataset.step !== 'select' && !$('source').hidden ? true :
-        button.dataset.step === 'study' ? $('startStudy').disabled :
-        button.dataset.step === 'results' ? !session : false;
+      if (button.dataset.step === phase) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+      button.disabled = button.dataset.step === 'segment' ? !hasVideo :
+        button.dataset.step === 'study' ? !canStudy : false;
     }
+    refreshShare();
   }
   function setPhase(next, focus = true) {
     if (phase === 'study' && next !== 'study') DuoPractice.close();
-    stopSequence(); stopPlayer(); watching = false;
+    if (next !== 'study') pendingStudy = false;
+    stopSequence(); stopPlayer();
     phase = next; render();
     if (focus) {
-      document.getElementById(({select:'selectTitle',study:'studyTitle',results:'resultTitle'})[phase]).focus();
-      document.querySelector('.stepper').scrollIntoView({block:'start'});
+      const title = next === 'video' ? ($('source').hidden ? $('videoStepTitle') : $('importTitle')) :
+        next === 'segment' ? $('segmentTitle') : $('studyTitle');
+      title?.focus({preventScroll:true});
+      document.querySelector('.stepper')?.scrollIntoView({block:'start'});
     }
   }
   function reset() {
-    units = []; session = null; picks = new Map(); byInterval = new Map(); scope = 'clips';
-    setPhase('select',false);
+    units = []; session = null; picks = []; available = new Map(); initialized = false;
+    $('resultStep').open = false;
+    setPhase('video',false);
   }
   function mediaReady() {
-    byInterval = new Map(phrases.map((p,i) => {
-      const unit = {a:p.start,b:p.end,name:'Fala ' + (i+1),text:p.text};
-      return [interval(unit), unit];
-    }));
-    let list = received?.clips;
-    if (!received) {
-      try {
-        const stored = JSON.parse(localStorage.getItem(choiceKey()));
-        if (stored?.scope === 'all') scope = 'all';
-        if (Array.isArray(stored?.clips)) list = stored.clips;
-      } catch {}
-    }
-    if (!list && lesson.recommendation) list = [...byInterval.values()];
-    for (const raw of list || []) {
-      const unit = asUnit(raw);
-      if (unit) picks.set(interval(unit),unit);
+    available = new Map();
+    const rec = lesson.recommendation;
+    phrases.forEach((phrase, i) => {
+      const a = rec ? Math.max(phrase.start,rec.a) : phrase.start;
+      const b = rec ? Math.min(phrase.end,rec.b) : phrase.end;
+      if (b <= a) return;
+      const unit = {a,b,text:phrase.text,name:'Fala ' + (i+1)};
+      available.set(interval(unit),unit);
+    });
+    if (!initialized) {
+      // An invitation always takes precedence over this browser's earlier selections.
+      const initial = received?.clips ?? storedSelection() ?? defaultSelection();
+      picks = initial.map(clip => {
+        const unit = asUnit(clip);
+        if (unit && received && clip.id) unit.sharedId = clip.id;
+        return unit;
+      }).filter(Boolean);
+      initialized = true;
+    } else {
+      picks = picks.map(clip => {
+        const unit = asUnit(clip);
+        return unit ? {...unit, sharedId:clip.sharedId} : null;
+      }).filter(Boolean);
     }
     render();
+    if (phase === 'study' && pendingStudy) {
+      queueMicrotask(() => {
+        if (!pendingStudy || phase !== 'study' || !initialized) return;
+        if (picks.length) startStudy();
+        else showSegment();
+      });
+    }
   }
-  function invalidate() {
-    units = []; session = null;
-    persistSelection(); render();
-  }
-  function chooseScope(next) {
-    if (scope === next) return;
-    stopSequence(); stopPlayer(); scope = next;
-    if (scope === 'all') setMode('whole');
-    invalidate();
+  function contains(clip) {
+    const sharedId = received?.clips.some(c => c.id === clip.id) ? clip.id : null;
+    return picks.some(p => sharedId ? p.sharedId === sharedId : interval(p) === interval(clip));
   }
   function pick(clip, include) {
+    const unit = asUnit(clip);
+    if (include && !unit) { say('Escolha um intervalo que contenha uma fala em inglês.'); return false; }
     const key = interval(clip);
-    if (include) {
-      const unit = asUnit(clip);
-      if (!unit) { say('Escolha um intervalo que contenha uma fala em inglês.'); return; }
-      scope = 'clips'; picks.set(key,unit);
-    } else picks.delete(key);
-    for (const box of document.querySelectorAll('input[data-interval="' + key + '"]')) box.checked = include;
-    invalidate();
+    const sharedId = received?.clips.some(c => c.id === clip.id) ? clip.id : null;
+    if (include && !contains(clip)) {
+      if (sharedId) unit.sharedId = sharedId;
+      picks.push(unit);
+    } else if (!include) {
+      picks = picks.filter(p => sharedId ? p.sharedId !== sharedId : interval(p) !== key);
+    }
+    for (const box of document.querySelectorAll('input[data-interval="' + key + '"]')) {
+      box.checked = box.dataset.sharedId ? picks.some(p => p.sharedId === box.dataset.sharedId) :
+        picks.some(p => interval(p) === key);
+    }
+    session = null; units = []; saveSelection(); render();
+    return true;
   }
   function checkbox(clip, title) {
     const box = document.createElement('input');
     box.type = 'checkbox'; box.className = 'clip-choice'; box.dataset.interval = interval(clip);
-    box.checked = picks.has(box.dataset.interval); box.disabled = failed || !duration || !asUnit(clip);
+    if (received?.clips.some(c => c.id === clip.id)) box.dataset.sharedId = clip.id;
+    box.checked = contains(clip); box.disabled = failed || !duration || !asUnit(clip);
     box.setAttribute('aria-label', 'Incluir ' + title + ' no estudo');
     box.onchange = () => pick(clip,box.checked);
     return box;
   }
   function rename(clip) {
-    const item = picks.get(interval(clip));
-    if (item) { item.name = clip.name; invalidate(); }
+    for (const item of picks) if (interval(item) === interval(clip)) item.name = clipName(clip);
+    saveSelection();
   }
-  function seekToUnit(unit) {
-    applyClip(unit); setMode('selected');
-    if (video) video.currentTime = start; else yt?.seekTo?.(start, true);
+  function showVideo(focus = true) { setPhase('video',focus); }
+  function showSegment(focus = true) {
+    if (!lesson) return;
+    setPhase('segment',focus);
+    if (!failed && duration) setMode('whole');
   }
   function openUnit(index) {
     if (!session || !units[index]) return;
     stopSequence(); stopPlayer();
-    watching = false; render();
-    session.go(index); seekToUnit(units[index]);
+    session.go(index);
+    const unit = units[index];
+    applyClip(unit); setMode('selected');
+    if (video) video.currentTime = start; else yt?.seekTo?.(start, true);
     $('unitPosition').textContent = 'Trecho ' + (index + 1) + ' de ' + units.length;
-    $('unitName').textContent = units[index].name + ' · ' + fmt(start) + ' – ' + fmt(finish);
-    $('prevUnit').disabled = index === 0;
-    $('nextUnit').disabled = index === units.length - 1;
-    DuoPractice.open();
+    $('unitName').textContent = unit.name + ' · ' + fmt(start) + ' – ' + fmt(finish);
+    render(); DuoPractice.open();
   }
   function startStudy(index) {
-    if (!duration || failed || !count()) return;
-    if (!session) {
-      units = scope === 'all' ? phrases.map((p,i) => ({a:p.start,b:p.end,text:p.text,name:'Fala '+(i+1)})) : [...picks.values()];
-      session = DuoSession.create(mediaKey, units);
+    if (!lesson || failed || (initialized && !picks.length)) return;
+    if (!initialized) {
+      pendingStudy = true; setPhase('study');
+      $('unitPosition').textContent = 'Carregando os trechos…';
+      $('unitName').textContent = 'Se necessário, dê play para carregar o vídeo.';
+      renderResults();
+      return;
     }
+    pendingStudy = false;
+    if (!session) { units = picks.slice(); session = DuoSession.create(mediaKey, units); }
     setPhase('study'); openUnit(index ?? session.index);
+    renderResults();
   }
   function resultRow(result) {
     const unit = units[result.index], row = document.createElement('div'), copy = document.createElement('div');
@@ -141,6 +214,7 @@ const studyFlow = (() => {
     const title = document.createElement('strong'); title.textContent = unit.name;
     const detail = document.createElement('small');
     const tags = [];
+    if (result.listen) tags.push('Escuta concluída');
     if (result.voice) tags.push('Voz comparada');
     if (result.shadow) tags.push('Repetição concluída');
     if (result.dictation) tags.push(result.dictation.correct + '/' + result.dictation.total + ' palavras certas' +
@@ -151,51 +225,48 @@ const studyFlow = (() => {
     score.textContent = result.score === null ? (result.completed ? 'Sem ditado' : 'Pendente') : grade(result.score) + ' / 10';
     const review = document.createElement('button'); review.type='button'; review.className='small-button';
     review.textContent = result.completed ? 'Revisar' : 'Praticar';
-    review.setAttribute('aria-label', review.textContent + ' ' + unit.name); review.onclick = () => startStudy(result.index);
+    review.setAttribute('aria-label', review.textContent + ' ' + unit.name);
+    review.onclick = () => { $('resultStep').open = false; startStudy(result.index); };
     row.append(copy,score,review); return row;
   }
-  function results() {
-    if (!session) return;
-    setPhase('results');
-    const report = session.summary(), n = report.total;
-    $('gradeValue').textContent = report.score === null ? '—' : grade(report.score) + ' / 10';
-    $('gradeExplain').textContent = report.score === null ? 'Faça um ditado na etapa de estudo para receber sua nota.' :
+  function renderResults() {
+    const report = session?.summary();
+    $('gradeValue').textContent = report?.score == null ? '—' : grade(report.score) + ' / 10';
+    $('gradeExplain').textContent = report?.score == null ? 'Faça um ditado para receber sua nota.' :
       report.correct + ' de ' + report.expected + ' palavras corretas' + (report.extra ? ', com ' + report.extra + ' a mais' : '') +
       '. A nota usa a última resposta de cada ditado feito. Palavras extras reduzem a nota.';
-    $('completedUnits').textContent = report.completed + ' de ' + n;
-    $('answeredUnits').textContent = report.answered + ' de ' + n;
-    $('voiceUnits').textContent = report.results.filter(r => r.voice > 0).length + ' de ' + n;
+    const n = report?.total || 0;
+    $('completedUnits').textContent = (report?.completed || 0) + ' de ' + n;
+    $('answeredUnits').textContent = (report?.answered || 0) + ' de ' + n;
+    $('voiceUnits').textContent = (report?.results.filter(r => r.voice > 0).length || 0) + ' de ' + n;
     const rows = document.createDocumentFragment();
-    report.results.forEach(r => rows.append(resultRow(r)));
+    report?.results.forEach(r => rows.append(resultRow(r)));
     $('resultRows').replaceChildren(rows);
   }
+  function record(attempt) {
+    if (phase === 'study' && session) {
+      session.record(attempt);
+      if ($('resultStep').open) renderResults();
+    }
+  }
   function init() {
-    $('watchAll').onclick = () => {
-      if (!session || phase !== 'study' || scope !== 'all') return;
-      if (watching) { openUnit(session.index); return; }
-      DuoPractice.close(); watching = true; render(); setMode('whole');
-      $('unitPosition').textContent = 'Vídeo inteiro';
-      $('unitName').textContent = 'Reprodução contínua';
-      if (video) video.currentTime = 0; else yt?.seekTo?.(0,true);
-      play();
-    };
-    $('scopeAll').onclick = () => chooseScope('all'); $('scopeClips').onclick = () => chooseScope('clips');
-    $('startStudy').onclick = $('continueStudy').onclick = () => startStudy();
-    $('prevUnit').onclick = () => openUnit(session.index - 1); $('nextUnit').onclick = () => openUnit(session.index + 1);
-    $('seeResult').onclick = results;
-    $('editSelection').onclick = $('changeSelection').onclick = () => setPhase('select');
+    $('goSegment').onclick = () => showSegment();
+    $('startStudy').onclick = $('quickStudy').onclick = () => startStudy();
+    $('prevUnit').onclick = () => openUnit(session.index - 1);
+    $('nextUnit').onclick = () => openUnit(session.index + 1);
+    if ($('editSelection')) $('editSelection').onclick = () => showSegment();
+    $('resultStep').addEventListener('toggle', () => { if ($('resultStep').open) renderResults(); });
     document.querySelector('.stepper').addEventListener('click', event => {
       const button = event.target.closest('button[data-step]');
       if (!button || button.disabled || button.dataset.step === phase) return;
       if (button.dataset.step === 'study') startStudy();
-      else if (button.dataset.step === 'results') results();
-      else setPhase('select');
+      else if (button.dataset.step === 'segment') showSegment();
+      else { if (lesson) showImporter(false); showVideo(); }
     });
     render();
   }
-  return {init,reset,mediaReady,render,checkbox,pick,rename,get watching(){return watching;},
-    finishWhole: () => { if (watching && session) openUnit(session.index); },get studying(){return phase === 'study';},
-    get selection(){return units[session?.index] || null;},
-    record: attempt => { if (phase === 'study') session?.record(attempt); },
-    returnToSelection: () => setPhase('select',false)};
+  return {init,reset,mediaReady,render,checkbox,pick,rename,record,startStudy,showVideo,showSegment,
+    get studying(){return phase === 'study';},get phase(){return phase;},
+    get selection(){return units[session?.index] || null;},get selectedClips(){return picks.map(clip => ({...clip}));},
+    returnToSelection: () => showVideo(false)};
 })();

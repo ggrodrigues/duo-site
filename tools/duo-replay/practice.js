@@ -1,7 +1,7 @@
 'use strict';
 
 window.DuoPractice = (() => {
-  let host, panelRoot, clip, section = 'voice', task, voiceUrl, recorder, stream;
+  let host, panelRoot, clip, section = 'listen', task, voiceUrl, recorder, stream;
   let micRequest = 0, clockTimer = 0, savedAnswer = '', disclosed = false;
   const $ = id => panelRoot.querySelector('#' + id);
   const cancelled = () => new DOMException('Exercício interrompido', 'AbortError');
@@ -14,14 +14,26 @@ window.DuoPractice = (() => {
     panelRoot.hidden = true;
     panelRoot.setAttribute('aria-labelledby', 'practiceTitle');
     panelRoot.innerHTML = `
-      <h2 id="practiceTitle">Praticar esta fala</h2>
-      <p id="practiceTime" class="practice-meta"></p>
-      <div class="practice-modes" role="group" aria-label="Escolha o exercício">
-        <button type="button" data-exercise="voice" aria-pressed="true">Pronúncia</button>
-        <button type="button" data-exercise="dictation" aria-pressed="false">Ditado</button>
-        <button type="button" data-exercise="shadow" aria-pressed="false">Repetição 3×</button>
+      <div class="practice-heading"><h2 id="practiceTitle">Prática da fala</h2><p id="practiceTime" class="practice-meta"></p></div>
+      <div class="practice-modes" role="tablist" aria-label="Atividades de estudo">
+        <button type="button" id="listenTab" role="tab" data-exercise="listen" aria-controls="listenPanel" aria-selected="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg>Escuta
+        </button>
+        <button type="button" id="voiceTab" role="tab" data-exercise="voice" aria-controls="voicePanel" aria-selected="false" tabindex="-1">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>Pronúncia
+        </button>
+        <button type="button" id="dictationTab" role="tab" data-exercise="dictation" aria-controls="dictationPanel" aria-selected="false" tabindex="-1">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12a2 2 0 0 1 3 3L7 19l-4 1zM14 6l4 4M11 20h10"/></svg>Ditado
+        </button>
       </div>
-      <section data-panel="voice" aria-label="Pronúncia">
+      <section id="listenPanel" data-panel="listen" role="tabpanel" aria-labelledby="listenTab">
+        <h3>Ouça no seu ritmo</h3>
+        <p>Ouça a fala uma vez ou faça três rodadas. Depois de cada reprodução, uma pausa do tamanho da fala dá tempo para repetir em voz alta.</p>
+        <div class="practice-bar"><button id="listenOnce" class="button primary" type="button">Ouvir uma vez</button><button id="shadowStart" class="button secondary" type="button">Repetir 3× com pausas</button></div>
+        <ol id="shadowRounds" hidden aria-label="Andamento das três rodadas"><li>Rodada 1</li><li>Rodada 2</li><li>Rodada 3</li></ol>
+      </section>
+      <section id="voicePanel" data-panel="voice" role="tabpanel" aria-labelledby="voiceTab" hidden>
+        <h3>Compare sua pronúncia</h3>
         <p>Ouça o original, grave sua voz e compare as duas versões.</p>
         <div class="practice-bar"><button id="voiceOriginal" class="button secondary" type="button">Ouvir original</button><button id="voiceRecord" class="button primary" type="button">Gravar minha voz</button></div>
         <p class="practice-meta">A gravação fica neste aparelho e é descartada ao sair desta fala.</p>
@@ -30,7 +42,8 @@ window.DuoPractice = (() => {
           <button id="voiceCompare" class="button primary" type="button">Ouvir original e minha voz</button>
         </div>
       </section>
-      <section data-panel="dictation" aria-label="Ditado" hidden>
+      <section id="dictationPanel" data-panel="dictation" role="tabpanel" aria-labelledby="dictationTab" hidden>
+        <h3>O que você ouviu?</h3>
         <p>Ouça o trecho e escreva o que entendeu em inglês.</p>
         <p id="dictPlayerHint" class="practice-meta" hidden>Se aparecer legenda dentro do vídeo do YouTube, desligue CC no player para praticar de ouvido.</p>
         <div class="practice-bar"><button id="dictListen" class="button secondary" type="button">Ouvir o trecho</button></div>
@@ -40,16 +53,25 @@ window.DuoPractice = (() => {
         <p id="dictSolution" lang="en" hidden></p>
         <div id="dictFeedback" hidden><p id="dictScore"></p><p class="practice-meta">✓ Correta · − Faltou · + A mais</p><ul id="dictWords" aria-label="Resultado por palavra"></ul></div>
       </section>
-      <section data-panel="shadow" aria-label="Repetição guiada" hidden>
-        <p>Ouça e repita em voz alta. A cada rodada, você tem um silêncio da mesma duração do trecho para falar.</p>
-        <div class="practice-bar"><button id="shadowStart" class="button primary" type="button">Iniciar 3 rodadas</button></div>
-        <ol id="shadowRounds" aria-label="Rodadas"><li>Rodada 1</li><li>Rodada 2</li><li>Rodada 3</li></ol>
-      </section>
       <div class="practice-foot"><span id="practiceStatus" role="status"></span><span id="practiceClock" aria-hidden="true"></span>
       <button id="practiceStop" class="link-btn" type="button" hidden>Interromper</button></div>`;
-    panelRoot.querySelectorAll('[data-exercise]').forEach(button => {
+    const tabs = Array.from(panelRoot.querySelectorAll('[data-exercise]'));
+    tabs.forEach((button, index) => {
       button.onclick = () => choose(button.dataset.exercise);
+      button.onkeydown = event => {
+        const keys = {ArrowRight:(index+1) % tabs.length, ArrowLeft:(index+tabs.length-1) % tabs.length,
+          Home:0, End:tabs.length-1};
+        if (!Object.hasOwn(keys, event.key)) return;
+        event.preventDefault();
+        const next = tabs[keys[event.key]];
+        choose(next.dataset.exercise);
+        next.focus();
+      };
     });
+    $('listenOnce').onclick = () => run(signal => {
+      status('Ouça a fala.');
+      return host.playOnce({signal});
+    }, 'Escuta concluída.', 'listen');
     $('practiceStop').onclick = () => cancelWork(true);
     $('voiceRecord').onclick = () => recorder?.state === 'recording' ? stopRecording() : record();
     $('voiceOriginal').onclick = $('dictListen').onclick = () =>
@@ -72,7 +94,7 @@ window.DuoPractice = (() => {
   function open() {
     if (!panelRoot) return;
     const selection = host.getSelection();
-    const nextSection = clip ? section : 'voice';
+    const nextSection = clip ? section : 'listen';
     close();
     if (!selection || !Number.isFinite(selection.start) || !Number.isFinite(selection.end) ||
         selection.end <= selection.start || !selection.text?.trim()) return;
@@ -106,8 +128,11 @@ window.DuoPractice = (() => {
     section = name;
     document.body.classList.toggle('practice-dictating', section === 'dictation');
     panelRoot.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
-    panelRoot.querySelectorAll('[data-exercise]').forEach(button =>
-      button.setAttribute('aria-pressed', String(button.dataset.exercise === name)));
+    panelRoot.querySelectorAll('[data-exercise]').forEach(button => {
+      const current = button.dataset.exercise === name;
+      button.setAttribute('aria-selected', String(current));
+      button.tabIndex = current ? 0 : -1;
+    });
     status('');
   }
   function status(text) { $('practiceStatus').textContent = text; }
@@ -326,6 +351,7 @@ window.DuoPractice = (() => {
     host.onResult?.({type:'dictation', correct, total, extra});
   }
   function highlight(i) {
+    $('shadowRounds').hidden = i < 0;
     [...$('shadowRounds').children].forEach((li, index) => {
       if (index === i) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current');
     });

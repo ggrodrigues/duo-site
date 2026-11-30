@@ -14,7 +14,7 @@
 }
 .practice-modes {
   display:grid;
-  grid-template-columns:1fr 1fr 1.15fr;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:4px;
   margin: 12px 0 15px;
   padding:4px;
@@ -33,10 +33,10 @@
   font-size:.92rem;
   font-weight:680;
 }
-.practice-modes button[aria-pressed="true"] {
-  background:#fff;
-  color:#17384f;
-  border-color:#c7d3db;
+.practice-modes button[aria-selected="true"] {
+  background:var(--tab-fill,#e0edf7);
+  color:var(--tab-ink,#163c5b);
+  border-color:var(--tab-border,#acc8dc);
   box-shadow:0 2px 4px #14364b12;
 }
 #studyPractice section>p { color:var(--muted,#4a6070); }
@@ -124,3 +124,14 @@
 
 #studyPractice h2 { font-size:1.25rem; }
 .practice-dictating #media video::cue { color:transparent; background:transparent; text-shadow:none; }
+
+.practice-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#studyPractice .practice-heading .practice-meta { font-variant-numeric:tabular-nums; margin:0; }
+.practice-modes button { display:flex; gap:6px; justify-content:center; align-items:center; }
+.practice-modes svg { width:18px; height:18px; }
+.practice-modes [data-exercise=voice] { --tab-fill:#ffeada; --tab-ink:#713619; --tab-border:#e4bea3; }
+.practice-modes [data-exercise=dictation] { --tab-fill:#e3efe6; --tab-ink:#28503c; --tab-border:#aecab6; }
+#studyPractice [data-panel] { min-width:0; }
+#studyPractice [data-panel] h3 { font-size:1.05rem; margin:0 0 6px; color:var(--ink,#132f46); letter-spacing:-.02em; }
+#shadowRounds[hidden] { display:none; }
+@media(max-width:380px){.practice-modes button{gap:4px;padding-inline:3px}.practice-modes svg{width:15px;height:15px}}

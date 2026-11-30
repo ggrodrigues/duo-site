@@ -54,6 +54,7 @@ window.DuoSession = (() => {
 
     function result(index) {
       const attempts = state.attempts[index] || {};
+      const listen = Number.isSafeInteger(attempts.listen) && attempts.listen > 0 ? attempts.listen : 0;
       const voice = Number.isSafeInteger(attempts.voice) && attempts.voice > 0 ? attempts.voice : 0;
       const shadow = Number.isSafeInteger(attempts.shadow) && attempts.shadow > 0 ? attempts.shadow : 0;
       let dictation = null;
@@ -61,7 +62,7 @@ window.DuoSession = (() => {
         const {correct, total, extra} = attempts.dictation;
         dictation = {correct, total, extra, score: score(correct, total, extra)};
       }
-      return {index, completed: Boolean(voice || shadow || dictation), voice, shadow, dictation,
+      return {index, completed: Boolean(listen || voice || shadow || dictation), listen, voice, shadow, dictation,
         score: dictation?.score ?? null};
     }
 
@@ -91,13 +92,13 @@ window.DuoSession = (() => {
     }
 
     function record(attempt) {
-      if (!count || !attempt || !['dictation','voice','shadow'].includes(attempt.type)) return summary();
+      if (!count || !attempt || !['dictation','listen','voice','shadow'].includes(attempt.type)) return summary();
       if (attempt.type === 'dictation' && !validDictation(attempt)) return summary();
       const index = state.index;
       restore();
       state.index = index;
       const current = result(index);
-      const next = { voice: current.voice, shadow: current.shadow, dictation: current.dictation };
+      const next = { listen: current.listen, voice: current.voice, shadow: current.shadow, dictation: current.dictation };
       if (attempt.type === 'dictation') {
         const {correct, total, extra} = attempt;
         next.dictation = {correct, total, extra};

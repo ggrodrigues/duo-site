@@ -25,7 +25,7 @@ window.DuoClipCatalog = (() => {
       cue.text?.trim() && cue.pt?.trim()
     )) throw new Error('As legendas deste clipe estão indisponíveis.');
     return {
-      kind:'youtube', id:item.id, title:item.title, originalLanguage:'en',
+      kind:'youtube', id:item.id, title:item.title, knownDuration:item.duration, originalLanguage:'en',
       cues:item.cues.map(({start,end,text}) => ({start,end,text})),
       ptCues:item.cues.map(({start,end,pt}) => ({start,end,text:pt})),
       credit:item.publisher, sourceUrl:item.sourceUrl, licenseUrl:item.licenseUrl || item.termsUrl,
