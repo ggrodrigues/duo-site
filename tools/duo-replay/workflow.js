@@ -40,7 +40,8 @@ const studyFlow = (() => {
       n ? n + (n === 1 ? ' trecho selecionado.' : ' trechos selecionados.') : 'Marque pelo menos uma fala para começar.';
     for (const button of document.querySelectorAll('.stepper [data-step]')) {
       if (button.dataset.step === phase) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');
-      button.disabled = button.dataset.step === 'study' ? $('startStudy').disabled :
+      button.disabled = button.dataset.step !== 'select' && !$('source').hidden ? true :
+        button.dataset.step === 'study' ? $('startStudy').disabled :
         button.dataset.step === 'results' ? !session : false;
     }
   }

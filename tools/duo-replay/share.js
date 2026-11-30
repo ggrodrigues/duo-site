@@ -46,7 +46,7 @@
   }
   function link(lesson,clips,base=location.href) {
     const source=sourceFor(lesson);
-    if(!source) throw new Error('Esta aula usa arquivos locais ou legendas pessoais. Escolha uma aula da biblioteca ou um link com legendas públicas verificadas.');
+    if(!source) throw new Error('Este vídeo usa um arquivo local ou uma legenda pessoal. Para compartilhar por link, use um vídeo com legenda pública verificada.');
     if(!Array.isArray(clips) || !clips.length) throw new Error('Adicione pelo menos um trecho antes de compartilhar.');
     if(clips.length>maxClips) throw new Error('Um link pode incluir até '+maxClips+' trechos.');
     const rows=clips.map((clip,i)=>{

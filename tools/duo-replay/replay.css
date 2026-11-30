@@ -232,3 +232,33 @@ dialog::backdrop{background:#0b1c2bb3}
 .shared-invite{background:#fff4e9;border:1px solid #e5cbb3;border-radius:16px;margin-bottom:12px;padding:18px}.shared-invite p{margin:8px 0 12px}.received{border-color:#d3b396}.share-note{margin:8px 0;color:var(--muted);font-size:.9rem}
 .selection-actions{flex-wrap:wrap}
 @media(max-width:460px){.selection-actions{gap:4px}.selection-actions .small-button{font-size:.83rem;padding-inline:7px}.row{gap:4px}}
+
+.youtube-import {
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.import-heading, .url-entry { display: flex; align-items: center; gap: 12px; }
+.import-heading h2 { font-size: clamp(1.25rem, 3.4vw, 1.85rem); line-height: 1.18; }
+.import-heading #close { margin-inline-start: auto; }
+.source-icon { color: #cf302e; line-height: 0; flex: none; }
+.source-icon svg { width: 40px; height: 40px; }
+.youtube-import .url-entry { align-items: stretch; gap: 8px; }
+.youtube-import .form-hint { color: var(--muted); }
+.youtube-import #url { flex: 1 1 auto; min-width: 0; margin: 0; min-height: 45px; }
+.youtube-import label[for="url"] { margin-bottom: 5px; }
+.youtube-import #importLink { white-space: nowrap; }
+.youtube-import #onlineExample { margin-top: 8px; }
+.youtube-import .local-files { margin-top: 12px; }
+.youtube-import #otherVideo { margin: 4px 0; }
+.youtube-import #otherVideo[open] label { margin-top: 6px; }
+.youtube-import #importFiles { justify-self: start; }
+.youtube-import #openOnYoutube { color: var(--navy); text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .import-heading { gap: 8px; flex-wrap: wrap; }
+  .source-icon svg { width: 30px; height: 30px; }
+  .youtube-import .url-entry { flex-direction: column; }
+  .youtube-import #importLink { justify-content: center; }
+}

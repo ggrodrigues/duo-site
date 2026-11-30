@@ -1,6 +1,5 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const DEFAULT_VIDEO = '_y9JuojAIg0';
 let yt, video, localUrl, mediaKey, ready, duration, start, finish, active;
 let playback = 'whole', phrases = [], selectedPhrase = -1, livePhrase = -1;
 let pendingSeek = null, scrollHoldUntil = 0;
@@ -179,7 +178,7 @@ function renderList() {
   const canShare = saved.length > 0 && DuoShare.eligible(lesson);
   $('sharePractice').hidden = !canShare;
   $('shareNote').hidden = canShare || !saved.length;
-  $('shareNote').textContent = 'Para compartilhar por link, use uma aula da biblioteca ou um vídeo importado com legenda pública compatível.';
+  $('shareNote').textContent = 'Para compartilhar estes trechos por link, o vídeo precisa ter uma legenda pública que o Duo Replay consiga abrir.';
   $('received').hidden = !received;
   const receivedList = $('receivedList'); receivedList.replaceChildren();
   if (received) {
@@ -396,19 +395,42 @@ function showStep(id) {
   for (const step of ['flow', 'promo', 'studio']) $(step).hidden = step !== id;
   window.scrollTo(0, 0);
 }
+function showImporter(open) {
+  $('source').hidden = !open;
+  $('sessionContent').hidden = open;
+  $('change').hidden = open;
+  $('close').hidden = !lesson;
+  studyFlow.render();
+}
+function updateVideoLink() {
+  const link = $('openOnYoutube');
+  link.hidden = true; link.removeAttribute('href');
+  try {
+    const source = DuoImport.parseLink($('url').value.trim());
+    if (source.kind === 'youtube') {
+      link.href = 'https://www.youtube.com/watch?v=' + source.id;
+      link.hidden = false;
+    }
+  } catch { /* The user may still be typing. */ }
+}
 function showSource() {
   studyFlow.returnToSelection();
   $('invalid').textContent = '';
+  if (lesson) $('url').value = '';
   for (const field of ['file','englishFile','portugueseFile']) $(field).value = '';
   $('englishTranscript').value = '';
   $('originalEnglish').checked = false;
-  $('source').showModal();
+  $('otherVideo').open = $('captionOptions').open = false;
+  updateVideoLink(); showImporter(true); $('url').focus();
 }
 function setImportBusy(busy) {
   $('loadForm').setAttribute('aria-busy', String(busy));
-  for (const button of $('loadForm').querySelectorAll('button[type=submit], #importFiles, [data-lesson-key], #onlineExample')) {
-    button.disabled = busy;
-  }
+  for (const button of [$('importLink'),$('importFiles'),$('onlineExample')]) button.disabled = busy;
+}
+function cancelImport() {
+  ++importAttempt;
+  setImportBusy(false);
+  $('invalid').textContent = '';
 }
 async function importLesson(getLesson, file = null, fromShare = null) {
   const attempt = ++importAttempt;
@@ -426,7 +448,7 @@ async function importLesson(getLesson, file = null, fromShare = null) {
     }
     showStep('studio');
     translations.clear(); permittedPassage = '';
-    if ($('source').open) $('source').close();
+    showImporter(false);
     $('videoTitle').textContent = next.title;
     const credit = $('sourceCredit');
     credit.hidden = !next.credit;
@@ -435,16 +457,23 @@ async function importLesson(getLesson, file = null, fromShare = null) {
     else credit.removeAttribute('href');
     if (next.kind === 'youtube') openYoutube(next.id);
     else openMedia(next, file);
+    $('selectTitle').focus({preventScroll:true});
   } catch (e) {
     if (attempt === importAttempt) {
       const target = fromShare ? $('inviteInfo') : $('invalid');
+      if (!fromShare && e.code === 'unverified-youtube') {
+        $('captionOptions').open = true;
+        updateVideoLink();
+      }
       target.textContent = e.message || 'Não foi possível verificar este vídeo.';
     }
   } finally {
     if (attempt === importAttempt) setImportBusy(false);
   }
 }
-$('source').addEventListener('close', () => { ++importAttempt; setImportBusy(false); });
+$('url').addEventListener('input', () => {
+  cancelImport(); updateVideoLink(); $('originalEnglish').checked = false;
+});
 $('toPromo').onclick = () => { showStep('promo'); $('enterStudio').focus({preventScroll:true}); };
 $('backFlow').onclick = () => { showStep('flow'); $('toPromo').focus({preventScroll:true}); };
 $('enterStudio').onclick = () => {
@@ -453,19 +482,20 @@ $('enterStudio').onclick = () => {
   else $('change').focus({preventScroll:true});
 };
 $('showGuide').onclick = () => {
-  studyFlow.returnToSelection();
+  cancelImport(); studyFlow.returnToSelection();
+  if (lesson) showImporter(false);
   showStep('flow'); $('toPromo').focus({preventScroll:true});
 };
 $('change').onclick = showSource;
-$('close').onclick = () => $('source').close();
+$('close').onclick = () => { cancelImport(); showImporter(false); $('change').focus(); };
 $('loadForm').onsubmit = event => {
   event.preventDefault();
   const url = $('url').value.trim();
-  if (!url) { $('invalid').textContent = 'Cole o link do vídeo para importar.'; return; }
+  if (!url) { $('invalid').textContent = 'Cole o link do vídeo do YouTube para continuar.'; $('url').focus(); return; }
   importLesson(() => DuoImport.fromUrl(url));
 };
 $('importFiles').onclick = () => {
-  const file = $('file').files[0] || null;
+  const file = ($('otherVideo').open && $('file').files[0]) || null;
   const options = {
     videoFile:file, youtubeUrl:$('url').value.trim(), englishFile:$('englishFile').files[0], englishTranscript:$('englishTranscript').value,
     portugueseFile:$('portugueseFile').files[0], originalEnglish:$('originalEnglish').checked
@@ -474,7 +504,7 @@ $('importFiles').onclick = () => {
 };
 $('onlineExample').onclick = () => {
   const url = DuoImport.exampleUrl;
-  $('url').value = url;
+  $('url').value = url; updateVideoLink();
   importLesson(() => DuoImport.fromUrl(url));
 };
 
@@ -538,7 +568,6 @@ DuoPractice.init({
   playOnce, stop:() => { stopSequence(); stopPlayer(); }
 });
 studyFlow.init();
-DuoLibrary.init({onChoose:key=>importLesson(()=>DuoLibrary.load(key))});
 function displayInvitation() {
   try {
     invitation = DuoShare.read(location.href);
@@ -562,6 +591,5 @@ $('acceptPractice').onclick = async () => {
 };
 window.addEventListener('hashchange',displayInvitation);
 displayInvitation();
-$('url').value = 'https://youtu.be/' + DEFAULT_VIDEO;
 setInterval(tick, 80);
 showStep('flow'); visibility();

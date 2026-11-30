@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Duo Replay | Duo Tools</title>
-<meta name="description" content="Estude inglês com vídeos legendados. Marque uma fala, ouça em repetição e confira a tradução.">
+<meta name="description" content="Pratique inglês com vídeos do YouTube. Escolha as falas, ouça em repetição e confira sua nota no ditado.">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="replay.css">
 <script defer src="import.js"></script>
 <script defer src="phrases.js"></script>
-<link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="share.css">
 <script defer src="library.js"></script>
@@ -39,12 +38,12 @@
 <aside id="sharedInvite" class="shared-invite" hidden aria-labelledby="inviteTitle"><h2 id="inviteTitle">Prática compartilhada</h2><p id="inviteInfo" role="status"></p><button type="button" class="button primary" id="acceptPractice">Abrir prática</button></aside>
 <section id="flow" aria-labelledby="flowTitle">
 <div class="hero">
-<div class="hero-copy"><h1 id="flowTitle">Duo <em>Replay</em></h1><p class="lead">Inglês em vídeo,<br><strong>uma fala de cada vez.</strong></p><p class="summary">Escolha o que estudar, pratique as falas em inglês e confira sua nota no ditado.</p></div>
+<div class="hero-copy"><h1 id="flowTitle">Duo <em>Replay</em></h1><p class="lead">Pratique inglês<br><strong>com o YouTube.</strong></p><p class="summary">Cole o link de um vídeo em inglês. Escolha as falas que quer entender, ouça de novo e confira a tradução.</p></div>
 <div class="hero-art"><img src="replay-cover.webp" alt="" fetchpriority="high"></div>
 </div>
 <section class="walkthrough"><div class="walk-head"><h2>Como funciona</h2></div>
 <ol class="steps">
-<li><span class="step-icon coral"><svg><use href="#i-range"/></svg></span><div><h3>1. Escolher</h3><p>Importe um vídeo e escolha se quer estudar tudo ou só alguns trechos.</p></div></li>
+<li><span class="step-icon coral"><svg><use href="#i-range"/></svg></span><div><h3>1. Escolher</h3><p>Cole um link do YouTube e escolha o vídeo inteiro ou apenas alguns trechos.</p></div></li>
 <li><span class="step-icon sand"><svg><use href="#i-sound"/></svg></span><div><h3>2. Estudar</h3><p>Ouça as falas, grave sua voz e tente escrever o que ouviu.</p></div></li>
 <li><span class="step-icon sage"><svg><use href="#i-list"/></svg></span><div><h3>3. Ver o resultado</h3><p>Veja sua nota no ditado e escolha quais falas quer praticar de novo.</p></div></li>
 </ol><div class="walk-footer"><button id="toPromo" class="button primary" type="button">Continuar</button></div></section>
@@ -58,12 +57,29 @@
 <div class="promo-footer"><button id="backFlow" class="link-btn" type="button">Voltar ao guia</button><button id="enterStudio" type="button" class="button primary"><svg><use href="#i-play"/></svg>Entrar no Duo Replay</button></div>
 </section>
 <section id="studio" aria-labelledby="studioTitle" hidden>
-<div class="studio-heading"><div><h1 id="studioTitle">Duo <em>Replay</em></h1></div><div class="top-actions"><button id="showGuide" class="guide-btn" type="button"><svg><use href="#i-book"/></svg>Guia</button><button id="change" class="button primary" type="button"><svg><use href="#i-link"/></svg>Importar vídeo</button></div></div>
+<div class="studio-heading"><div><h1 id="studioTitle">Duo <em>Replay</em></h1></div><div class="top-actions"><button id="showGuide" class="guide-btn" type="button"><svg><use href="#i-book"/></svg>Guia</button><button id="change" hidden class="button secondary" type="button"><svg><use href="#i-link"/></svg>Trocar vídeo</button></div></div>
 <nav class="stepper" aria-label="Etapas da sessão">
-<button type="button" data-step="select" aria-current="step"><span class="step-number">1</span><span class="step-copy"><strong>Escolher</strong><small>Conteúdo da sessão</small></span></button>
+<button type="button" data-step="select" aria-current="step"><span class="step-number">1</span><span class="step-copy"><strong>Escolher</strong><small>Vídeo e trechos</small></span></button>
 <button type="button" data-step="study" disabled><span class="step-number">2</span><span class="step-copy"><strong>Estudar</strong><small>Prática por fala</small></span></button>
 <button type="button" data-step="results" disabled><span class="step-number">3</span><span class="step-copy"><strong>Resultado</strong><small>Nota e revisão</small></span></button>
 </nav>
+<section id="source" class="youtube-import" aria-labelledby="importTitle"><form id="loadForm" novalidate>
+<div class="import-heading"><span class="source-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="7" fill="currentColor"/><path d="m17 14 10 6-10 6z" fill="#fff"/></svg></span><h2 id="importTitle">Estudar um vídeo do YouTube</h2><button id="close" class="link-btn" type="button" hidden>Cancelar troca</button></div>
+<p class="form-hint" id="urlHelp">Escolha um vídeo com áudio original e legendas em inglês.</p>
+<label for="url">Link do YouTube</label>
+<div class="url-entry"><input id="url" name="url" type="text" inputmode="url" enterkeyhint="go" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" aria-describedby="urlHelp"><button id="importLink" class="button primary" type="submit">Carregar vídeo</button></div>
+<p id="invalid" role="status" aria-live="polite"></p>
+<button id="onlineExample" type="button" class="link-btn online-example">Experimentar com um vídeo do YouTube</button>
+<details class="local-files" id="captionOptions"><summary>Adicionar legenda ou transcrição</summary>
+<div><p class="form-hint">Use a legenda em inglês do vídeo indicado acima ou cole a transcrição com os horários das falas. <a id="openOnYoutube" hidden target="_blank" rel="noopener noreferrer">Abrir vídeo no YouTube</a></p>
+<label for="englishTranscript">Transcrição em inglês com horários</label><textarea id="englishTranscript" rows="3" maxlength="700000" placeholder="00:12 Good morning!&#10;00:15 How are you?"></textarea>
+<label for="englishFile">Ou escolha uma legenda em inglês (.srt ou .vtt)</label><input type="file" id="englishFile" accept=".srt,.vtt">
+<label for="portugueseFile">Legenda em português (opcional)</label><input type="file" id="portugueseFile" accept=".srt,.vtt">
+<details id="otherVideo"><summary>Usar um arquivo de vídeo do aparelho</summary><label for="file">Arquivo de vídeo</label><input type="file" id="file" accept="video/*"></details>
+<label class="check"><input type="checkbox" id="originalEnglish">Confirmo que o áudio original e a legenda são em inglês e que posso usar esse material.</label>
+<button id="importFiles" type="button" class="button secondary">Carregar com esta legenda</button></div></details>
+</form></section>
+<div id="sessionContent" hidden>
 <h2 id="videoTitle" class="video-title"></h2>
 <a id="sourceCredit" hidden class="credit" target="_blank" rel="noopener noreferrer"></a>
 <section id="selectStep" aria-labelledby="selectTitle">
@@ -105,22 +121,7 @@
 <div class="result-stats"><div><strong id="completedUnits"></strong><span>Trechos praticados</span></div><div><strong id="answeredUnits"></strong><span>Ditados respondidos</span></div><div><strong id="voiceUnits"></strong><span>Trechos com voz comparada</span></div></div>
 <h3>Resultado por trecho</h3><div id="resultRows"></div>
 <div class="step-footer"><button type="button" class="link-btn" id="changeSelection">Alterar seleção</button><button type="button" class="button primary" id="continueStudy">Continuar estudo</button></div></section>
-</section>
+</div></section>
 </main>
-<dialog id="source" aria-labelledby="importTitle"><form id="loadForm">
-<div class="dialog-head"><h2 id="importTitle">Importar vídeo</h2><button id="close" class="dismiss" aria-label="Fechar" type="button">×</button></div>
-<p class="form-hint">Use um vídeo com áudio original e legenda em inglês.</p>
-<label for="url">Link do vídeo</label><input id="url" type="text" inputmode="url" value="https://youtu.be/_y9JuojAIg0" placeholder="Cole o endereço do vídeo" autocomplete="off" spellcheck="false">
-<div class="dialog-actions"><button id="importLink" class="button primary" type="submit">Importar link</button></div>
-<button id="onlineExample" type="button" class="link-btn online-example">Testar link do YouTube com legenda aberta</button>
-<p id="invalid" role="alert"></p>
-<div id="lessonLibrary"></div>
-<details class="local-files"><summary>Adicionar uma legenda ou colar a transcrição</summary>
-<div><p class="form-hint">Se o link do YouTube não permitir verificar as legendas, mantenha o endereço acima e escolha a legenda em inglês. Você também pode selecionar um vídeo do aparelho.</p><label for="file">Arquivo de vídeo (opcional se houver link)</label><input type="file" id="file" accept="video/*">
-<label for="englishFile">Legenda em inglês (.srt ou .vtt)</label><input type="file" id="englishFile" accept=".srt,.vtt">
-<label for="englishTranscript">Ou cole a transcrição em inglês com horários</label><textarea id="englishTranscript" rows="3" maxlength="700000" placeholder="00:12 Good morning!&#10;00:15 How are you?"></textarea><small>Quando há só horários de início, cada fala termina na marca seguinte. A última vai até o fim do vídeo.</small>
-<label for="portugueseFile">Legenda em português (opcional)</label><input type="file" id="portugueseFile" accept=".srt,.vtt">
-<label class="check"><input type="checkbox" id="originalEnglish">Confirmo que o áudio original e a legenda são em inglês e que posso usar esse material.</label>
-<button id="importFiles" type="button" class="button secondary">Importar com esta legenda</button></div></details>
-</form></dialog>
+
 </body></html>
