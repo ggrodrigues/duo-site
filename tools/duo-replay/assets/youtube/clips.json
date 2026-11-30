@@ -1,0 +1,649 @@
+[
+  {
+    "id": "TLkA0RELQ1g",
+    "title": "Elephants Dream: você se machucou?",
+    "topic": "Saúde e bem-estar",
+    "level": "A1",
+    "publisher": "Blender",
+    "originalTitle": "Elephants Dream",
+    "start": 46.56,
+    "end": 57.09,
+    "why": "Dois personagens verificam se o outro está bem. Ouça a pergunta, a resposta e a devolução “You?”.",
+    "duration": 654,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephants_Dream_(2006).webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Elephants_Dream_(2006).webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org. Filme sob CC BY 2.5. Legendas integrais em inglês e português dos colaboradores do Wikimedia Commons, CC BY-SA 4.0. Tradução dos trechos selecionados para português do Brasil: Duo Replay, CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 46.56,
+        "end": 48.26,
+        "text": "Are you hurt?",
+        "pt": "Você se machucou?"
+      },
+      {
+        "start": 51.99,
+        "end": 54.2,
+        "text": "I don’t think so. You?",
+        "pt": "Acho que não. E você?"
+      },
+      {
+        "start": 55.52,
+        "end": 57.09,
+        "text": "I’m OK.",
+        "pt": "Estou bem."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "OXQh_0Zkslo",
+    "title": "Ir à cozinha e preparar café",
+    "topic": "Rotina",
+    "level": "A1",
+    "publisher": "Danielle Marie Carolan",
+    "originalTitle": "School Morning Routine 2017",
+    "start": 362.01,
+    "end": 366.76,
+    "why": "Ouça a mudança de cômodo e como a estudante fala de um hábito da manhã.",
+    "duration": 461,
+    "sourceUrl": "https://www.youtube.com/watch?v=OXQh_0Zkslo",
+    "captionUrl": "https://huggingface.co/datasets/Tabahi/yt-cc-speakers/blob/main/speaker_41/captions/OXQh_0Zkslo.json",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "Danielle Marie Carolan. Legendas em inglês geradas a partir do áudio da edição do YouTube pelo YouTube CC Speaker Corpus (Tabahi), CC BY 3.0. Tradução dos trechos pelo Duo Replay. Os tempos e as frases recomendadas foram conferidos no áudio dessa edição.",
+    "cues": [
+      {
+        "start": 362.01,
+        "end": 363.04,
+        "text": "And we're headed to the kitchen.",
+        "pt": "E agora vamos para a cozinha."
+      },
+      {
+        "start": 364.91,
+        "end": 366.76,
+        "text": "I usually make myself a cup of coffee.",
+        "pt": "Eu costumo preparar uma xícara de café para mim."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "31y2Bq1RYQA",
+    "title": "Dizer de onde você é",
+    "topic": "Apresentações",
+    "level": "A1",
+    "publisher": "BBC Learning English",
+    "originalTitle": "Saying where you're from: Easy English Conversations 💬 Episode 2",
+    "start": 20.133,
+    "end": 26.361,
+    "why": "Repita a pergunta sobre a cidade de origem e a resposta curta.",
+    "duration": 303,
+    "sourceUrl": "https://www.youtube.com/watch?v=31y2Bq1RYQA",
+    "captionUrl": "https://eng.lish.video/watch/BBCLearningEnglish/en/31y2Bq1RYQA",
+    "termsUrl": "https://www.youtube.com/static?template=terms",
+    "attribution": "Inglês do vídeo original. Tempos da legenda em inglês associados a esta edição no eng.lish.video. Tradução do trecho pelo Duo Replay.",
+    "cues": [
+      {
+        "start": 20.133,
+        "end": 21.838,
+        "text": "Where are you from, Sian?",
+        "pt": "De onde você é, Sian?"
+      },
+      {
+        "start": 22.703,
+        "end": 26.361,
+        "text": "I'm from Swansea.",
+        "pt": "Sou de Swansea."
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "wEL28216nPs",
+    "title": "Como cumprimentar alguém",
+    "topic": "Apresentações",
+    "level": "A1",
+    "publisher": "Open English Brasil",
+    "originalTitle": "Say Hello! Aprenda diferentes maneiras de cumprimentar em inglês",
+    "start": 1210,
+    "end": 1216,
+    "why": "O professor conduz a aula em inglês com comentários também em espanhol. O excerto é inteiramente em inglês e contém saudações curtas que podem ser repetidas por iniciantes.",
+    "duration": 1384,
+    "sourceUrl": "https://www.youtube.com/watch?v=wEL28216nPs",
+    "captionUrl": "https://www.youtube.com/watch?v=wEL28216nPs&t=1210s",
+    "termsUrl": "https://www.youtube.com/static?template=terms",
+    "attribution": "Open English Brasil. Expressões de uso comum transcritas para este excerto. Tempos em segundos inteiros do painel de transcrição no YouTube. Tradução do Duo Replay.",
+    "cues": [
+      {
+        "start": 1210,
+        "end": 1216,
+        "text": "Hello, how are you? Nice to see you. Nice to see you.",
+        "pt": "Olá, como vai? É bom ver você. É bom ver você."
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "L-aEBACmFgU",
+    "title": "Katie Chan apresenta seu trabalho",
+    "topic": "Apresentações",
+    "level": "A1",
+    "publisher": "Wikimedia UK",
+    "originalTitle": "Wikimedia UK's Wikimania 2013 message",
+    "start": 27.0,
+    "end": 35.0,
+    "why": "Dois modelos que cabem numa apresentação profissional: dizer o nome e explicar onde trabalha.",
+    "duration": 189,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wikimedia_UK_Wikimania_2013_video.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Wikimedia_UK_Wikimania_2013_video.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikimedia UK, vídeo de Rock drum e colaboradores. Vídeo: CC BY-SA 3.0. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Trecho selecionado e linhas agrupadas para estudo. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 27.0,
+        "end": 30.0,
+        "text": "My name is Katie Chan.",
+        "pt": "Meu nome é Katie Chan."
+      },
+      {
+        "start": 31.0,
+        "end": 35.0,
+        "text": "I work for Wikimedia UK as Volunteer Support Organiser.",
+        "pt": "Trabalho na Wikimedia UK organizando o apoio aos voluntários."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "fadx-cf-hbA",
+    "title": "Perguntar onde fica a academia",
+    "topic": "Na cidade",
+    "level": "A1",
+    "publisher": "Special English · VOA",
+    "originalTitle": "Let's learn English | Level 1 | Lesson 6: Where Is the Gym? | Learning English with VOA",
+    "start": 51.77,
+    "end": 55.99,
+    "why": "Treine uma pergunta de localização e uma resposta com across from.",
+    "duration": 300,
+    "sourceUrl": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-6-where-is-the-gym/3225958.html",
+    "captionUrl": "https://www.youtube.com/watch?v=fadx-cf-hbA&t=51s",
+    "licenseUrl": "https://learningenglish.voanews.com/p/6861.html",
+    "attribution": "Vídeo original da VOA Learning English, nesta edição do canal Special English. A legenda e a tradução do Duo Replay cobrem o trecho indicado. Texto conferido com a transcrição da própria publicação. Limites das falas verificados no áudio da VOA e sincronizados com quadros da edição do YouTube.",
+    "burnedIn": true,
+    "cues": [
+      {
+        "start": 51.77,
+        "end": 53.01,
+        "text": "Where is the gym?",
+        "pt": "Onde fica a academia?"
+      },
+      {
+        "start": 53.04,
+        "end": 55.99,
+        "text": "The gym is across from the lounge.",
+        "pt": "A academia fica em frente à sala de convivência."
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "eRsGyueVLvQ",
+    "title": "Sintel: estou procurando alguém",
+    "topic": "Pessoas",
+    "level": "A2",
+    "publisher": "Blender",
+    "originalTitle": "Sintel - Open Movie by Blender Foundation",
+    "start": 135.0,
+    "end": 145.0,
+    "why": "A personagem explica quem está procurando. Compare “someone” com as respostas curtas do diálogo.",
+    "duration": 888,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sintel_movie_4K.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Sintel_movie_4K.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Blender Foundation / Durian Open Movie Project / www.sintel.org. Filme sob CC BY 3.0. Legendas integrais em inglês e português dos colaboradores do Wikimedia Commons, CC BY-SA 4.0. Tradução dos trechos selecionados para português do Brasil: Duo Replay, CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 135.0,
+        "end": 137.5,
+        "text": "I'm searching for someone.",
+        "pt": "Estou procurando alguém."
+      },
+      {
+        "start": 138.0,
+        "end": 142.2,
+        "text": "Someone very dear? A kindred spirit?",
+        "pt": "Alguém muito querido? Uma alma afim?"
+      },
+      {
+        "start": 143.4,
+        "end": 145.0,
+        "text": "A dragon.",
+        "pt": "Um dragão."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "SHXPpsIJTb0",
+    "title": "Pedir o caminho até a estação",
+    "topic": "Na cidade",
+    "level": "A1",
+    "publisher": "BBC Learning English",
+    "originalTitle": "Asking for and giving directions: Easy English Conversations 💬 Episode 5",
+    "start": 17.52,
+    "end": 25.32,
+    "why": "Pratique pedir e entender uma instrução de direção.",
+    "duration": 238,
+    "sourceUrl": "https://www.youtube.com/watch?v=SHXPpsIJTb0",
+    "captionUrl": "https://eng.lish.video/watch/BBCLearningEnglish/en/SHXPpsIJTb0",
+    "termsUrl": "https://www.youtube.com/static?template=terms",
+    "attribution": "Inglês do vídeo original. Tempos da legenda em inglês associados a esta edição no eng.lish.video. Tradução do trecho pelo Duo Replay.",
+    "cues": [
+      {
+        "start": 17.52,
+        "end": 19.96,
+        "text": "I know, but I'm lost.",
+        "pt": "Eu sei, mas estou perdido."
+      },
+      {
+        "start": 20.08,
+        "end": 21.84,
+        "text": "Where is the train station?",
+        "pt": "Onde fica a estação de trem?"
+      },
+      {
+        "start": 23.24,
+        "end": 25.32,
+        "text": "Go straight.",
+        "pt": "Siga em frente."
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "Kjhy3-vIX6s",
+    "title": "Apresentar o entrevistado: Mike Tulley",
+    "topic": "Entrevistas",
+    "level": "A1",
+    "publisher": "MWilsonMultimedia",
+    "originalTitle": "Mike Tulley Interview (October 6, 2010)",
+    "start": 0.959,
+    "end": 7.113,
+    "why": "Um apresenta o convidado, o outro responde com seu nome. Ótimo para repetir os dois papéis.",
+    "duration": 1761,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mike_Tulley_Interview_-_October_6_2010.ogv",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Mike_Tulley_Interview_-_October_6_2010.ogv.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Malcolm Wilson, entrevista com Mike Tulley. Vídeo: CC BY-SA 3.0. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Trecho selecionado e linhas agrupadas para estudo. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 0.959,
+        "end": 3.432,
+        "text": "Okay, this is Mike Tulley.",
+        "pt": "Certo, este é Mike Tulley."
+      },
+      {
+        "start": 4.0,
+        "end": 7.113,
+        "text": "Hi, hi I'm Mike Tulley.",
+        "pt": "Oi, oi, eu sou Mike Tulley."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "fweZQqB0nwQ",
+    "title": "Duas perguntas de entrevista de emprego",
+    "topic": "Entrevistas",
+    "level": "A2",
+    "publisher": "Alex The Analyst",
+    "originalTitle": "Data Analyst Interview Questions | Phone + In-Person Interview Questions",
+    "start": 287.86,
+    "end": 291.38,
+    "why": "Pratique duas perguntas que se ouvem em entrevistas de emprego.",
+    "duration": 463,
+    "sourceUrl": "https://www.youtube.com/watch?v=fweZQqB0nwQ",
+    "captionUrl": "https://huggingface.co/datasets/Tabahi/yt-cc-speakers/blob/main/speaker_8/captions/fweZQqB0nwQ.json",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "Alex The Analyst. Legendas em inglês geradas a partir do áudio da edição do YouTube pelo YouTube CC Speaker Corpus (Tabahi), CC BY 3.0. Tradução dos trechos pelo Duo Replay. Os tempos e as frases recomendadas foram conferidos no áudio dessa edição.",
+    "cues": [
+      {
+        "start": 287.86,
+        "end": 289.32,
+        "text": "Why do you think you're a good fit for this role?",
+        "pt": "Por que você acha que se encaixa bem nessa função?"
+      },
+      {
+        "start": 289.76,
+        "end": 291.38,
+        "text": "Where do you see yourself in five years?",
+        "pt": "Onde você se vê daqui a cinco anos?"
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "VNJGc5Tjfr4",
+    "title": "Três objetos de escritório",
+    "topic": "Trabalho",
+    "level": "A1",
+    "publisher": "Open English Brasil",
+    "originalTitle": "Vocabulário para o dia a dia no escritório - Open English Week",
+    "start": 310,
+    "end": 320,
+    "why": "A professora apresenta os nomes de três objetos do escritório em inglês e repete cada um deles para treinar a escuta.",
+    "duration": 1809,
+    "sourceUrl": "https://www.youtube.com/watch?v=VNJGc5Tjfr4",
+    "captionUrl": "https://www.youtube.com/watch?v=VNJGc5Tjfr4&t=310s",
+    "termsUrl": "https://www.youtube.com/static?template=terms",
+    "attribution": "Open English Brasil. Expressões de uso comum transcritas para este excerto. Tempos em segundos inteiros do painel de transcrição no YouTube. Tradução do Duo Replay.",
+    "cues": [
+      {
+        "start": 310,
+        "end": 320,
+        "text": "Paper clip, paper clip, stapler, stapler, and envelope, envelope. All right.",
+        "pt": "Clipe de papel, clipe de papel, grampeador, grampeador e envelope, envelope. Certo."
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "F0wgO3jVkHc",
+    "title": "Hoje é um novo dia",
+    "topic": "Trabalho",
+    "level": "A1",
+    "publisher": "Special English · VOA",
+    "originalTitle": "Let's learn English | Level 1 | Lesson 7: What Are You Doing? | Learning English with VOA",
+    "start": 38.32,
+    "end": 42.18,
+    "why": "Ouça como encerrar um assunto e começar o dia de novo.",
+    "duration": 300,
+    "sourceUrl": "https://learningenglish.voanews.com/a/lets-learn-english-lesson-8-are-you-busy/3253185.html",
+    "captionUrl": "https://www.youtube.com/watch?v=F0wgO3jVkHc&t=38s",
+    "licenseUrl": "https://learningenglish.voanews.com/p/6861.html",
+    "attribution": "Vídeo original da VOA Learning English, nesta edição do canal Special English. A legenda e a tradução do Duo Replay cobrem o trecho indicado. Texto conferido com a transcrição da própria publicação. Limites das falas verificados no áudio da VOA e sincronizados com quadros da edição do YouTube.",
+    "burnedIn": true,
+    "cues": [
+      {
+        "start": 38.32,
+        "end": 40.28,
+        "text": "Let’s not talk about yesterday.",
+        "pt": "Vamos deixar a conversa sobre ontem para lá."
+      },
+      {
+        "start": 40.3,
+        "end": 42.18,
+        "text": "Today is a new day!",
+        "pt": "Hoje é um novo dia!"
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "OHOpb2fS-cM",
+    "title": "Tears of Steel: você está pronto?",
+    "topic": "Perguntas do dia a dia",
+    "level": "A1",
+    "publisher": "Blender",
+    "originalTitle": "Tears of Steel in 4k - Official Blender Foundation release",
+    "start": 191.0,
+    "end": 195.0,
+    "why": "Ouça “Are you ready?” e a resposta de incentivo antes de uma tarefa em equipe.",
+    "duration": 734,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Blender Foundation / Mango Open Movie Project / mango.blender.org. Filme sob CC BY 3.0. Legendas integrais em inglês e português dos colaboradores do Wikimedia Commons, CC BY-SA 4.0. Tradução dos trechos selecionados para português do Brasil: Duo Replay, CC BY-SA 4.0. Pista em português revisada pelo Duo Replay para remover duplicações, completar interjeições e alinhar cada entrada à fala correspondente.",
+    "cues": [
+      {
+        "start": 191.0,
+        "end": 192.0,
+        "text": "Are you ready?",
+        "pt": "Você está pronto?"
+      },
+      {
+        "start": 193.0,
+        "end": 195.0,
+        "text": "Of course you're ready, you're a rockstar.",
+        "pt": "Claro que está pronto. Você é um astro do rock."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "lmWmMIuCJVM",
+    "title": "Descrever uma página com imagens",
+    "topic": "Cotidiano",
+    "level": "A2",
+    "publisher": "Wikipedia",
+    "originalTitle": "Structured Data on Commons: We're making 50 million audiovisual pieces accessible in all languages",
+    "start": 8.2,
+    "end": 12.482,
+    "why": "Duas frases completas com apoio visual, úteis para reconhecer “this is” e “many images”.",
+    "duration": 223,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Introduction_to_Structured_Data_on_Wikimedia_Commons.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Introduction_to_Structured_Data_on_Wikimedia_Commons.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Hang Do Thi Duc e Sandra Fauconnier, Wikimedia Foundation. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 8.2,
+        "end": 10.241,
+        "text": "This is Wikipedia.",
+        "pt": "Esta é a Wikipédia."
+      },
+      {
+        "start": 10.296,
+        "end": 12.482,
+        "text": "It is illustrated with many images.",
+        "pt": "Ela é ilustrada com muitas imagens."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "GaEbC3Dj8Jo",
+    "title": "Receber um convidado na NASA",
+    "topic": "Entrevistas",
+    "level": "A2",
+    "publisher": "NASA's Kennedy Space Center",
+    "originalTitle": "Interview with Dr. Eugene Parker",
+    "start": 7.01,
+    "end": 16.52,
+    "why": "Duas falas curtas de uma entrevista ao vivo: pedir a apresentação e receber o convidado.",
+    "duration": 151,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Interview_with_Dr._Eugene_Parker.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Interview_with_Dr._Eugene_Parker.webm.en.srt",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "NASA Kennedy, entrevista com Eugene Parker. Vídeo: Domínio público nos Estados Unidos (obra da NASA). Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Trecho selecionado e linhas agrupadas para estudo. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 7.01,
+        "end": 11.43,
+        "text": "And Tori, can't wait for you to meet him. Please introduce us.",
+        "pt": "Tori, mal posso esperar para que você o conheça. Por favor, faça as apresentações."
+      },
+      {
+        "start": 11.429,
+        "end": 16.52,
+        "text": "I have a special guest, Dr. Eugene Parker himself.",
+        "pt": "Tenho um convidado muito especial: o próprio Dr. Eugene Parker."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "wUF33157hYI",
+    "title": "Contar de qual comida você gosta",
+    "topic": "Cotidiano",
+    "level": "A1",
+    "publisher": "BBC Learning English",
+    "originalTitle": "How to talk about likes and dislikes: Easy English Conversations 💬 Episode 7",
+    "start": 17.48,
+    "end": 22.76,
+    "why": "Treine dizer o que você gosta de comer.",
+    "duration": 252,
+    "sourceUrl": "https://www.youtube.com/watch?v=wUF33157hYI",
+    "captionUrl": "https://eng.lish.video/watch/BBCLearningEnglish/en/wUF33157hYI",
+    "termsUrl": "https://www.youtube.com/static?template=terms",
+    "attribution": "Inglês do vídeo original. Tempos da legenda em inglês associados a esta edição no eng.lish.video. Tradução do trecho pelo Duo Replay.",
+    "cues": [
+      {
+        "start": 17.48,
+        "end": 20.48,
+        "text": "What food do you like, Sian?",
+        "pt": "De que comida você gosta, Sian?"
+      },
+      {
+        "start": 20.6,
+        "end": 22.76,
+        "text": "I like fish.",
+        "pt": "Gosto de peixe."
+      }
+    ],
+    "captionCoverage": "excerpt"
+  },
+  {
+    "id": "EGw01sJOvgs",
+    "title": "Nascer e crescer no Japão",
+    "topic": "Entrevistas",
+    "level": "A2",
+    "publisher": "Purdue University",
+    "originalTitle": "Footprints Nobu Okada",
+    "start": 31.52,
+    "end": 46.8,
+    "why": "Um empreendedor fala da própria origem e do que aprendeu; o trecho repete estruturas úteis para falar da sua história.",
+    "duration": 132,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nobu_Okada_Interview_2019.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Nobu_Okada_Interview_2019.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Purdue University, entrevista com Nobu Okada. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 31.52,
+        "end": 39.88,
+        "text": "I was born and raised in Japan, but I really wanted to expose myself to American culture as well as diversity.",
+        "pt": "Nasci e cresci no Japão, mas queria muito conhecer a cultura americana e conviver com a diversidade."
+      },
+      {
+        "start": 39.88,
+        "end": 46.8,
+        "text": "It might sound strange, but this is the first time in my life to understand teamwork.",
+        "pt": "Pode parecer estranho, mas foi a primeira vez na vida em que entendi o que é trabalho em equipe."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "G5CAAY-unN4",
+    "title": "Entrevista com um cineasta: o que você recebe?",
+    "topic": "Entrevistas",
+    "level": "A2",
+    "publisher": "Blender",
+    "originalTitle": "Interview: Ton Roosendaal introducing Project Gooseberry",
+    "start": 633.08,
+    "end": 645.71,
+    "why": "A mesma estrutura aparece na afirmativa e na negativa, com objetos fáceis de identificar.",
+    "duration": 701,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Blender Foundation, entrevista de Bart Veldhuizen com Ton Roosendaal, edição de Francesco Siddi. Vídeo: CC BY 3.0. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Trecho selecionado e linhas agrupadas para estudo. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 633.08,
+        "end": 640.08,
+        "text": "You get a card, or a poster with an autograph, you can visit the film set,",
+        "pt": "Você recebe um cartão ou um pôster com autógrafo e pode visitar o set de filmagem."
+      },
+      {
+        "start": 641.85,
+        "end": 645.71,
+        "text": "you get many things, but you don't get the film.",
+        "pt": "Você recebe muitas coisas, mas não recebe o filme."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "N_SR4UhQSWg",
+    "title": "Dar sua opinião numa entrevista",
+    "topic": "Entrevistas",
+    "level": "A2",
+    "publisher": "Imagining the Digital Future Center",
+    "originalTitle": "Internet Hall of Fame 2014: Michael Kende",
+    "start": 120.61,
+    "end": 138.48,
+    "why": "O entrevistado repete “I think” e usa palavras sobre o clima para expressar uma opinião.",
+    "duration": 235,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Internet_Hall_of_Fame_2014_Michael_Kende_interview.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Internet_Hall_of_Fame_2014_Michael_Kende_interview.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Imagining the Internet, entrevista com Michael Kende. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 120.61,
+        "end": 125.45,
+        "text": "I think it remains true today.",
+        "pt": "Acho que isso continua valendo hoje."
+      },
+      {
+        "start": 125.45,
+        "end": 138.48,
+        "text": "Well, I think it’s overall sunny but some snow and clouds I guess.",
+        "pt": "Bem, acho que no geral faz sol, mas também há um pouco de neve e algumas nuvens, eu diria."
+      }
+    ],
+    "captionCoverage": "full"
+  },
+  {
+    "id": "yGqvN0awaGA",
+    "title": "Avisar que o microfone está mudo",
+    "topic": "Trabalho",
+    "level": "A2",
+    "publisher": "Wikimedia Learning and Evaluation",
+    "originalTitle": "Women in Wikimedia Technical Spaces",
+    "start": 1009.74,
+    "end": 1026.199,
+    "why": "Uma situação comum em chamada: avisar sobre o microfone, pedir para recomeçar e confirmar.",
+    "duration": 4013,
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Women_in_Wikimedia_Technical_Spaces.webm",
+    "captionUrl": "https://commons.wikimedia.org/wiki/TimedText:Women_in_Wikimedia_Technical_Spaces.webm.en.srt",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "captionLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Maria Cruz, Josephine Lim, Ciell e Wikimedia Learning and Evaluation. Colaboradores da faixa em inglês no Wikimedia Commons. Créditos e histórico na página da legenda. Tradução do excerto para português do Brasil: Duo Replay, adaptação da faixa do Wikimedia Commons sob CC BY-SA 4.0.",
+    "cues": [
+      {
+        "start": 1009.74,
+        "end": 1012.79,
+        "text": "you're muted",
+        "pt": "Seu microfone está mudo."
+      },
+      {
+        "start": 1014.31,
+        "end": 1021.529,
+        "text": "You go. Yep, you were mute the whole time so I think you need to start again.",
+        "pt": "Pode falar. Pois é, seu microfone ficou mudo esse tempo todo, então acho que você precisa começar de novo."
+      },
+      {
+        "start": 1023.63,
+        "end": 1026.199,
+        "text": "Right.",
+        "pt": "Certo."
+      }
+    ],
+    "captionCoverage": "full"
+  }
+]
