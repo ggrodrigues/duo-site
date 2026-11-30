@@ -8,6 +8,9 @@
 <meta name="description" content="Pratique inglês com vídeos do YouTube. Escolha as falas, ouça em repetição e confira sua nota no ditado.">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="replay.css">
+<link rel="stylesheet" href="recommendations.css">
+<script defer src="clip-catalog.js"></script>
+<script defer src="recommendations.js"></script>
 <script defer src="import.js"></script>
 <script defer src="phrases.js"></script>
 <link rel="stylesheet" href="practice.css">
@@ -69,7 +72,7 @@
 <label for="url">Link do YouTube</label>
 <div class="url-entry"><input id="url" name="url" type="text" inputmode="url" enterkeyhint="go" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" aria-describedby="urlHelp"><button id="importLink" class="button primary" type="submit">Carregar vídeo</button></div>
 <p id="invalid" role="status" aria-live="polite"></p>
-<button id="onlineExample" type="button" class="link-btn online-example">Experimentar com um vídeo do YouTube</button>
+<div id="youtubeClips"></div>
 <details class="local-files" id="captionOptions"><summary>Adicionar legenda ou transcrição</summary>
 <div><p class="form-hint">Use a legenda em inglês do vídeo indicado acima ou cole a transcrição com os horários das falas. <a id="openOnYoutube" hidden target="_blank" rel="noopener noreferrer">Abrir vídeo no YouTube</a></p>
 <label for="englishTranscript">Transcrição em inglês com horários</label><textarea id="englishTranscript" rows="3" maxlength="700000" placeholder="00:12 Good morning!&#10;00:15 How are you?"></textarea>
@@ -82,11 +85,12 @@
 <div id="sessionContent" hidden>
 <h2 id="videoTitle" class="video-title"></h2>
 <a id="sourceCredit" hidden class="credit" target="_blank" rel="noopener noreferrer"></a>
+<div id="clipInfo" class="clip-info" hidden><p id="clipGoal"></p><a id="clipOriginal" target="_blank" rel="noopener noreferrer">Abrir trecho no YouTube</a><details><summary>Fonte e créditos do trecho</summary><p id="clipCredits"></p><a id="clipCaptionSource" target="_blank" rel="noopener noreferrer">Fonte da legenda</a><a id="clipLicense" target="_blank" rel="noopener noreferrer">Condições de uso</a><a id="clipCaptionLicense" target="_blank" rel="noopener noreferrer">Licença da legenda e da tradução</a></details></div>
 <section id="selectStep" aria-labelledby="selectTitle">
 <div class="step-intro"><h2 id="selectTitle" tabindex="-1">O que você quer estudar?</h2></div>
 <div class="scope-options" role="group" aria-label="Conteúdo a estudar">
 <button type="button" id="scopeClips" class="scope-option" aria-pressed="true"><strong>Trechos selecionados</strong><small>Marque falas da lista ou crie um trecho no player.</small></button>
-<button type="button" id="scopeAll" class="scope-option" aria-pressed="false"><strong>Vídeo inteiro</strong><small>Estude todas as falas, na ordem do vídeo.</small></button>
+<button type="button" id="scopeAll" class="scope-option" aria-pressed="false"><strong id="scopeAllTitle">Vídeo inteiro</strong><small id="scopeAllHint">Estude todas as falas, na ordem do vídeo.</small></button>
 </div></section>
 <section id="studyStep" aria-labelledby="studyTitle" hidden><div class="step-intro"><h2 id="studyTitle" tabindex="-1">Estude as falas</h2></div>
 <div class="study-nav"><button type="button" class="small-button" id="prevUnit">Anterior</button><div class="study-position"><strong id="unitPosition"></strong><small id="unitName"></small></div><button type="button" class="small-button" id="nextUnit">Próximo</button></div></section>

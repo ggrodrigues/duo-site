@@ -28,6 +28,7 @@
     if (!lesson || lesson.videoFile) return null;
     if (lesson.kind==='media' && library.has(lesson.libraryKey)) return ['l',lesson.libraryKey];
     if (lesson.kind==='media' && lesson.id==='duo-morning-meeting' && lesson.videoUrl==='assets/sample/morning-meeting.mp4') return ['l','morning-meeting'];
+    if (lesson.kind==='youtube' && lesson.recommendation && window.DuoClipCatalog?.has(lesson.id)) return ['y',lesson.id];
     if (lesson.kind==='youtube' && youtube.has(lesson.id) && (lesson.sourceUrl || '').startsWith('https://commons.wikimedia.org/wiki/')) return ['y',lesson.id];
     const peer=lesson.kind==='media' && peerUrl(lesson.sourceUrl);
     return peer ? ['p',peer] : null;
@@ -76,7 +77,7 @@
     const [type,ref]=data.s;
     let kind,source;
     if (type==='l' && library.has(ref)) {kind='library';source=ref;}
-    else if(type==='y' && youtube.has(ref)) {kind='url';source='https://youtu.be/'+ref;}
+    else if(type==='y' && (youtube.has(ref) || window.DuoClipCatalog?.has(ref))) {kind='url';source='https://youtu.be/'+ref;}
     else if(type==='p' && peerUrl(ref)) {kind='url';source=peerUrl(ref);}
     else throw invalid();
     const clips=data.c.map((row,i)=>{

@@ -82,6 +82,9 @@ window.DuoPractice = (() => {
     $('dictInput').value = savedAnswer = '';
     $('dictFeedback').hidden = true;
     $('dictPlayerHint').hidden = !document.querySelector('#media iframe');
+    $('dictPlayerHint').textContent = selection.burnedIn
+      ? 'Este vídeo traz as legendas na imagem. Para praticar de ouvido, olhe para o campo de resposta ao escutar.'
+      : 'Se aparecer legenda dentro do vídeo do YouTube, desligue CC no player para praticar de ouvido.';
     reveal(false);
     panelRoot.hidden = false;
     choose(nextSection, true);

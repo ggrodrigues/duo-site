@@ -266,9 +266,9 @@ function tick() {
     if (!phrases.length) { fail('Nenhuma fala da legenda está dentro da duração deste vídeo. Confira se a legenda corresponde ao vídeo.'); return; }
     studyFlow.mediaReady(); renderPhrases();
     $('a').max = $('b').max = d; $('editing').disabled = false;
-    const firstShared = received?.clips.find(clip => clip.a < duration);
-    if (firstShared) {
-      applyClip(firstShared); setMode('selected');
+    const initialClip = received?.clips.find(clip => clip.a < duration) || lesson.recommendation;
+    if (initialClip && initialClip.a < duration) {
+      applyClip(initialClip); setMode('selected');
       if (video) video.currentTime = start; else yt?.seekTo?.(start, true);
     } else selectPhrase(0);
     renderList();
@@ -328,9 +328,12 @@ async function openYoutube(id) {
   const token = generation, frame = document.createElement('iframe');
   frame.title = 'Player do YouTube'; frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
   frame.allowFullscreen = true; frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  frame.src = 'https://www.youtube.com/embed/' + id + '?' + new URLSearchParams({
+  const params = new URLSearchParams({
     enablejsapi:'1', playsinline:'1', origin:location.origin, rel:'0'
   });
+  const offset = received?.clips[0]?.a ?? lesson.recommendation?.a;
+  if (offset >= 1) params.set('start', String(Math.floor(offset)));
+  frame.src = 'https://www.youtube.com/embed/' + id + '?' + params;
   $('media').append(frame);
   slowTimer = setTimeout(() => {
     if (token === generation && !ready && !failed) say('A conexão com o YouTube está demorando. Você também pode trocar o vídeo.');
@@ -425,7 +428,7 @@ function showSource() {
 }
 function setImportBusy(busy) {
   $('loadForm').setAttribute('aria-busy', String(busy));
-  for (const button of [$('importLink'),$('importFiles'),$('onlineExample')]) button.disabled = busy;
+  for (const button of [$('importLink'),$('importFiles')]) button.disabled = busy;
 }
 function cancelImport() {
   ++importAttempt;
@@ -455,6 +458,19 @@ async function importLesson(getLesson, file = null, fromShare = null) {
     credit.textContent = next.credit || '';
     if (next.sourceUrl) credit.href = next.sourceUrl;
     else credit.removeAttribute('href');
+    $('clipInfo').hidden = !next.recommendation;
+    if (next.recommendation) {
+      $('clipGoal').textContent = next.why;
+      $('clipOriginal').href = 'https://www.youtube.com/watch?v=' + next.id + '&t=' + Math.floor(next.recommendation.a) + 's';
+      $('clipOriginal').title = next.originalTitle || next.title;
+      $('clipCredits').textContent = next.creditDetail;
+      $('clipInfo').querySelector('details').open = false;
+      $('clipLicense').hidden = !next.licenseUrl;
+      if (next.licenseUrl) $('clipLicense').href = next.licenseUrl;
+      $('clipCaptionLicense').hidden = !next.captionLicenseUrl || next.captionLicenseUrl === next.licenseUrl;
+      if (next.captionLicenseUrl) $('clipCaptionLicense').href = next.captionLicenseUrl;
+      $('clipCaptionSource').href = next.captionUrl;
+    }
     if (next.kind === 'youtube') openYoutube(next.id);
     else openMedia(next, file);
     $('selectTitle').focus({preventScroll:true});
@@ -502,11 +518,13 @@ $('importFiles').onclick = () => {
   };
   importLesson(() => DuoImport.fromFiles(options), file);
 };
-$('onlineExample').onclick = () => {
-  const url = DuoImport.exampleUrl;
-  $('url').value = url; updateVideoLink();
-  importLesson(() => DuoImport.fromUrl(url));
-};
+DuoRecommendations.init({
+  root:$('youtubeClips'),
+  onChoose: item => {
+    $('url').value = 'https://youtu.be/' + item.id; updateVideoLink();
+    return importLesson(() => DuoClipCatalog.lessonFor(item.id));
+  }
+});
 
 $('toggleEn').onclick = () => { showEnglish = !showEnglish; visibility(); };
 $('togglePt').onclick = () => { showPortuguese = !showPortuguese; refreshCaptions(); };
@@ -562,15 +580,20 @@ DuoPractice.init({
   formatTime: fmt,
   getSelection: () => {
     const unit = studyFlow.selection;
-    return studyFlow.studying && unit && !failed ? {start:unit.a,end:unit.b,text:unit.text} : null;
+    return studyFlow.studying && unit && !failed ? {start:unit.a,end:unit.b,text:unit.text,burnedIn:!!lesson?.burnedIn} : null;
   },
   onResult: studyFlow.record,
   playOnce, stop:() => { stopSequence(); stopPlayer(); }
 });
 studyFlow.init();
-function displayInvitation() {
+async function displayInvitation() {
+  const address = location.href;
+  if (location.hash.startsWith('#pratica=')) {
+    await DuoClipCatalog.list().catch(() => {});
+    if (location.href !== address) return;
+  }
   try {
-    invitation = DuoShare.read(location.href);
+    invitation = DuoShare.read(address);
     $('sharedInvite').hidden = !invitation;
     if (!invitation) return;
     const count = invitation.clips.length;

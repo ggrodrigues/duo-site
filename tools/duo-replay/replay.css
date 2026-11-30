@@ -262,3 +262,9 @@ dialog::backdrop{background:#0b1c2bb3}
   .youtube-import .url-entry { flex-direction: column; }
   .youtube-import #importLink { justify-content: center; }
 }
+.clip-info { margin: 0 0 15px; }
+.clip-info p { margin: 0 0 4px; }
+.clip-info a { color: var(--navy); font-size: .88rem; margin-inline-end: 1rem; text-underline-offset: 3px; }
+.clip-info details { margin-top: 5px; font-size: .87rem; color: var(--muted); }
+.clip-info summary { width: fit-content; cursor: pointer; }
+.clip-info details p { margin: 5px 0; max-width: 78ch; }

@@ -32,11 +32,13 @@ const studyFlow = (() => {
     $('lessonStage').hidden = phase === 'results';
     $('setupEditing').hidden = $('clipTools').hidden = !select || scope !== 'clips';
     $('scopeClips').setAttribute('aria-pressed', String(scope === 'clips'));
+    $('scopeAllTitle').textContent = lesson?.recommendation ? 'Clipe inteiro' : 'Vídeo inteiro';
+    $('scopeAllHint').textContent = lesson?.recommendation ? 'Estude todas as falas deste trecho recomendado.' : 'Estude todas as falas, na ordem do vídeo.';
     $('scopeAll').setAttribute('aria-pressed', String(scope === 'all'));
     $('startStudy').disabled = failed || !duration || !count();
     const n = count();
     $('scopeSummary').textContent = !lesson ? 'Importe um vídeo para começar.' : !duration ? '' :
-      scope === 'all' ? n + (n === 1 ? ' fala no vídeo.' : ' falas no vídeo.') :
+      scope === 'all' ? n + (n === 1 ? ' fala' : ' falas') + (lesson.recommendation ? ' no clipe.' : ' no vídeo.') :
       n ? n + (n === 1 ? ' trecho selecionado.' : ' trechos selecionados.') : 'Marque pelo menos uma fala para começar.';
     for (const button of document.querySelectorAll('.stepper [data-step]')) {
       if (button.dataset.step === phase) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');
@@ -71,6 +73,7 @@ const studyFlow = (() => {
         if (Array.isArray(stored?.clips)) list = stored.clips;
       } catch {}
     }
+    if (!list && lesson.recommendation) list = [...byInterval.values()];
     for (const raw of list || []) {
       const unit = asUnit(raw);
       if (unit) picks.set(interval(unit),unit);

@@ -180,6 +180,8 @@
   async function fromUrl(raw) {
     const link=parseLink(raw);
     if (link.kind==='peertube') return peerImport(link);
+    const curated = await window.DuoClipCatalog?.lessonFor(link.id);
+    if (curated) return curated;
     if (Object.hasOwn(commons,link.id)) return commonsImport(link.id,commons[link.id]);
     throw problem('unverified-youtube','O Duo não conseguiu confirmar a legenda e o idioma original deste link. Se o áudio original for inglês, você pode adicionar uma legenda sincronizada que tenha autorização para usar.');
   }
