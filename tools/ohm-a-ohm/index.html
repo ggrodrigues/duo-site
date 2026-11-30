@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#081726">
   <meta name="description" content="Monte um circuito de resistores entre A e B e veja a resistência equivalente.">
-  <title>Ohm a Ohm | Duo Tools</title>
+  <title>ArcCore | Duo Tools</title>
   <link rel="canonical" href="https://duosolucoesam.com.br/tools/ohm-a-ohm/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://duosolucoesam.com.br/tools/ohm-a-ohm/">
-  <meta property="og:title" content="Ohm a Ohm | DUO Tools">
+  <meta property="og:title" content="ArcCore | DUO Tools">
   <meta property="og:description" content="Explore Cúpria com MAX e aprenda a montar circuitos de resistores jogando no navegador.">
-  <meta property="og:image" content="https://duosolucoesam.com.br/assets/tools/ohm-a-ohm-social.jpg">
+  <meta property="og:image" content="https://duosolucoesam.com.br/assets/tools/arccore-title-social.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cúpria, o mundo de Ohm a Ohm, visto de cima">
+  <meta property="og:image:alt" content="Arte da tela de título de ArcCore, com MAX diante de Cúpria">
   <meta name="twitter:card" content="summary_large_image">
   <style>@font-face {
   font-family: 'Source Sans 3';
@@ -1141,6 +1141,126 @@ body[data-screen='historia'] .ohm-top { display: none; }
   height: auto;
   filter: drop-shadow(0 5px 10px #020914b8);
 }
+/* ── Tela de título (ArcCore) ───────────────────────────────────────────── */
+body[data-screen='menu'] { overflow: hidden; background: #07111d; }
+body[data-screen='menu'] .ohm-top { position: fixed; z-index: 4; top: max(6px, env(safe-area-inset-top)); left: 12px; margin: 0; }
+body[data-screen='menu'] .ohm-back { color: #e8d6bd; text-shadow: 0 1px 3px #000, 0 0 10px #000c; font-size: 14px; }
+.ohm-menu.tt {
+  position: fixed; inset: 0; z-index: 2; display: block; padding: 0; border: 0; border-radius: 0; background: #07111d;
+  overflow: hidden; isolation: isolate;
+  --nx: 51.4%; --ny: 42.8%; --ns: 30%;
+}
+.tt-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.tt-stage { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100dvh * 1080 / 1920)); aspect-ratio: 1080 / 1920; transform: translate(-50%, -50%); }
+.tt-stage picture, .tt-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tt-bg { object-fit: cover; transform-origin: var(--nx) var(--ny); }
+.tt-glow { position: absolute; left: var(--nx); top: var(--ny); width: var(--ns); aspect-ratio: 1; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: .75; pointer-events: none; }
+.tt-sparks { position: absolute; inset: 0; pointer-events: none; }
+.tt-sparks i { position: absolute; left: var(--x); top: var(--y); width: var(--s); aspect-ratio: 1; background: url(titulo/faisca.webp) center / contain no-repeat; mix-blend-mode: screen; opacity: 0; }
+.tt-max { position: absolute; left: max(-1vw, 50vw - 260px); top: calc(55dvh - 27dvh); height: 27dvh; width: auto; filter: drop-shadow(0 8px 14px #000a); transform-origin: 50% 100%; }
+.tt-hero { position: absolute; left: 50%; top: max(7dvh, calc(env(safe-area-inset-top) + 44px)); transform: translateX(-50%); width: min(88vw, 560px); text-align: center; }
+.tt-logo { margin: 0; line-height: 0; }
+.tt-logo img { width: 100%; height: auto; filter: drop-shadow(0 4px 0 #2a1206) drop-shadow(0 10px 18px #000c); }
+.tt-tag { max-width: none; margin: 1.2dvh 0 0; color: #f6e3c6; font-weight: 700; font-size: clamp(14px, 3.9vw, 19px); letter-spacing: .02em; text-shadow: 0 2px 4px #000, 0 0 14px #000; }
+.tt-menu { position: absolute; left: 50%; bottom: max(3.5dvh, calc(env(safe-area-inset-bottom) + 14px)); transform: translateX(-50%); width: min(88vw, 430px); display: grid; gap: 10px; }
+.tt-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px; height: 66px; width: 100%; box-sizing: border-box;
+  border-style: solid; border-color: transparent; border-width: 0 33px; border-image: url(titulo/botao.webp) 0 110 fill / 0 33px stretch;
+  background: none; padding: 0 6px; color: #fbe7c8; text-decoration: none; font: inherit; cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent; transition: transform .12s, filter .12s;
+}
+.tt-sub { height: 54px; border-width: 0 35px; border-image: url(titulo/botao-2.webp) 0 110 fill / 0 35px stretch; color: #d9e6f0; }
+.tt-btn:hover, .tt-btn:focus-visible { border-image-source: url(titulo/botao-on.webp); outline: none; filter: brightness(1.06); }
+.tt-sub:hover, .tt-sub:focus-visible { border-image-source: url(titulo/botao-2-on.webp); }
+.tt-btn:active { transform: translateY(2px) scale(.99); filter: brightness(.95); }
+.tt-btn:focus-visible { filter: brightness(1.12) drop-shadow(0 0 8px #ffb347); }
+.tt-btn:disabled { display: none; }
+.tt-btn img { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 2px 2px #0008); }
+.tt-sub img { width: 28px; height: 28px; }
+.tt-btn span { display: flex; flex-direction: column; min-width: 0; }
+.tt-btn strong { font-size: 20px; font-weight: 800; line-height: 1.1; text-shadow: 0 2px 0 #0009; }
+.tt-sub strong { font-size: 17px; font-weight: 700; }
+.tt-btn small { font-size: 13px; color: #f3c98f; font-weight: 600; line-height: 1.2; }
+@media (orientation: landscape) {
+  .ohm-menu.tt { --nx: 49.7%; --ny: 43%; --ns: 24%; }
+  .tt-stage { left: 44%; width: max(112vw, calc(112dvh * 1920 / 1080)); aspect-ratio: 1920 / 1080; }
+  .tt-hero { left: 5vw; top: 9dvh; transform: none; width: min(44vw, 560px); text-align: left; }
+  .tt-menu { left: auto; right: 5vw; bottom: auto; top: 50%; transform: translateY(-50%); width: min(38vw, 420px); }
+  .tt-max { left: 3vw; top: auto; bottom: 0; height: 52dvh; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .tt-btn { height: 52px; } .tt-sub { height: 44px; } .tt-menu { gap: 6px; width: min(34vw, 330px); }
+  .tt-btn strong { font-size: 17px; } .tt-sub strong { font-size: 15px; }
+}
+@media (orientation: portrait) and (max-aspect-ratio: 10/19) { .tt-max { top: calc(56dvh - 26dvh); height: 26dvh; } }
+.tt[data-motion='true'] .tt-bg { animation: tt-drift 38s ease-in-out infinite alternate; }
+.tt[data-motion='true'] .tt-glow { animation: tt-pulse 3.4s ease-in-out infinite; }
+.tt[data-motion='true'] .tt-max { animation: tt-bob 5s ease-in-out infinite; }
+.tt[data-motion='true'] .tt-sparks i { animation: tt-spark var(--t) linear var(--d) infinite; }
+.tt[data-motion='true'] .tt-hero { animation: tt-in .9s cubic-bezier(.2,.8,.2,1) both; }
+.tt[data-motion='true'] .tt-menu .tt-btn { animation: tt-up .55s cubic-bezier(.2,.8,.2,1) both; }
+.tt[data-motion='true'] .tt-menu .tt-btn:nth-child(2) { animation-delay: .08s; }
+.tt[data-motion='true'] .tt-menu .tt-btn:nth-child(3) { animation-delay: .16s; }
+.tt[data-motion='true'] .tt-menu .tt-btn:nth-child(4) { animation-delay: .24s; }
+@keyframes tt-drift { to { transform: scale(1.045); } }
+@keyframes tt-pulse { 0%, 100% { opacity: .5; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: .95; transform: translate(-50%, -50%) scale(1.1); } }
+@keyframes tt-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2%); } }
+@keyframes tt-spark { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -26vh) scale(1.1); } }
+@keyframes tt-in { from { opacity: 0; translate: 0 -14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes tt-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* ── Menus (Configurações e confirmação de novo jogo) ───────────────────── */
+body[data-screen='configuracoes'], body[data-screen='novo-jogo'] { background: #07111d; }
+body[data-screen='configuracoes']::before, body[data-screen='novo-jogo']::before {
+  content: ''; position: fixed; inset: -24px; z-index: -1; pointer-events: none;
+  background: url(titulo/fundo-v.webp) center 40% / cover no-repeat; filter: blur(7px) brightness(.42) saturate(1.1);
+}
+@media (orientation: landscape) {
+  body[data-screen='configuracoes']::before, body[data-screen='novo-jogo']::before { background-image: url(titulo/fundo-h.webp); }
+}
+body[data-screen='configuracoes'] .ohm-back, body[data-screen='novo-jogo'] .ohm-back { color: #e8d6bd; text-shadow: 0 1px 3px #000, 0 0 10px #000c; }
+.ohm-panel.mn-panel {
+  position: relative; max-width: 500px; margin: 58px auto 24px; padding: 30px 8px 8px; box-sizing: border-box;
+  background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 38px;
+  border-image: url(menus/painel.webp) 110 fill / 38px stretch; color: #e6eef5;
+}
+.mn-plate {
+  position: absolute; left: 50%; top: -70px; transform: translateX(-50%); width: min(92%, 380px); height: 64px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; margin: 0;
+  border-style: solid; border-color: transparent; border-width: 0 42px; border-image: url(menus/placa-titulo.webp) 0 130 fill / 0 42px stretch;
+  color: #ffe0ad; font-size: clamp(21px, 5.6vw, 26px); font-weight: 800; letter-spacing: .02em; text-shadow: 0 2px 0 #000, 0 0 12px #000a; white-space: nowrap;
+}
+.ohm-panel.mn-panel h2.mn-plate { font-size: clamp(21px, 5.6vw, 26px); line-height: 1; }
+.mn-row { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border: 0; }
+.mn-ico { width: 46px; height: 46px; filter: drop-shadow(0 2px 3px #000a); }
+.mn-row strong { font-size: 17px; color: #fbe7c8; }
+.mn-row small { color: #b9cad8; font-size: 13.5px; line-height: 1.3; }
+.ohm-setting input.mn-switch {
+  appearance: none; -webkit-appearance: none; width: 76px; height: 38px; margin: 0; cursor: pointer;
+  background: url(menus/chave-off.webp) center / contain no-repeat; border: 0; transition: filter .15s; filter: saturate(.45) brightness(.78);
+}
+.ohm-setting input.mn-switch:checked { background-image: url(menus/chave-on.webp); filter: drop-shadow(0 0 6px #ffb34799); }
+.ohm-setting input.mn-switch:focus-visible { outline: 3px solid #ffcf7a; outline-offset: 3px; border-radius: 12px; }
+.mn-div { height: 12px; margin: 0 4px; border-style: solid; border-color: transparent; border-width: 0 21px; border-image: url(menus/divisor.webp) 0 70 fill / 0 21px stretch; }
+.mn-panel .ohm-unlock { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ffffff26; }
+.mn-back { margin-top: 18px; }
+.mn-confirm { text-align: center; }
+.mn-max { display: block; width: min(52%, 210px); height: auto; margin: 4px auto 0; filter: drop-shadow(0 8px 14px #000b); }
+.ohm-panel.mn-confirm p { margin: 12px 6px 0; font-size: 17px; line-height: 1.4; color: #f1e3cf; }
+.mn-actions { display: grid; gap: 10px; margin-top: 20px; }
+.tt-btn.mn-danger { border-image-source: url(menus/botao-perigo.webp); color: #fff1e6; }
+.tt-btn.mn-danger:hover, .tt-btn.mn-danger:focus-visible { border-image-source: url(menus/botao-perigo-on.webp); }
+@media (max-width: 380px) {
+  .ohm-panel.mn-panel { border-width: 30px; border-image-width: 30px; padding: 28px 2px 4px; }
+  .mn-row { grid-template-columns: 34px 1fr auto; gap: 9px; }
+  .mn-ico { width: 34px; height: 34px; }
+  .ohm-setting input.mn-switch { width: 64px; height: 32px; }
+  .mn-row strong { font-size: 16px; }
+  .mn-row small { font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .ohm-panel.mn-panel { margin-top: 52px; }
+  .mn-max { width: 120px; }
+}
 #game-backdrop {
   position: fixed;
   z-index: -1;
@@ -1511,6 +1631,10 @@ body[data-screen='mapa'] .ohm-back:hover {
   font: 900 calc(var(--gate-w, 150px) * .1)/1.1 'Source Sans 3', system-ui, sans-serif; color: #ffe2a6; letter-spacing: .02em;
   background: linear-gradient(#5a3214, #3a1e0a); box-shadow: inset 0 0 0 2px #c08a3a, 0 3px 8px #000a; text-shadow: 0 1px 0 #000; }
 .map-gate span[hidden] { display: none; }
+.map-gate.painted { transform: none; aspect-ratio: auto; filter: none; }
+.map-gate.painted i { position: absolute; inset: 0; background: center / 100% 100% no-repeat; opacity: 0; transition: opacity 1s ease; }
+.map-gate.painted[data-state='selado'] .g-sel, .map-gate.painted[data-state='aberto'] .g-open { opacity: 1; }
+.map-gate.painted span { bottom: 30%; font-size: calc(var(--gate-w, 150px) * .085); }
 .map-house { position: absolute; z-index: 1; width: calc(var(--house-w, 230px)); aspect-ratio: 720 / 600;
   background: url('map/casa-max.webp') center / contain no-repeat; transform: translate(-80%, -92%); pointer-events: none;
   filter: drop-shadow(0 8px 10px #04101cb0); }
@@ -1547,16 +1671,42 @@ body[data-screen='mapa'] .ohm-back:hover {
   color: #ffe9bf; font: 900 clamp(13px, 2vw, 16px)/1 'Source Sans 3', system-ui, sans-serif;
   text-shadow: 0 0 6px #ff9a3c, 0 1px 2px #000; display: grid; place-items: center; padding: 0 !important;
 }
-.map-area[data-painted] .map-stone::before { content: none !important; }
-.map-area[data-painted] .map-stone[data-state='current'] { animation: via-glow 1.5s ease-in-out infinite; }
-.map-area[data-painted] .map-stone[data-kind='chefe'] { color: #f6dcff; text-shadow: 0 0 8px #c060ff, 0 1px 2px #000; }
-.map-area[data-painted] .map-stone[data-kind='chefe'][data-state='current'] { animation-name: via-glow-boss; }
-.map-area[data-painted] .map-stone[data-state='done'] {
-  color: #fff6dc; text-shadow: 0 0 8px #ffb347, 0 0 2px #fff, 0 1px 2px #000;
-  background: radial-gradient(circle, rgba(255, 226, 160, .75) 0 28%, rgba(255, 160, 60, .4) 50%, transparent 72%) !important;
-  box-shadow: 0 0 0 2px rgba(255, 220, 160, .9), 0 0 20px 7px rgba(255, 160, 60, .95), 0 0 48px 16px rgba(255, 130, 40, .5);
-  animation: none;
+/* Luz das paradas: uma elipse deitada, no formato da plataforma pintada (vista em perspectiva),
+   que respira como uma luz de verdade em vez de um círculo chapado por cima. */
+.map-area[data-painted] .map-stone { isolation: isolate; overflow: visible; }
+.map-area[data-painted] .map-stone::before {
+  content: '' !important; position: absolute; left: var(--gx, 50%); top: var(--gy, 54%); z-index: -1; pointer-events: none;
+  width: var(--gw, 108%); height: var(--gh, 54%); border-radius: 50%; transform: translate(-50%, -50%);
+  mix-blend-mode: plus-lighter; opacity: 0;
 }
+.map-area[data-painted] .map-stone[data-kind='arvore'] { --glow-w: 118%; }
+.map-area[data-painted] .map-stone[data-kind='chefe'] { --glow-w: 128%; color: #f6dcff; text-shadow: 0 0 8px #c060ff, 0 1px 2px #000; }
+.map-area[data-painted] .map-stone[data-state='current']::before {
+  background: radial-gradient(closest-side, rgba(255, 246, 215, 1) 0 18%, rgba(255, 196, 100, .88) 48%, rgba(255, 145, 55, .42) 78%, transparent 100%);
+  box-shadow: 0 0 34px 14px rgba(255, 150, 60, .55);
+  animation: via-breathe 2.8s ease-in-out infinite;
+}
+.map-area[data-painted] .map-stone[data-kind='chefe'][data-state='current']::before {
+  background: radial-gradient(closest-side, rgba(252, 235, 255, 1) 0 18%, rgba(205, 130, 255, .88) 48%, rgba(160, 70, 255, .42) 78%, transparent 100%);
+  box-shadow: 0 0 38px 16px rgba(170, 80, 255, .6);
+}
+.map-area[data-painted] .map-stone[data-state='done'] { color: #fff6dc; text-shadow: 0 0 8px #ffb347, 0 0 2px #fff, 0 1px 2px #000; animation: none; }
+.map-area[data-painted] .map-stone[data-state='done']::before {
+  opacity: .8;
+  background: radial-gradient(closest-side, rgba(255, 232, 175, .8) 0 22%, rgba(255, 165, 65, .45) 55%, transparent 100%);
+  box-shadow: 0 0 14px 3px rgba(255, 150, 55, .45);
+  animation: via-ember 5.5s ease-in-out infinite;
+}
+@keyframes via-breathe {
+  0%, 100% { opacity: .5; transform: translate(-50%, -50%) scale(.95); }
+  38% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  55% { opacity: .8; transform: translate(-50%, -50%) scale(1); }
+  72% { opacity: .95; transform: translate(-50%, -50%) scale(1.02); }
+}
+@keyframes via-ember { 0%, 100% { opacity: .68; } 50% { opacity: .9; } }
+/* Nos mapas pintados, quem brilha é só a elipse do ::before: o botão (redondo) não pulsa nem faz sombra. */
+.map-area[data-painted] .map-stone[data-kind][data-state]:not([data-pop='true']) { animation: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .map-area[data-painted] .map-stone::before { animation: none !important; opacity: .9; } }
 @keyframes via-done { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
 @keyframes via-glow { 0%, 100% { box-shadow: 0 0 0 2px rgba(255, 210, 140, .55), 0 0 14px rgba(255, 160, 70, .6); } 50% { box-shadow: 0 0 0 5px rgba(255, 210, 140, .25), 0 0 30px rgba(255, 160, 70, .95); } }
 @keyframes via-glow-boss { 0%, 100% { box-shadow: 0 0 0 3px rgba(210, 140, 255, .55), 0 0 20px rgba(180, 90, 255, .7); } 50% { box-shadow: 0 0 0 7px rgba(210, 140, 255, .25), 0 0 40px rgba(180, 90, 255, 1); } }
@@ -1975,6 +2125,13 @@ body[data-screen='jogo'] .ohm-stage #board { height: clamp(190px, calc(100dvh - 
 .chapter-gate i { position: absolute; inset: 0; background: url('portao/portao.webp') 0 0 / 400% 200% no-repeat; filter: drop-shadow(0 14px 26px #000c); }
 .chapter-gate img { position: absolute; left: 50.3%; top: 13.9%; width: 13.5%; translate: -50% -50%; display: none; }
 .chapter-gate[data-seal='true'] img { display: block; }
+.chapter-gate b { display: none; }
+.chapter-gate.painted { width: min(84vw, 420px); aspect-ratio: var(--ar, 1); -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%); mask: radial-gradient(closest-side, #000 72%, transparent 100%); }
+.chapter-gate.painted i, .chapter-gate.painted b { display: block; position: absolute; inset: 0; background: center / 100% 100% no-repeat; filter: none; }
+.chapter-gate.painted b { opacity: 0; transition: opacity .9s ease; }
+.chapter-gate.painted[data-state='selado'] .g-sel, .chapter-gate.painted[data-state='aberto'] .g-open { opacity: 1; }
+.chapter-gate.painted img, .chapter-gate.painted[data-seal='true'] img { display: none; }
+.chapter-gate.painted::after { display: none; }
 .chapter-gate::after { content: ''; position: absolute; inset: 18% 22% 4%; border-radius: 40% 40% 6% 6%; pointer-events: none;
   background: radial-gradient(#fff3c4, #ffc85a88 45%, transparent 75%); opacity: 0; mix-blend-mode: screen; transition: opacity .6s; }
 .chapter-gate[data-open='true']::after { opacity: .9; }
@@ -2103,7 +2260,8 @@ body[data-screen='jogo'] .ohm-top { padding-right:166px; }
 /* Keep mission help separate from the new motion control on desktop too. */
 body[data-screen='mapa'] .map-mission.game-hud-button { top:calc(var(--hud-top) + 51px); right:var(--hud-right); }
 </style>
-  <link rel="icon" href="ohm-logo.png">
+  <link rel="icon" href="titulo/emblema-192.png">
+  <link rel="apple-touch-icon" href="titulo/emblema-192.png">
   
   
   
@@ -2652,75 +2810,88 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
     <div class="ohm-top">
       <a id="ohm-back" class="ohm-back" href="https://duosolucoesam.com.br/tools/">← Voltar ao DUO Tools</a>
     </div>
-    <section id="ohm-menu" class="ohm-menu" aria-labelledby="ohm-title" hidden>
-      <div class="ohm-hero">
-        <div class="ohm-brand">
-          <span>Duo Tools</span>
+    <section id="ohm-menu" class="ohm-menu tt" aria-labelledby="ohm-title" hidden>
+      <div class="tt-scene" aria-hidden="true">
+        <div class="tt-stage">
+          <picture>
+            <source media="(orientation: landscape)" srcset="titulo/fundo-h.webp">
+            <img class="tt-bg" src="titulo/fundo-v.webp" alt="" decoding="async">
+          </picture>
+          <img class="tt-glow" src="titulo/brilho.webp" alt="">
+          <div class="tt-sparks"></div>
         </div>
-        <h1 id="ohm-title" class="ohm-title-logo" tabindex="-1"><img data-ohm-src="ohm-logo.png" width="90" height="90" alt="">Ohm a Ohm</h1>
-        <p>Monte circuitos de resistores e descubra a resistência equivalente entre A e B.</p>
-        <canvas id="ohm-schematic" width="720" height="288" aria-hidden="true"></canvas>
+        <img class="tt-max" src="titulo/max.webp" alt="">
       </div>
-      <nav class="ohm-menu-actions" aria-label="Modos de Ohm a Ohm">
-        <a class="ohm-option ohm-option-primary" href="#calculadora">
-          <span class="ohm-option-icon" aria-hidden="true">Ω</span>
-          <span><strong>Calculadora de circuito equivalente</strong><small>Monte e calcule qualquer circuito de resistores.</small></span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <button class="ohm-option" id="ohm-new" type="button">
-          <span class="ohm-option-icon" aria-hidden="true">▷</span>
-        <span><strong>Iniciar jogo</strong><small>Explore a placa de circuito com o MAX e resolva os circuitos.</small></span>
-          <span aria-hidden="true">→</span>
-        </button>
-        <button class="ohm-option" id="ohm-continue" type="button" disabled>
-          <span class="ohm-option-icon" aria-hidden="true">↻</span>
+      <div class="ohm-hero tt-hero">
+        <h1 id="ohm-title" class="tt-logo" tabindex="-1"><img src="titulo/logo.webp" width="1200" height="228" alt="ArcCore"></h1>
+        <p class="tt-tag">Monte circuitos. Devolva a luz a Cúpria.</p>
+        <canvas id="ohm-schematic" width="720" height="288" aria-hidden="true" hidden></canvas>
+      </div>
+      <nav class="tt-menu" aria-label="Menu de ArcCore">
+        <button class="tt-btn tt-main" id="ohm-continue" type="button" disabled>
+          <img src="titulo/icone-continuar.webp" alt="">
           <span><strong>Continuar</strong><small id="ohm-save-label">Nenhum jogo salvo.</small></span>
-          <span aria-hidden="true">→</span>
         </button>
-        <a class="ohm-option" href="#configuracoes">
-          <span class="ohm-option-icon" aria-hidden="true">⚙</span>
-          <span><strong>Configurações</strong><small>Ajuste sons, animações e dicas.</small></span>
-          <span aria-hidden="true">→</span>
+        <button class="tt-btn tt-main" id="ohm-new" type="button">
+          <img src="titulo/icone-jogar.webp" alt="">
+          <span><strong id="ohm-new-label">Iniciar jogo</strong></span>
+        </button>
+        <a class="tt-btn tt-sub" href="#calculadora">
+          <img src="titulo/icone-calculadora.webp" alt="">
+          <span><strong>Calculadora de circuitos</strong></span>
+        </a>
+        <a class="tt-btn tt-sub" href="#configuracoes">
+          <img src="titulo/icone-config.webp" alt="">
+          <span><strong>Configurações</strong></span>
         </a>
       </nav>
     </section>
-    <section id="ohm-config" class="ohm-panel" aria-labelledby="ohm-config-title" hidden>
-      <h2 id="ohm-config-title" tabindex="-1">Configurações</h2>
-      <label class="ohm-setting">
-        <span><strong>Animações</strong><small>Modo completo: fusão, corrida do MAX e estrelas. Desligue para movimentos reduzidos.</small></span>
-        <input type="checkbox" id="ohm-motion">
+    <section id="ohm-config" class="ohm-panel mn-panel" aria-labelledby="ohm-config-title" hidden>
+      <h2 id="ohm-config-title" class="mn-plate" tabindex="-1">Configurações</h2>
+      <label class="ohm-setting mn-row">
+        <img class="mn-ico" src="menus/icone-animacoes.webp" alt="">
+        <span><strong>Animações</strong><small>Fusão, corrida do MAX e estrelas. Desligue para menos movimento.</small></span>
+        <input type="checkbox" class="mn-switch" id="ohm-motion">
       </label>
-      <label class="ohm-setting">
-        <span><strong>Dicas do jogo</strong><small>Permite trocar faíscas conquistadas por dicas. Não revela respostas automaticamente.</small></span>
-        <input type="checkbox" id="ohm-hints">
+      <div class="mn-div" aria-hidden="true"></div>
+      <label class="ohm-setting mn-row">
+        <img class="mn-ico" src="menus/icone-dicas.webp" alt="">
+        <span><strong>Dicas do jogo</strong><small>Troque faíscas por dicas. Nunca revela a resposta sozinha.</small></span>
+        <input type="checkbox" class="mn-switch" id="ohm-hints">
       </label>
-      <label class="ohm-setting">
-        <span><strong>Música do jogo</strong><small>Toca o tema de Ohm a Ohm durante a partida.</small></span>
-        <input type="checkbox" id="ohm-music">
+      <div class="mn-div" aria-hidden="true"></div>
+      <label class="ohm-setting mn-row">
+        <img class="mn-ico" src="menus/icone-musica.webp" alt="">
+        <span><strong>Música do jogo</strong><small>Toca o tema de ArcCore durante a partida.</small></span>
+        <input type="checkbox" class="mn-switch" id="ohm-music">
       </label>
-      <label class="ohm-setting">
-        <span><strong>Sons do jogo</strong><small>Toca a fusão, a vitória e a derrota.</small></span>
-        <input type="checkbox" id="ohm-sound">
+      <div class="mn-div" aria-hidden="true"></div>
+      <label class="ohm-setting mn-row">
+        <img class="mn-ico" src="menus/icone-sons.webp" alt="">
+        <span><strong>Sons do jogo</strong><small>Fusão, vitória e derrota.</small></span>
+        <input type="checkbox" class="mn-switch" id="ohm-sound">
       </label>
       <div class="ohm-setting ohm-unlock">
         <span><strong>Liberar todas as fases</strong><small>Modo de teste: marca o jogo como zerado (3 estrelas em tudo) para jogar qualquer fase de qualquer mundo.</small></span>
         <button class="ohm-secondary" id="ohm-unlock-all" type="button">Liberar</button>
       </div>
+      <a class="tt-btn tt-sub mn-back" href="#menu"><span><strong>Voltar</strong></span></a>
     </section>
-    <section id="ohm-restart" class="ohm-panel" aria-labelledby="ohm-restart-title" hidden>
-      <h2 id="ohm-restart-title" tabindex="-1">Iniciar um novo jogo?</h2>
-      <p>O novo jogo substitui o progresso salvo.</p>
-      <div class="ohm-buttons">
-        <button class="ohm-button" id="ohm-restart-confirm" type="button">Iniciar do zero</button>
-        <a class="ohm-secondary" href="#menu">Cancelar</a>
+    <section id="ohm-restart" class="ohm-panel mn-panel mn-confirm" aria-labelledby="ohm-restart-title" hidden>
+      <h2 id="ohm-restart-title" class="mn-plate" tabindex="-1">Novo jogo?</h2>
+      <img class="mn-max" src="menus/ilustracao-reiniciar.webp" width="367" height="440" alt="">
+      <p>Começar do zero apaga o progresso salvo. Você volta para a primeira fase.</p>
+      <div class="mn-actions">
+        <button class="tt-btn mn-danger" id="ohm-restart-confirm" type="button"><span><strong>Apagar e começar</strong></span></button>
+        <a class="tt-btn tt-sub" href="#menu"><span><strong>Cancelar</strong></span></a>
       </div>
     </section>
     <canvas id="game-backdrop" aria-hidden="true" hidden></canvas>
     <div id="mystery-backdrop" aria-hidden="true" hidden></div>
     <section id="ohm-intro" class="ohm-intro" aria-labelledby="intro-title" hidden>
       <div class="intro-brand">
-        <div class="intro-emblem"><img data-ohm-src="ohm-logo.png" width="256" height="256" alt=""></div>
-        <h1 id="intro-title" tabindex="-1">Ohm a Ohm</h1>
+        <div class="intro-emblem"><img src="titulo/emblema.webp" width="256" height="256" alt=""></div>
+        <h1 id="intro-title" tabindex="-1">ArcCore</h1>
         <p role="status">Iniciando jogo…</p>
       </div>
     </section>
@@ -2933,7 +3104,7 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
       <div class="zerado-mestres" aria-hidden="true">
         <img src="mestres/volta-sorrindo.webp" alt=""><span class="zerado-max"></span><img src="mestres/tesla-sorrindo.webp" alt=""><img src="mestres/moore-sorrindo.webp" alt="">
       </div>
-      <p class="chapter-kicker">Você zerou Ohm a Ohm</p>
+      <p class="chapter-kicker">Você zerou ArcCore</p>
       <h2 id="zerado-title" tabindex="-1">Cúpria restaurada!</h2>
       <p class="chapter-stats" id="zerado-stats"></p>
       <p class="chapter-next" id="zerado-falta" hidden></p>
@@ -2950,8 +3121,8 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
   </dialog>
   <dialog id="ohm-creditos" class="creditos" aria-labelledby="creditos-title">
     <div class="creditos-roll" id="creditos-roll">
-      <img class="creditos-logo" src="ohm-logo.png" alt="">
-      <h2 id="creditos-title">Ohm a Ohm</h2>
+      <img class="creditos-logo" src="titulo/logo.webp" alt="ArcCore">
+      <h2 id="creditos-title">ArcCore</h2>
       <dl>
         <dt>Criação, direção e game design</dt><dd>Gabe · DUO Soluções</dd>
         <dt>Roteiro e programação</dt><dd>Gabe, com Claude</dd>
@@ -2976,7 +3147,7 @@ body[data-screen='jogo'] .game-dock :is(#undo, #reset, #piece, .hint-wallet, #an
   </dialog>
   <dialog id="ohm-mission" class="victory mission" aria-labelledby="mission-title">
     <div class="victory-card">
-      <img class="mission-emblem" data-ohm-src="ohm-logo.png" alt="" width="64" height="64">
+      <img class="mission-emblem" src="titulo/emblema.webp" alt="" width="64" height="64">
       <h2 id="mission-title"></h2>
       <p id="mission-story"></p>
       <p id="mission-seals" class="mission-seals"></p>
@@ -6442,7 +6613,7 @@ window.DuoMapWorld = { width: 5600, height: 444, images: [], makeScenery: () => 
     { leg: 6, box: [1555, 215, 1895, 515], door: [33, 50] },
     { leg: 6, box: [3390, 170, 3730, 470], door: [33, 58] },
     { leg: 6, box: [3430, 225, 3770, 525], door: [33, 45] },
-    { leg: 8, box: [4470, 205, 4810, 505], door: [33, 46] }
+    { leg: 8, box: [4342, 205, 4682, 505], door: [33, 46] }
   ];
   const regions = districts.map(({ id, title }, district) => {
     const area = element('section', 'map-area');
@@ -6504,8 +6675,18 @@ window.DuoMapWorld = { width: 5600, height: 444, images: [], makeScenery: () => 
     if (district < districts.length - 1) {
       gate = element('div', 'map-gate');
       gate.setAttribute('role', 'img');
-      gate.innerHTML = '<i></i><img alt=""><span aria-hidden="true">Em breve</span>';
-      gate.querySelector('img').src = `selos/selo-${['floresta', 'montanhas', 'minas', 'placa'][district]}.webp`;
+      const painted = PAINTED[district]?.gate;
+      if (painted) {
+        // Portão pintado no próprio quadro final: o mapa já mostra o portão fechado; por cima entram
+        // as versões "selado" e "aberto", recortadas do mesmo quadro (só o portão muda).
+        gate.classList.add('painted');
+        gate.innerHTML = '<i class="g-sel"></i><i class="g-open"></i><span aria-hidden="true">Em breve</span>';
+        gate.querySelector('.g-sel').style.backgroundImage = `url("portao/${painted.name}-selado.webp")`;
+        gate.querySelector('.g-open').style.backgroundImage = `url("portao/${painted.name}-aberto.webp")`;
+      } else {
+        gate.innerHTML = '<i></i><img alt=""><span aria-hidden="true">Em breve</span>';
+        gate.querySelector('img').src = `selos/selo-${['floresta', 'montanhas', 'minas', 'placa'][district]}.webp`;
+      }
       markers.append(gate);
     }
     if (PAINTED[district]) area.dataset.painted = 'true';
@@ -6692,6 +6873,15 @@ window.DuoMapWorld = { width: 5600, height: 444, images: [], makeScenery: () => 
       regions[district].tiles.forEach((tile, i) => {
         const size = Math.max(30, Math.min(art.holes[i] * (art.ring || 2.1), 150) * art.k * scale);
         tile.style.width = tile.style.height = size + 'px';
+        // Luz da parada: elipse medida sobre o anel pintado (centro e raios em pixels da arte, relativos à parada).
+        const glow = art.glow?.[i];
+        if (glow) {
+          const u = art.k * scale, [dx, dy, ga, gb] = glow;
+          tile.style.setProperty('--gx', (size / 2 + dx * u).toFixed(1) + 'px');
+          tile.style.setProperty('--gy', (size / 2 + dy * u).toFixed(1) + 'px');
+          tile.style.setProperty('--gw', (ga * 2 * u).toFixed(1) + 'px');
+          tile.style.setProperty('--gh', (gb * 2 * u).toFixed(1) + 'px');
+        }
       });
     });
     {
@@ -6714,7 +6904,15 @@ window.DuoMapWorld = { width: 5600, height: 444, images: [], makeScenery: () => 
     {
       const { gate } = regions[areaIndex];
       const spot = gate && gateSpot(areaIndex);
-      if (spot) {
+      const painted = PAINTED[areaIndex]?.gate;
+      if (spot && painted) {
+        const k = PAINTED[areaIndex].k, [x0, y0, x1, y1] = painted.box;
+        gate.style.left = x0 * k * scale + 'px';
+        gate.style.top = y0 * k * scale + 'px';
+        gate.style.width = (x1 - x0) * k * scale + 'px';
+        gate.style.height = (y1 - y0) * k * scale + 'px';
+        gate.style.setProperty('--gate-w', Math.round((x1 - x0) * k * scale) + 'px');
+      } else if (spot) {
         const [sx, sy, w] = spot;
         gate.style.left = sx * scale + 'px';
         gate.style.top = sy * scale + 'px';
@@ -6852,6 +7050,7 @@ window.DuoMapWorld = { width: 5600, height: 444, images: [], makeScenery: () => 
   // da saída, sem passar da borda do mapa. Devolve [x, y (pé do portão), largura].
   function gateSpot(district) {
     const w = HOUSE_W * .62, art = routes[district].art;
+    if (art?.gate) { const [x0, , x1, y1] = art.gate.box; return [(x0 + x1) / 2 * art.k, y1 * art.k, (x1 - x0) * art.k]; }
     if (art?.soon) return [art.soon[0] * art.k, art.soon[1] * art.k, w];
     const exit = routes[district].legs.at(-1);
     if (!exit?.length) return null;
@@ -7323,7 +7522,8 @@ window.DuoMapWorld = { width: 5600, height: 444, images: [], makeScenery: () => 
       if (!gate) return;
       const next = layout.starts[district + 1], beaten = phase >= next, released = next < limit;
       const frame = beaten ? (released ? 7 : 3) : 0;
-      gate.querySelector('i').style.backgroundPosition = `${(frame % 4) * 100 / 3}% ${Math.floor(frame / 4) * 100}%`;
+      gate.dataset.state = beaten ? (released ? 'aberto' : 'selado') : 'fechado';
+      if (!gate.classList.contains('painted')) gate.querySelector('i').style.backgroundPosition = `${(frame % 4) * 100 / 3}% ${Math.floor(frame / 4) * 100}%`;
       gate.dataset.seal = String(beaten);
       gate.querySelector('span').hidden = released;
       gate.setAttribute('aria-label', beaten ? (released ? 'Portão aberto para o próximo setor' : 'Portão destrancado; próximo capítulo em breve') : 'Portão do Barão, fechado');
@@ -9756,6 +9956,7 @@ window.DuoHints = {
 
   function updateSave() {
     continueButton.disabled = !game;
+    $('ohm-new-label').textContent = game ? 'Novo jogo' : 'Iniciar jogo';
     $('ohm-save-label').textContent = !game ? 'Nenhum jogo salvo.'
       : game.phase === phases.length ? 'Jogo concluído.' : chapterClosed() ? `Capítulo ${RELEASE.mundos} concluído.` : `Fase ${game.phase + 1}.`;
   }
@@ -11564,7 +11765,7 @@ window.DuoHints = {
     for (const id of new Set(Object.values(views))) $(id).hidden = id !== section;
     back.href = view === 'menu' ? fallback : view === 'jogo' ? '#mapa' : '#menu';
     back.textContent = view === 'menu' ? '← Voltar ao DUO Tools'
-      : view === 'jogo' ? '← Voltar à trilha' : '← Menu de Ohm a Ohm';
+      : view === 'jogo' ? '← Voltar à trilha' : '← Menu de ArcCore';
     back.setAttribute('aria-label', back.textContent.replace(/^← /, ''));
     if (view === 'mapa') { window.DuoUI.button(back, 'home', 'Início'); back.setAttribute('aria-label', 'Voltar ao menu inicial'); }
     else if (view === 'jogo') { window.DuoUI.button(back, 'map', 'Trilha'); back.setAttribute('aria-label', 'Voltar à trilha'); }
@@ -11591,7 +11792,18 @@ window.DuoHints = {
         mystery.change(() => { if (view === 'confronto') go('mapa'); }, motionPreference.matches);
       });
     }
-    if (view === 'menu') updateSave();
+    if (view === 'menu') {
+      updateSave();
+      const menu = $('ohm-menu');
+      menu.dataset.motion = String(motionPreference.matches);
+      const sparks = menu.querySelector('.tt-sparks');
+      if (!sparks.childElementCount) for (let k = 0; k < 14; k++) {
+        const i = document.createElement('i');
+        const ang = Math.random() * Math.PI * 2, r = 4 + Math.random() * 12;
+        i.style.cssText = `--x:calc(var(--nx) + ${(Math.cos(ang) * r).toFixed(1)}%);--y:calc(var(--ny) + ${(Math.sin(ang) * r * .6).toFixed(1)}%);--s:${(1.2 + Math.random() * 2.2).toFixed(1)}%;--t:${(3 + Math.random() * 3).toFixed(1)}s;--d:${(-Math.random() * 6).toFixed(1)}s;--dx:${((Math.random() - .5) * 8).toFixed(1)}vw`;
+        sparks.append(i);
+      }
+    }
     if (previous || view !== 'menu') {
       window.scrollTo(0, 0);
       $(section).querySelector('[tabindex="-1"]').focus({ preventScroll: true });
@@ -11718,7 +11930,7 @@ window.DuoHints = {
   ];
   const chapterEl = $('ohm-chapter');
   let chapterWorld = 0, ceremonyBusy = false;
-  const gateEl = Object.assign(document.createElement('div'), { className: 'chapter-gate', innerHTML: '<i></i><img alt="">' });
+  const gateEl = Object.assign(document.createElement('div'), { className: 'chapter-gate', innerHTML: '<i></i><b class="g-sel"></b><b class="g-open"></b><img alt="">' });
   gateEl.setAttribute('aria-hidden', 'true');
   chapterEl.append(gateEl);
   // Folhas do selo girando (4x4, 16 quadros, volta completa), carregadas quando a luta com o chefe começa.
@@ -11822,7 +12034,23 @@ window.DuoHints = {
     });
     chapterEl.querySelectorAll('.chapter-glow').forEach((glow, i) => { glow.dataset.instant = 'true'; glow.dataset.on = String(i < world); });
     const gateSprite = gateEl.querySelector('i');
-    const gateFrame = f => { gateSprite.style.backgroundPosition = `${(f % 4) * 100 / 3}% ${Math.floor(f / 4) * 100}%`; };
+    // Portão pintado no quadro final do mapa (fechado → selado → aberto); sem ele, o portão antigo em quadros.
+    const painted = window.OHM_MAPAS?.[world]?.gate;
+    gateEl.classList.toggle('painted', Boolean(painted));
+    let socketAt = { x: .503, y: .139, w: .135 };
+    if (painted) {
+      const [x0, y0, x1, y1] = painted.box, bw = x1 - x0, bh = y1 - y0;
+      gateEl.style.setProperty('--ar', `${bw} / ${bh}`);
+      gateSprite.style.backgroundImage = `url("portao/${painted.name}-fechado.webp")`;
+      gateEl.querySelector('.g-sel').style.backgroundImage = `url("portao/${painted.name}-selado.webp")`;
+      gateEl.querySelector('.g-open').style.backgroundImage = `url("portao/${painted.name}-aberto.webp")`;
+      socketAt = { x: (painted.socket[0] - x0) / bw, y: (painted.socket[1] - y0) / bh, w: painted.seal / bw };
+      gateEl.dataset.state = 'fechado';
+    } else {
+      gateSprite.style.backgroundImage = '';
+      gateEl.dataset.state = '';
+    }
+    const gateFrame = f => { if (!painted) gateSprite.style.backgroundPosition = `${(f % 4) * 100 / 3}% ${Math.floor(f / 4) * 100}%`; };
     gateFrame(0);
     gateEl.dataset.seal = 'false';
     gateEl.dataset.open = 'false';
@@ -11839,8 +12067,8 @@ window.DuoHints = {
     coreEl.style.transition = '';
     await wait(750);
     const gateBox = gateEl.getBoundingClientRect();
-    const tw = gateBox.width * .135;
-    const tx = gateBox.left + gateBox.width * .503, ty = gateBox.top + gateBox.height * .139;
+    const tw = gateBox.width * socketAt.w;
+    const tx = gateBox.left + gateBox.width * socketAt.x, ty = gateBox.top + gateBox.height * socketAt.y;
     const hx = gateBox.left + gateBox.width / 2, hy = Math.max(size, gateBox.top - size * .9);
     coin.style.setProperty('--spin', '.28s');
     coin.dataset.fps = '40';
@@ -11867,7 +12095,11 @@ window.DuoHints = {
     await wait(380);
     if (sound.checked) window.DuoSound.powerUp?.();
     const last = released ? 7 : 3;   // capítulo seguinte fechado: destranca, mas não abre
-    for (let f = 1; f <= last; f += 1) {
+    if (painted) {
+      gateEl.dataset.state = 'selado';
+      await wait(1100);
+      if (released) { gateEl.dataset.state = 'aberto'; gateEl.dataset.open = 'true'; await wait(1000); }
+    } else for (let f = 1; f <= last; f += 1) {
       gateFrame(f);
       if (f === 4 && released) gateEl.dataset.open = 'true';
       await wait(f <= 3 ? 330 : 170);
@@ -11898,7 +12130,7 @@ window.DuoHints = {
   chapterEl.addEventListener('cancel', event => { if (ceremonyBusy) event.preventDefault(); });
   $('chapter-stars').addEventListener('click', () => chapterEl.close());
   $('chapter-share').addEventListener('click', async () => {
-    const data = { title: 'Ohm a Ohm', text: `Terminei o Capítulo ${chapterWorld + 1} do Ohm a Ohm! Monte circuitos e ajude o MAX a derrotar o Barão Curto.`, url: location.href.split('#')[0] };
+    const data = { title: 'ArcCore', text: `Terminei o Capítulo ${chapterWorld + 1} do ArcCore! Monte circuitos e ajude o MAX a derrotar o Barão Curto.`, url: location.href.split('#')[0] };
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(`${data.text} ${data.url}`); $('chapter-share').textContent = 'Link copiado ✓'; }
@@ -11933,7 +12165,7 @@ window.DuoHints = {
   $('zerado-stars').addEventListener('click', () => { zeradoNext = 'mapa'; zeradoEl.close(); });
   $('zerado-share').addEventListener('click', async () => {
     const stars = game.scores.reduce((sum, v) => sum + (v ?? 0), 0);
-    const data = { title: 'Ohm a Ohm', text: `Zerei o Ohm a Ohm e restaurei Cúpria! ★ ${stars} de ${phases.length * 3}.`, url: location.href.split('#')[0] };
+    const data = { title: 'ArcCore', text: `Zerei o ArcCore e restaurei Cúpria! ★ ${stars} de ${phases.length * 3}.`, url: location.href.split('#')[0] };
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(`${data.text} ${data.url}`); $('zerado-share').textContent = 'Link copiado ✓'; }
