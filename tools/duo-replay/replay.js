@@ -671,7 +671,7 @@ function updateVideoLink() {
 function showSource() {
   studyFlow.showVideo(false);
   $('invalid').textContent = '';
-  if (lesson) $('url').value = '';
+  if (lesson) $('url').value = $('url').defaultValue;
   for (const field of ['file','englishFile','portugueseFile']) $(field).value = '';
   $('englishTranscript').value = '';
   $('originalEnglish').checked = $('translateImported').checked = false;
