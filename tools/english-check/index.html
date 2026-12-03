@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pratique inglês em três situações do trabalho, confira as respostas comentadas e compartilhe seu objetivo com um consultor, se quiser.">
+  <meta name="theme-color" content="#0B2A4A">
+  <meta property="og:title" content="Duo English Check · Inglês no trabalho">
+  <meta property="og:description" content="Três situações, respostas comentadas e prática gratuita no navegador.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://duosolucoesam.com.br/tools/english-check/">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Duo English Check | Duo Tools</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir para o desafio</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="duo-logo" href="/tools/" aria-label="Voltar ao Duo Tools"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções" width="140" height="42"></a>
+      <a class="back-link" href="/tools/">Duo Tools</a>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <div class="tool-bar"><p>Duo English Check</p><button class="text-button" id="open-config" type="button">Para consultores</button></div>
+    <div id="config-warning" class="notice" hidden>O link personalizado não pôde ser lido. Você pode fazer o desafio na demonstração da DUO.</div>
+    <div class="representative" id="representative" hidden>
+      <span id="rep-initials" class="avatar initials" aria-hidden="true"></span>
+      <img id="rep-photo" class="avatar" alt="" hidden>
+      <div><p id="rep-brand" class="rep-brand"></p><p id="rep-name" class="rep-name"></p></div>
+    </div>
+    <section id="intro-screen" class="screen panel" aria-labelledby="intro-title">
+      <span id="demo-label" class="eyebrow">Demonstração gratuita</span>
+      <h1 id="intro-title" tabindex="-1">Inglês em três situações do trabalho</h1>
+      <p class="lead">Como pedir uma repetição, se apresentar e combinar uma reunião? Escolha a frase adequada e confira a explicação.</p>
+      <ul class="intro-facts"><li>3 situações</li><li>Cerca de 2 minutos</li><li>Sem cadastro</li></ul>
+      <button id="start" class="button primary" type="button">Começar desafio</button>
+      <p class="muted intro-note">Um exercício de reconhecimento de frases. O resultado não determina seu nível de inglês.</p>
+    </section>
+    <section id="question-screen" class="screen panel" aria-labelledby="question-title" hidden>
+      <div class="progress-heading"><span id="progress-label"></span><span id="skill-label"></span></div>
+      <div id="progress-bars" class="progress-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+      <form id="question-form">
+        <fieldset><legend id="question-title" tabindex="-1"></legend><div id="options" class="options"></div></fieldset>
+        <div id="answer-feedback" class="feedback" hidden><h2 id="feedback-title" tabindex="-1"></h2><p id="feedback-copy"></p></div>
+        <p id="question-error" class="error" role="alert" hidden>Escolha uma das frases para conferir.</p>
+        <div class="screen-actions"><button id="previous" class="button secondary" type="button">Voltar</button><button id="confirm-answer" class="button primary" type="submit">Conferir resposta</button><button id="next" class="button primary" type="button" hidden>Próxima situação</button></div>
+      </form>
+    </section>
+    <section id="result-screen" class="screen panel" aria-labelledby="result-title" hidden>
+      <span class="eyebrow">Seu resultado neste desafio</span>
+      <h1 id="result-title" tabindex="-1"></h1>
+      <p id="result-copy" class="lead result-copy"></p>
+      <p id="result-note" class="result-note"></p>
+      <div id="result-review" class="review-list"></div>
+      <div class="next-step">
+        <h2>Qual é o seu próximo passo?</h2>
+        <p class="muted">Se quiser compartilhar o resumo, conte para que você pretende usar o inglês.</p>
+        <form id="goals-form" class="goals-form">
+          <label for="goal">Para que você quer usar o inglês?<select id="goal" name="goal"><option value="">Escolha seu objetivo</option></select></label>
+          <label for="timing">Quando você pretende começar?<select id="timing" name="timing"><option value="">Escolha um prazo</option></select></label>
+        </form>
+        <label class="summary-label" for="summary">Resumo para compartilhar</label>
+        <textarea id="summary" rows="7" readonly spellcheck="false"></textarea>
+        <div class="result-actions"><button class="button secondary" id="copy-summary" type="button">Copiar resumo</button><a id="send-whatsapp" class="button primary whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>Conversar no WhatsApp</a></div>
+        <p id="contact-helper" class="muted"></p>
+        <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="bottom-actions"><button id="review-answers" type="button" class="text-button">Rever as situações</button><button id="restart" type="button" class="text-button">Refazer desafio</button></div>
+    </section>
+    <aside id="consultant-promo" class="consultant-promo" aria-labelledby="promo-title">
+      <h2 id="promo-title">Leve este desafio para a sua abordagem</h2>
+      <p>Trabalha com cursos de inglês? Gere um link com seu nome, sua marca e seu WhatsApp.</p>
+      <div class="promo-actions"><button id="open-config-bottom" class="text-button" type="button">Personalizar meu link</button><a id="duo-enquiry" href="https://wa.me/5592981490442?text=Ol%C3%A1!%20Quero%20conhecer%20uma%20vers%C3%A3o%20do%20Duo%20English%20Check%20com%20minha%20marca." target="_blank" rel="noopener noreferrer">Quero uma versão com minha marca</a></div>
+    </aside>
+    <footer class="tool-footer"><span>Uma ferramenta da <a href="/">DUO Soluções</a></span><a href="/privacidade/">Privacidade</a><p>Suas respostas não são salvas no servidor. No WhatsApp, você revisa o texto antes de enviá-lo.</p></footer>
+  </main>
+  <dialog id="config-dialog" aria-labelledby="config-title">
+    <div class="dialog-heading"><h2 id="config-title">Seu link de captação</h2><button id="close-config" class="close-button" type="button" aria-label="Fechar personalização">×</button></div>
+    <p class="muted">Personalize a identificação e o contato que aparecem para quem abrir seu link.</p>
+    <form id="config-form">
+      <label for="config-name">Nome do consultor<input id="config-name" name="name" maxlength="64" autocomplete="name" required></label>
+      <label for="config-brand">Nome da marca <span class="optional">(opcional)</span><input id="config-brand" name="brand" maxlength="64" autocomplete="organization"></label>
+      <label for="config-phone">WhatsApp com DDI<input id="config-phone" name="phone" type="tel" inputmode="tel" maxlength="32" autocomplete="tel" placeholder="55 92 99999-9999" required><span class="field-help">Inclua país, DDD e número. Exemplo do Brasil: 55 + DDD + número.</span></label>
+      <label for="config-photo">Link HTTPS da foto <span class="optional">(opcional)</span><input id="config-photo" name="photo" type="url" inputmode="url" maxlength="1200" placeholder="https://..." autocomplete="url"><span class="field-help">Use uma foto pública. Se não carregar, mostraremos suas iniciais.</span></label>
+      <p id="config-error" class="error" role="alert" hidden></p>
+      <p class="field-help privacy-config">O link conterá apenas estes dados de contato, que ficam visíveis para quem o receber. Não inclui respostas ou objetivos de alunos.</p>
+      <button class="button primary full" type="submit">Aplicar e gerar meu link</button>
+    </form>
+    <div id="share-output" class="share-output" hidden><label for="share-url">Seu link personalizado<input id="share-url" readonly spellcheck="false"></label><button class="button secondary" id="copy-link" type="button">Copiar link</button><p class="status" id="share-status" role="status" aria-live="polite"></p><p class="field-help">A prévia desta página já está com sua identificação. Suas respostas foram preservadas.</p></div>
+    <button id="reset-brand" class="text-button reset-brand" type="button">Usar demonstração da DUO</button>
+  </dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">Refazer o desafio?</h2><p>Suas respostas e seu objetivo nesta página serão apagados. O link personalizado será mantido.</p><div class="screen-actions"><button id="cancel-restart" class="button secondary" type="button">Continuar onde estava</button><button id="confirm-restart" class="button primary" type="button">Refazer desafio</button></div></dialog>
+  <noscript><p class="noscript">Ative o JavaScript do navegador para responder ao desafio. Não é necessário criar uma conta.</p></noscript>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
