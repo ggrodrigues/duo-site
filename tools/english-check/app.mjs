@@ -1,5 +1,5 @@
 import {
-  QUESTIONS, GOALS, TIMINGS, RESULT_MESSAGES, RESULT_NOTE, DUO_WHATSAPP,
+  QUESTIONS, GOALS, TIMINGS, DUO_WHATSAPP,
   cleanText, decodeConfig, validateConfig, buildShareUrl, emptyAnswers,
   recordAnswer, scoreAnswers, isComplete, buildSummary, buildWhatsAppUrl
 } from './core.mjs';
@@ -22,7 +22,6 @@ function focus(id) {
 function showScreen(screen) {
   state.screen = screen;
   for (const name of ['intro', 'question', 'result']) $(`${name}-screen`).hidden = name !== screen;
-  $('consultant-promo').hidden = Boolean(state.config);
   if (screen === 'question') renderQuestion();
   if (screen === 'result') renderResult();
   const target = { intro: 'intro-title', question: 'question-title', result: 'result-title' }[screen];
@@ -33,8 +32,6 @@ function showScreen(screen) {
 function showBrand() {
   const config = state.config;
   $('representative').hidden = !config;
-  $('demo-label').textContent = config ? 'Desafio gratuito' : 'Demonstração gratuita';
-  $('consultant-promo').hidden = Boolean(config);
   $('rep-photo').hidden = true;
   $('rep-photo').removeAttribute('src');
   $('rep-initials').hidden = false;
@@ -56,14 +53,24 @@ function renderQuestion() {
   const confirmed = Object.hasOwn(state.answers, q.id);
   state.selected = confirmed ? state.answers[q.id] : '';
   $('progress-label').textContent = `Situação ${state.index + 1} de ${QUESTIONS.length}`;
-  $('skill-label').textContent = q.skill;
+  const scenes = {
+    clarification: ['Reunião', 'A chamada'],
+    introduction: ['Apresentação', 'Primeiro dia'],
+    scheduling: ['Agenda', 'O convite']
+  };
+  const [kind, title] = scenes[q.id];
+  $('scene-kind').textContent = kind;
+  $('skill-label').textContent = title;
+  for (const scene of $('activity-scene').querySelectorAll('[data-scene]')) {
+    scene.hidden = scene.dataset.scene !== q.id;
+  }
   $('question-title').textContent = q.prompt;
   [...$('progress-bars').children].forEach((bar, index) => {
     bar.className = index === state.index ? 'current' : Object.hasOwn(state.answers, QUESTIONS[index].id) ? 'done' : '';
   });
   const options = $('options');
   options.replaceChildren();
-  q.options.forEach(option => {
+  q.options.forEach((option, index) => {
     const label = node('label', 'option');
     const input = document.createElement('input');
     input.type = 'radio'; input.name = 'answer'; input.value = option.id;
@@ -83,7 +90,10 @@ function renderQuestion() {
       label.classList.add('incorrect');
       const badge = node('span', 'option-state', 'Sua escolha · outra intenção'); badge.lang = 'pt-BR'; copy.append(badge);
     }
-    label.append(input, copy); options.append(label);
+    const letter = node('span', 'option-letter', String.fromCharCode(65 + index));
+    letter.setAttribute('aria-hidden', 'true');
+    label.append(input, letter, copy);
+    options.append(label);
   });
   $('question-error').hidden = true;
   $('confirm-answer').hidden = confirmed;
@@ -106,16 +116,27 @@ function renderResult() {
     return;
   }
   const score = scoreAnswers(state.answers);
-  $('result-title').textContent = `${score} de ${QUESTIONS.length} situações`;
-  $('result-copy').textContent = RESULT_MESSAGES[score];
-  $('result-note').textContent = RESULT_NOTE;
+  $('result-title').replaceChildren(
+    node('strong', 'score-numerator', String(score)),
+    node('span', 'score-denominator', ' de ' + QUESTIONS.length),
+    node('span', 'score-caption', 'situações corretas')
+  );
+  [...$('score-track').children].forEach((mark, index) => mark.classList.toggle('hit', index < score));
+  $('result-copy').textContent = [
+    'Abra cada situação para descobrir a expressão e praticar de novo.',
+    'Você reconheceu uma expressão. Revise as outras duas para ampliar seu repertório.',
+    'Você reconheceu duas expressões. Abra a situação que faltou para praticá-la.',
+    'Você reconheceu as três expressões. Experimente usá-las na próxima conversa.'
+  ][score];
+  $('result-note').textContent = 'A pontuação vale para as três situações deste desafio.';
   const review = $('result-review'); review.replaceChildren();
   QUESTIONS.forEach(q => {
     const item = node('details', 'review-item');
-    const summary = node('summary', '', q.skill);
+    const summary = node('summary', '');
+    const title = node('span', 'review-label', q.skill);
     const correct = state.answers[q.id] === q.correctOptionId;
-    const status = node('span', `review-state${correct ? '' : ' revisit'}`, correct ? 'Você identificou a frase adequada' : 'Vale revisar esta situação');
-    summary.append(status);
+    const status = node('span', `review-state${correct ? '' : ' revisit'}`, correct ? 'Acertou' : 'Revisar');
+    summary.append(title, status);
     const body = node('div', 'review-body');
     const selected = q.options.find(option => option.id === state.answers[q.id]);
     const appropriate = q.options.find(option => option.id === q.correctOptionId);
@@ -149,6 +170,8 @@ async function copyField(field, status, success) {
     if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(field.value); copied = true; }
   } catch { /* The selected field below remains a manual copy path. */ }
   if (!copied) {
+    const disclosure = field.closest('details');
+    if (disclosure) disclosure.open = true;
     field.focus(); field.select();
     try { copied = document.execCommand('copy'); } catch { /* Manual selection is kept. */ }
   }
@@ -212,7 +235,7 @@ $('confirm-restart').addEventListener('click', () => {
   $('goal').value = ''; $('timing').value = ''; showScreen('intro');
 });
 $('restart-dialog').addEventListener('close', () => { if (state.screen === 'result') $('restart').focus(); });
-for (const id of ['open-config', 'open-config-bottom']) $(id).addEventListener('click', () => openConfig($(id)));
+$('open-config').addEventListener('click', () => openConfig($('open-config')));
 $('close-config').addEventListener('click', () => $('config-dialog').close());
 $('config-dialog').addEventListener('close', () => { if (dialogOpener && !dialogOpener.hidden) dialogOpener.focus(); });
 $('config-form').addEventListener('submit', event => {
