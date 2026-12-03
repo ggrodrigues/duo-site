@@ -18,8 +18,9 @@ A correção automática abrange quatro informações das questões de compreens
 
 - O link personalizado contém os dados públicos de identificação e contato do consultor. Esses dados são codificados no fragmento da URL. Qualquer pessoa com o link pode lê-los.
 - As respostas ficam na memória da página. O aluno pode pular as atividades de produção ou permitir o uso do microfone para as tarefas de fala.
-- O resumo para WhatsApp informa objetivo, prazo, resultado das questões objetivas e quais produções foram realizadas. O aluno decide se quer abrir a conversa e enviar o resumo. Os áudios e a resposta escrita ficam fora da mensagem.
-- Se quiser avaliação humana, o aluno pode salvar uma ficha HTML de revisão com as evidências de suas respostas. Ele decide se quer encaminhar o arquivo ao professor. Quem receber a ficha poderá acessar o conteúdo incluído nela.
+- O resultado preliminar e a cópia pessoal ficam disponíveis sem cadastro. Para pedir a avaliação completa, o participante informa nome e WhatsApp e autoriza o compartilhamento das respostas entregues. O cadastro e as evidências passam ao destinatário pelo canal que o aluno escolher; o site não mantém uma base central de contatos.
+- No link personalizado a mensagem abre no WhatsApp do consultor. Na demonstração é possível informar o número ou escolher o contato. A mensagem inclui o pedido, o WhatsApp para retorno, o resultado e o texto escrito, quando entregue. As gravações ficam na ficha HTML que o aluno baixa e anexa como documento. Em dispositivos compatíveis é possível compartilhar o arquivo pelo seletor do sistema.
+- Quem receber a ficha pode acessar seus dados e evidências. O professor revisa os critérios, salva o parecer e prepara a devolutiva no WhatsApp informado pelo aluno.
 - Ao recarregar a página, o aluno inicia uma nova tentativa. Arquivos que ele tiver salvo e mensagens que tiver enviado seguem nos destinos escolhidos.
 
 ## Código e publicação

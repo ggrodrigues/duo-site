@@ -1,7 +1,8 @@
 import { GOALS, TIMINGS, DUO_WHATSAPP, decodeConfig, validateConfig, buildShareUrl, buildWhatsAppUrl } from './core.mjs';
 import { QUESTIONS, scoreAssessment, buildSummary } from './assessment.mjs';
 import { createQuestionMedia } from './media.mjs';
-import { downloadReview } from './review-export.mjs';
+import { buildReviewFile, saveReviewFile, downloadReview } from './review-export.mjs';
+import { buildHandoffDraft } from './handoff.mjs';
 
 const $ = id => document.getElementById(id);
 const media = createQuestionMedia();
@@ -16,6 +17,7 @@ function node(tag, className, text) {
 }
 function focus(id) { requestAnimationFrame(() => $(id)?.focus({ preventScroll:true })); }
 function showScreen(screen) {
+  if (state.screen === 'result') clearPrepared();
   media.leave();
   state.screen = screen;
   for (const name of ['intro','question','result']) $(name + '-screen').hidden = name !== screen;
@@ -40,7 +42,7 @@ function showBrand() {
       $('rep-photo').src = config.photo;
     }
   }
-  if (state.screen === 'result') updateSummary();
+  if (state.screen === 'result') { $('handoff-consent').checked=false; refreshRecipient(); }
 }
 
 function errorMessage(message) {
@@ -195,8 +197,8 @@ function renderResult() {
     body.append(revisit);item.append(summary,body);review.append(item);
   });
   $('goal').value=state.goal; $('timing').value=state.timing;
-  $('copy-status').textContent=''; $('download-status').textContent='';
-  updateSummary();
+  $('download-status').textContent='';
+  refreshRecipient();
 }
 function reviewItems(report) {
   return QUESTIONS.map(q=>{
@@ -237,20 +239,130 @@ $('previous').addEventListener('click',()=>{
   if(!state.index)showScreen('intro');else {state.index--;showScreen('question');}
 });
 $('next').addEventListener('click',nextQuestion);
-function updateSummary() {
-  const text = buildSummary(state.answers, state.goal, state.timing, state.config?.name || '');
-  $('summary').value = text;
-  const contact = $('send-whatsapp');
-  contact.hidden = !state.config;
-  if (state.config) {
-    contact.href = buildWhatsAppUrl(state.config.phone, text);
-    contact.textContent = `Conversar com ${state.config.name.split(' ')[0]}`;
-    $('contact-helper').textContent = 'Abriremos o WhatsApp com este resumo. Você pode revisar, editar e enviar, se quiser.';
-  } else {
-    contact.removeAttribute('href');
-    $('contact-helper').textContent = 'Esta é uma demonstração. Copie o resumo e compartilhe com seu professor ou consultor, se quiser.';
+let prepared = null;
+let preparationVersion = 0;
+
+function clearPrepared() {
+  preparationVersion++;
+  prepared = null;
+  $('handoff-ready').hidden = true;
+  $('open-handoff-whatsapp').removeAttribute('href');
+  $('handoff-message').value = '';
+  $('handoff-return').textContent = '';
+  $('handoff-status').textContent = '';
+  $('handoff-error').textContent = '';
+  $('handoff-error').hidden = true;
+  $('prepare-handoff').disabled = false;
+  for (const field of $('handoff-form').querySelectorAll('[aria-invalid="true"]')) field.removeAttribute('aria-invalid');
+}
+
+function refreshRecipient() {
+  clearPrepared();
+  const profile = state.config;
+  $('consultant-phone-field').hidden = Boolean(profile);
+  $('handoff-recipient').textContent = profile
+    ? 'Consultor: ' + profile.name + (profile.brand ? ' · ' + profile.brand : '') + ' · +' + profile.phone
+    : 'Nesta demonstração, informe o WhatsApp do consultor ou escolha o contato ao compartilhar.';
+}
+
+const fieldIds = {name:'student-name',phone:'student-phone',consultantPhone:'consultant-phone',consent:'handoff-consent'};
+
+function showRegistrationError(message, field) {
+  const el = $('handoff-error');
+  el.textContent = message;
+  el.hidden = false;
+  if (fieldIds[field]) {
+    const input = $(fieldIds[field]);
+    input.setAttribute('aria-invalid','true');
+    input.focus();
   }
 }
+
+async function prepareHandoff() {
+  clearPrepared();
+  const version = preparationVersion;
+  const draft = buildHandoffDraft({
+    registration: { name:$('student-name').value, phone:$('student-phone').value, consultantPhone:$('consultant-phone').value, consent:$('handoff-consent').checked },
+    config:state.config, answers:state.answers, goal:$('goal').value, timing:$('timing').value
+  });
+  if (draft.error) { showRegistrationError(draft.error,draft.field); return; }
+  const button = $('prepare-handoff');
+  button.disabled = true;
+  try {
+    const report = scoreAssessment(state.answers);
+    const file = await buildReviewFile({items:reviewItems(report), objectiveScore:report.score, objectiveMax:report.max, student:{...draft.student, goal:state.goal, timing:state.timing}, consultant:draft.consultant});
+    if (version !== preparationVersion || state.screen !== 'result') return;
+    prepared = { file, draft, downloadStarted:false };
+    $('handoff-message').value = draft.text;
+    $('open-handoff-whatsapp').href = draft.url;
+    $('handoff-return').textContent = 'Devolutiva para ' + draft.student.name + ' no WhatsApp +' + draft.student.phone + '.';
+    let shareAvailable = false;
+    try { shareAvailable = typeof navigator.share === 'function' && navigator.canShare?.({files:[file]}) === true; } catch { /* Use the download option on restricted browsers. */ }
+    $('share-file').hidden = !shareAvailable;
+    $('handoff-ready').hidden = false;
+    $('handoff-ready-title').focus({preventScroll:true});
+    $('handoff-ready').scrollIntoView({block:'start'});
+  } catch {
+    if (version === preparationVersion) showRegistrationError('Não foi possível preparar a ficha com as respostas. Tente novamente. Se anexou um áudio, confira se ele abre na atividade.');
+  } finally {
+    if (version === preparationVersion) button.disabled = false;
+  }
+}
+
+$('go-handoff').addEventListener('click',()=>{
+  $('handoff-form').scrollIntoView({block:'start'});
+  $('student-name').focus({preventScroll:true});
+});
+$('prepare-handoff').addEventListener('click',prepareHandoff);
+$('handoff-form').addEventListener('submit',event=>{event.preventDefault();prepareHandoff();});
+$('handoff-form').addEventListener('keydown',event=>{
+  if (event.key==='Enter' && ['text','tel'].includes(event.target.type)) {
+    event.preventDefault();prepareHandoff();
+  }
+});
+function registrationChanged() {
+  state.goal=$('goal').value; state.timing=$('timing').value;
+  clearPrepared();
+}
+$('handoff-form').addEventListener('input',registrationChanged);
+$('handoff-form').addEventListener('change',registrationChanged);
+$('share-file').addEventListener('click',async()=>{
+  if(!prepared) return;
+  const current=prepared;
+  try {
+    await navigator.share({files:[current.file], title:'Duo English Check · ficha para avaliação'});
+    if (current===prepared) $('handoff-status').textContent='Compartilhamento encerrado. Confira a conversa com o consultor para verificar a entrega.';
+  } catch (error) {
+    if(current===prepared) $('handoff-status').textContent=error?.name==='AbortError' ? 'Compartilhamento cancelado. Sua ficha continua disponível.' : 'Este aplicativo não aceitou a ficha. Use a opção de baixar e anexe o arquivo como documento.';
+  }
+});
+function downloadPrepared() {
+  if (!prepared) return false;
+  try {
+    saveReviewFile(prepared.file);
+    prepared.downloadStarted=true;
+    $('handoff-status').textContent='Download solicitado. Anexe a ficha HTML como documento na conversa com o consultor.';
+    return true;
+  } catch {
+    $('handoff-status').textContent='O navegador bloqueou o download. Abra o desafio diretamente no navegador ou copie a mensagem.';
+    return false;
+  }
+}
+$('download-handoff').addEventListener('click',downloadPrepared);
+$('open-handoff-whatsapp').addEventListener('click',event=>{
+  if(!prepared) {event.preventDefault();return;}
+  if(!prepared.downloadStarted) downloadPrepared();
+});
+$('copy-handoff').addEventListener('click',()=>copyField($('handoff-message'),$('handoff-status'),'Mensagem copiada. Anexe a ficha para incluir as gravações.'));
+$('copy-preliminary').addEventListener('click',async()=>{
+  const field=document.createElement('textarea');
+  field.setAttribute('aria-label','Resultado preliminar');
+  field.readOnly=true;field.value=buildSummary(state.answers,state.goal,state.timing,state.config?.name||'');
+  $('download-status').before(field);
+  const copied=await copyField(field,$('download-status'),'Resultado preliminar copiado.');
+  if(copied)field.remove();
+  else field.addEventListener('blur',()=>field.remove(),{once:true});
+});
 
 async function copyField(field, status, success) {
   let copied = false;
@@ -264,6 +376,7 @@ async function copyField(field, status, success) {
     try { copied = document.execCommand('copy'); } catch { /* Manual selection is kept. */ }
   }
   status.textContent = copied ? success : 'Selecione o texto e use a opção Copiar do seu navegador.';
+  return copied;
 }
 
 function publicBase() {
@@ -292,23 +405,12 @@ function openConfig(opener) {
 }
 
 $('review-answers').addEventListener('click', () => { state.index = 0; showScreen('question'); });
-$('goal').addEventListener('change', event => { state.goal = event.target.value; $('copy-status').textContent = ''; updateSummary(); });
-$('timing').addEventListener('change', event => { state.timing = event.target.value; $('copy-status').textContent = ''; updateSummary(); });
-$('copy-summary').addEventListener('click', () => copyField($('summary'), $('copy-status'), 'Resumo copiado. Você escolhe com quem compartilhar.'));
-$('send-whatsapp').addEventListener('click', event => {
-  if (!state.config) { event.preventDefault(); return; }
-  if (!state.goal || !state.timing) {
-    event.preventDefault();
-    $('copy-status').textContent = 'Escolha seu objetivo e um prazo antes de abrir a conversa.';
-    (!state.goal ? $('goal') : $('timing')).focus();
-  }
-});
 $('restart').addEventListener('click', () => $('restart-dialog').showModal());
 $('cancel-restart').addEventListener('click', () => $('restart-dialog').close());
 $('confirm-restart').addEventListener('click', () => {
   $('restart-dialog').close();
   media.reset(); state.answers = {}; state.drafts = {}; state.index = 0; state.goal = ''; state.timing = '';
-  $('goal').value = ''; $('timing').value = ''; showScreen('intro');
+  $('handoff-form').reset(); clearPrepared(); showScreen('intro');
 });
 $('restart-dialog').addEventListener('close', () => { if (state.screen === 'result') $('restart').focus(); });
 $('open-config').addEventListener('click', () => openConfig($('open-config')));

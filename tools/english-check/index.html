@@ -48,7 +48,7 @@
 <li><img src="./cenas/apresentacao.webp" width="1080" height="720" alt="" loading="lazy"><div><h3>Apresente-se</h3><p>Conte o que você faz no trabalho.</p></div></li>
 <li><img src="./cenas/relatorio.webp" width="1080" height="720" alt="" loading="lazy"><div><h3>Avise sobre o atraso</h3><p>Escreva uma mensagem para um cliente.</p></div></li>
 <li><img src="./cenas/preliminar.webp" width="1080" height="720" alt="" loading="lazy"><div><h3>Proponha uma saída</h3><p>Responda ao cliente antes da reunião.</p></div></li>
-</ul><p class="privacy-intro">Você pode gravar, anexar ou pular as respostas em voz. Suas produções ficam neste navegador até você fechar ou recarregar a página. Ao final, você escolhe o que compartilhar.</p></section>
+</ul><p class="privacy-intro">Você pode gravar, anexar ou pular as respostas em voz. As respostas ficam neste navegador até fechar ou recarregar a página. Para receber uma avaliação, você escolhe compartilhar sua ficha e seu WhatsApp com o consultor.</p></section>
     </section>
     <section id="question-screen" class="screen activity-screen" aria-labelledby="question-title" hidden>
       <div class="activity-tracker">
@@ -79,29 +79,54 @@
     <section id="result-screen" class="screen activity-screen" aria-labelledby="result-title" hidden>
       <div class="result-layout">
         <header class="score-card">
-          <p class="scene-kicker">Desafio concluído</p>
+          <p class="scene-kicker">Resultado preliminar</p>
           <h1 id="result-title" tabindex="-1"></h1>
           <div id="score-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           <p id="result-copy"></p>
           <p id="result-note"></p>
+          <button id="go-handoff" type="button" class="button secondary">Solicitar avaliação completa</button>
         </header>
         <div class="result-detail">
           <h2>Suas respostas</h2>
           <div id="result-review" class="review-list"></div>
-          <section class="download-work"><h3>Revisão com um professor</h3><p>Baixe uma ficha com suas respostas, incluindo o texto e os áudios que você registrou. O professor pode ouvir, marcar os critérios e devolver o parecer. Você escolhe para quem enviar o arquivo.</p><button id="download-review" type="button" class="button secondary">Baixar ficha para revisão</button><p id="download-status" class="status" role="status"></p></section>
           <div class="bottom-actions"><button id="review-answers" type="button" class="text-button">Rever as situações</button><button id="restart" type="button" class="text-button">Refazer desafio</button></div>
+          <div class="personal-draft"><button id="copy-preliminary" type="button" class="text-button">Copiar resultado preliminar</button><button id="download-review" type="button" class="text-button">Salvar minha cópia sem cadastro</button><p id="download-status" class="status" role="status"></p></div>
         </div>
       </div>
-      <section class="next-step" aria-labelledby="share-heading">
-        <div class="share-intro"><h2 id="share-heading">Qual é o seu objetivo?</h2><p>Conte onde quer usar o inglês e leve seu resultado para a conversa.</p></div>
-        <div class="share-fields">
-          <form id="goals-form" class="goals-form">
-            <label for="goal">Quero usar o inglês para<select id="goal" name="goal"><option value="">Escolha seu objetivo</option></select></label>
-            <label for="timing">Pretendo começar<select id="timing" name="timing"><option value="">Escolha um prazo</option></select></label>
+      <section class="handoff" aria-labelledby="handoff-heading">
+        <div class="handoff-intro">
+          <h2 id="handoff-heading">Receba sua avaliação completa</h2>
+          <p>Informe onde quer receber a avaliação. Seu pedido chega ao consultor quando você envia a ficha. Depois da revisão, o professor pode devolver o parecer pelo seu WhatsApp.</p>
+          <p id="handoff-recipient"></p>
+        </div>
+        <div class="handoff-workspace">
+          <form id="handoff-form">
+            <div class="handoff-fields">
+              <label for="student-name">Seu nome<input id="student-name" name="studentName" autocomplete="name" maxlength="80" required></label>
+              <label for="student-phone">Seu WhatsApp<input id="student-phone" type="tel" name="studentPhone" inputmode="tel" autocomplete="tel" placeholder="(92) 99999-9999" maxlength="32" aria-describedby="student-phone-hint" required><small id="student-phone-hint">DDD + número no Brasil. Para outros países, inclua + e o código do país.</small></label>
+            </div>
+            <div class="handoff-fields goals-form">
+              <label for="goal">Seu objetivo <span>(opcional)</span><select id="goal" name="goal"><option value="">Selecione</option></select></label>
+              <label for="timing">Quando quer começar <span>(opcional)</span><select id="timing" name="timing"><option value="">Selecione</option></select></label>
+            </div>
+            <label id="consultant-phone-field" for="consultant-phone">WhatsApp do consultor <span>(opcional)</span><input id="consultant-phone" name="consultantPhone" type="tel" inputmode="tel" autocomplete="off" maxlength="32" placeholder="(92) 99999-9999" aria-describedby="recipient-hint"><small id="recipient-hint">DDD + número no Brasil. Para outros países, inclua + e o código do país. Se deixar em branco, escolha o contato no WhatsApp.</small></label>
+            <label class="handoff-permission" for="handoff-consent"><input type="checkbox" id="handoff-consent" name="shareConsent" required><span>Autorizo compartilhar com o consultor e o professor meu nome, WhatsApp, resultados, texto e gravações que entreguei para receber a avaliação.</span></label>
+            <p id="handoff-error" class="error" role="alert" hidden></p>
+            <button class="button primary" id="prepare-handoff" type="button">Preparar meu rascunho</button>
           </form>
-          <details class="summary-disclosure"><summary>Ver mensagem de compartilhamento</summary><label class="summary-label" for="summary">Seu resumo</label><textarea id="summary" rows="7" readonly spellcheck="false"></textarea></details>
-          <div class="result-actions"><a id="send-whatsapp" class="button primary whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>Conversar no WhatsApp</a><button class="button secondary" id="copy-summary" type="button">Copiar resumo</button></div>
-          <p id="contact-helper" class="muted"></p><p id="copy-status" class="status" role="status" aria-live="polite"></p>
+          <section id="handoff-ready" aria-labelledby="handoff-ready-title" hidden>
+            <h3 id="handoff-ready-title" tabindex="-1">Seu rascunho está pronto</h3>
+            <p id="handoff-return"></p>
+            <details class="summary-disclosure"><summary>Revisar a mensagem para o WhatsApp</summary><label class="summary-label" for="handoff-message">Mensagem de acompanhamento</label><textarea id="handoff-message" rows="7" readonly spellcheck="false"></textarea></details>
+            <p id="handoff-instructions">Use “Baixar ficha e abrir WhatsApp”. Na conversa, anexe a ficha HTML como documento, confira o destinatário e toque em enviar.</p>
+            <div class="handoff-actions">
+              <a id="open-handoff-whatsapp" class="button primary" target="_blank" rel="noopener noreferrer">Baixar ficha e abrir WhatsApp</a>
+              <button id="share-file" class="button secondary" type="button" hidden>Compartilhar arquivo…</button>
+              <button id="download-handoff" class="button secondary" type="button">Baixar ficha</button>
+              <button id="copy-handoff" class="button secondary" type="button">Copiar mensagem</button>
+            </div>
+            <p id="handoff-status" class="status" role="status" aria-live="polite"></p>
+          </section>
         </div>
       </section>
     </section>
@@ -109,7 +134,7 @@
   <footer class="tool-footer"><div class="footer-inner"><span>Uma ferramenta da <a href="/">DUO Soluções</a></span><a href="/privacidade/">Privacidade</a></div></footer>
   <dialog id="config-dialog" aria-labelledby="config-title">
     <div class="dialog-heading"><h2 id="config-title">Seu link do desafio</h2><button id="close-config" class="close-button" type="button" aria-label="Fechar personalização">×</button></div>
-    <p class="muted">Quem abrir seu link verá sua identificação e poderá conversar com você pelo WhatsApp ao terminar o desafio.</p>
+    <p class="muted">Ao terminar o desafio, o aluno pode preparar uma ficha com as respostas e o WhatsApp dele, enviar a você e solicitar a avaliação de um professor. Seu link identifica o contato que vai receber o pedido.</p>
     <div id="config-form">
       <label for="config-name">Nome do consultor<input id="config-name" name="name" maxlength="64" autocomplete="name" required></label>
       <label for="config-brand">Nome da marca <span class="optional">(opcional)</span><input id="config-brand" name="brand" maxlength="64" autocomplete="organization"></label>
