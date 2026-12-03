@@ -1,34 +1,29 @@
-import {
-  QUESTIONS, GOALS, TIMINGS, DUO_WHATSAPP,
-  cleanText, decodeConfig, validateConfig, buildShareUrl, emptyAnswers,
-  recordAnswer, scoreAnswers, isComplete, buildSummary, buildWhatsAppUrl
-} from './core.mjs';
+import { GOALS, TIMINGS, DUO_WHATSAPP, decodeConfig, validateConfig, buildShareUrl, buildWhatsAppUrl } from './core.mjs';
+import { QUESTIONS, scoreAssessment, buildSummary } from './assessment.mjs';
+import { createQuestionMedia } from './media.mjs';
+import { downloadReview } from './review-export.mjs';
 
 const $ = id => document.getElementById(id);
-const state = { screen: 'intro', index: 0, answers: emptyAnswers(), goal: '', timing: '', config: decodeConfig(location.hash) };
+const media = createQuestionMedia();
+const modes = ['Escuta', 'Leitura', 'Fala', 'Escrita', 'Escuta e fala'];
+const state = { screen: 'intro', index: 0, answers: {}, drafts: {}, goal: '', timing: '', config: decodeConfig(location.hash) };
 let dialogOpener = null;
-
 function node(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
   if (text !== undefined) el.textContent = text;
   return el;
 }
-
-function focus(id) {
-  requestAnimationFrame(() => $(id)?.focus({ preventScroll: true }));
-}
-
+function focus(id) { requestAnimationFrame(() => $(id)?.focus({ preventScroll:true })); }
 function showScreen(screen) {
+  media.leave();
   state.screen = screen;
-  for (const name of ['intro', 'question', 'result']) $(`${name}-screen`).hidden = name !== screen;
+  for (const name of ['intro','question','result']) $(name + '-screen').hidden = name !== screen;
   if (screen === 'question') renderQuestion();
   if (screen === 'result') renderResult();
-  const target = { intro: 'intro-title', question: 'question-title', result: 'result-title' }[screen];
-  focus(target);
-  $('main').scrollIntoView({ block: 'start', behavior: 'auto' });
+  focus({ intro:'intro-title',question:'question-title',result:'result-title' }[screen]);
+  $('main').scrollIntoView({block:'start'});
 }
-
 function showBrand() {
   const config = state.config;
   $('representative').hidden = !config;
@@ -48,106 +43,200 @@ function showBrand() {
   if (state.screen === 'result') updateSummary();
 }
 
-function renderQuestion() {
-  const q = QUESTIONS[state.index];
-  const confirmed = Object.hasOwn(state.answers, q.id);
-  const savedAnswer = confirmed ? state.answers[q.id] : '';
-  $('progress-label').textContent = `Situação ${state.index + 1} de ${QUESTIONS.length}`;
-  const scenes = {
-    clarification: ['Reunião', 'A chamada'],
-    introduction: ['Apresentação', 'Primeiro dia'],
-    scheduling: ['Agenda', 'O convite']
-  };
-  const [kind, title] = scenes[q.id];
-  $('scene-kind').textContent = kind;
-  $('skill-label').textContent = title;
-  for (const scene of $('activity-scene').querySelectorAll('[data-scene]')) {
-    scene.hidden = scene.dataset.scene !== q.id;
-  }
-  $('question-title').textContent = q.prompt;
-  [...$('progress-bars').children].forEach((bar, index) => {
-    bar.className = index === state.index ? 'current' : Object.hasOwn(state.answers, QUESTIONS[index].id) ? 'done' : '';
-  });
-  const options = $('options');
-  options.replaceChildren();
-  q.options.forEach((option, index) => {
-    const label = node('label', 'option');
-    const input = document.createElement('input');
-    input.type = 'radio'; input.name = 'answer'; input.value = option.id;
-    input.checked = savedAnswer === option.id;
-    input.disabled = confirmed;
-    input.addEventListener('change', () => {
-      $('question-error').hidden = true;
+function errorMessage(message) {
+  const err = $('question-error');
+  err.textContent = message;
+  err.hidden = false;
+  err.scrollIntoView({ block:'nearest' });
+}
+function availableToNavigate() {
+  if (!media.isRecording()) return true;
+  errorMessage('Pare a gravação antes de mudar de situação.');
+  return false;
+}
+function objectiveFields(q, response, locked) {
+  const wrapper = $('options');
+  for (const part of q.parts) {
+    const group = node('fieldset', 'part');
+    group.append(node('legend', '', part.label));
+    part.options.forEach((option, index) => {
+      const label = node('label','option');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = part.id;
+      radio.value = option.id;
+      radio.checked = response[part.id] === option.id;
+      radio.disabled = locked;
+      radio.addEventListener('change', () => {
+        state.drafts[q.id] = { ...state.drafts[q.id], [part.id]:option.id };
+        $('question-error').hidden = true;
+      });
+      const letter = node('span','option-letter',String.fromCharCode(65+index));
+      letter.setAttribute('aria-hidden','true');
+      const copy = node('span','option-text',option.text);
+      if (locked && (option.id === part.correct || radio.checked)) {
+        const right = option.id === part.correct;
+        label.classList.add(right ? 'correct' : 'incorrect');
+        copy.append(node('span','option-state',right ? 'Correta' : 'Sua escolha'));
+      }
+      label.append(radio,letter,copy);
+      group.append(label);
     });
-    const copy = node('span', 'option-text', option.text);
-    copy.lang = 'en';
-    if (confirmed && option.id === q.correctOptionId) {
-      label.classList.add('correct');
-      const badge = node('span', 'option-state', 'Frase adequada à situação'); badge.lang = 'pt-BR'; copy.append(badge);
-    }
-    if (confirmed && savedAnswer === option.id && option.id !== q.correctOptionId) {
-      label.classList.add('incorrect');
-      const badge = node('span', 'option-state', 'Sua escolha · outra intenção'); badge.lang = 'pt-BR'; copy.append(badge);
-    }
-    const letter = node('span', 'option-letter', String.fromCharCode(65 + index));
-    letter.setAttribute('aria-hidden', 'true');
-    label.append(input, letter, copy);
-    options.append(label);
-  });
-  $('question-error').hidden = true;
-  $('confirm-answer').hidden = confirmed;
-  $('next').hidden = !confirmed;
-  $('next').textContent = state.index === QUESTIONS.length - 1 ? 'Ver meu resultado' : 'Próxima situação';
-  $('previous').textContent = state.index === 0 ? 'Voltar ao início' : 'Situação anterior';
-  $('answer-feedback').hidden = !confirmed;
-  if (confirmed) {
-    const correct = state.answers[q.id] === q.correctOptionId;
-    $('answer-feedback').classList.toggle('needs-review', !correct);
-    $('feedback-title').textContent = correct ? 'Isso mesmo!' : 'Vamos conferir o sentido da frase';
-    $('feedback-copy').textContent = q.explanation;
+    wrapper.append(group);
   }
 }
 
-function renderResult() {
-  if (!isComplete(state.answers)) {
-    state.index = QUESTIONS.findIndex(q => !Object.hasOwn(state.answers, q.id));
-    showScreen('question');
+function renderQuestion() {
+  media.leave();
+  const q = QUESTIONS[state.index];
+  const saved = state.answers[q.id];
+  const locked = Boolean(saved);
+  const response = saved || state.drafts[q.id] || {};
+  $('scene-kind').textContent = modes[state.index];
+  $('skill-label').textContent = q.title;
+  $('question-title').textContent = q.prompt;
+  $('progress-label').textContent = 'Situação ' + (state.index + 1) + ' de ' + QUESTIONS.length;
+  for (const scene of $('activity-scene').querySelectorAll('[data-scene]')) scene.hidden = scene.dataset.scene !== q.id;
+  [...$('progress-bars').children].forEach((bar,i) => { bar.className=i===state.index?'current':state.answers[QUESTIONS[i].id]?'done':''; });
+  $('reading-message').hidden = q.type !== 'reading';
+  $('reading-message').textContent = q.type === 'reading' ? q.stimulus : '';
+  $('question-media').replaceChildren();
+  if (['listening','speaking','interaction'].includes(q.type)) {
+    media.show($('question-media'),q.id,{stimulus:state.index+1,record:q.type!=='listening',readonly:locked,label:q.title,
+      onChange:() => { $('question-error').hidden = true; }});
+  }
+  $('options').replaceChildren();
+  objectiveFields(q,response,locked);
+  $('writing-block').hidden = q.type !== 'writing';
+  $('written').readOnly = locked;
+  $('written').value = response.text || '';
+  $('question-error').hidden = true;
+  $('answer-feedback').hidden = !locked;
+  $('previous').textContent = state.index === 0 ? 'Voltar ao início' : 'Voltar';
+  $('confirm-answer').hidden = locked && Boolean(q.parts.length);
+  $('confirm-answer').textContent = locked ? 'Alterar resposta' : q.parts.length ? 'Conferir resposta' : 'Confirmar resposta';
+  $('skip-answer').hidden = locked || Boolean(q.parts.length);
+  $('next').hidden = !locked;
+  $('next').textContent = state.index === QUESTIONS.length-1 ? 'Ver meu resultado' : 'Próxima situação';
+  if (!locked) return;
+  const scored = scoreAssessment(state.answers).objectives.find(item=>item.id===q.id);
+  $('feedback-title').textContent = scored ? scored.score+' de '+scored.max+' itens corretos' : saved.status==='skipped' ? 'Resposta pulada' : 'Resposta registrada';
+  $('feedback-copy').textContent = scored ? scored.parts.map(part=>part.explanation).join(' ') :
+    saved.status==='skipped' ? 'Esta produção fica sem avaliação. Você pode voltar e responder.' : 'Esta produção estará na sua ficha para revisão por um professor.';
+  $('answer-feedback').classList.toggle('needs-review',Boolean(scored && scored.score<scored.max));
+}
+function checkAnswer() {
+  if (!availableToNavigate()) return;
+  const q = QUESTIONS[state.index];
+  if (state.answers[q.id]) {
+    if (!q.parts.length) {
+      state.drafts[q.id] = { ...state.answers[q.id] };
+      delete state.answers[q.id];
+      renderQuestion();
+    }
     return;
   }
-  const score = scoreAnswers(state.answers);
-  $('result-title').replaceChildren(
-    node('strong', 'score-numerator', String(score)),
-    node('span', 'score-denominator', ' de ' + QUESTIONS.length),
-    node('span', 'score-caption', 'situações corretas')
-  );
-  [...$('score-track').children].forEach((mark, index) => mark.classList.toggle('hit', index < score));
-  $('result-copy').textContent = [
-    'Abra cada situação para descobrir a expressão e praticar de novo.',
-    'Você reconheceu uma expressão. Revise as outras duas para ampliar seu repertório.',
-    'Você reconheceu duas expressões. Abra a situação que faltou para praticá-la.',
-    'Você reconheceu as três expressões. Experimente usá-las na próxima conversa.'
-  ][score];
-  $('result-note').textContent = 'A pontuação vale para as três situações deste desafio.';
-  const review = $('result-review'); review.replaceChildren();
-  QUESTIONS.forEach(q => {
-    const item = node('details', 'review-item');
-    const summary = node('summary', '');
-    const title = node('span', 'review-label', q.skill);
-    const correct = state.answers[q.id] === q.correctOptionId;
-    const status = node('span', `review-state${correct ? '' : ' revisit'}`, correct ? 'Acertou' : 'Revisar');
-    summary.append(title, status);
-    const body = node('div', 'review-body');
-    const selected = q.options.find(option => option.id === state.answers[q.id]);
-    const appropriate = q.options.find(option => option.id === q.correctOptionId);
-    const choice = node('p', '', `Sua escolha: ${selected.text}`);
-    const answer = node('p', 'correct-phrase', `Frase adequada: ${appropriate.text}`);
-    body.append(choice, answer, node('p', '', q.explanation)); item.append(summary, body); review.append(item);
+  if (q.parts.length) {
+    const selections = {};
+    for (const part of q.parts) {
+      const checked = $('options').querySelector('input[name="'+part.id+'"]:checked');
+      if (!checked) {
+        $('options').querySelector('input[name="'+part.id+'"]')?.focus();
+        errorMessage('Falta escolher uma opção em “'+part.label+'”');
+        return;
+      }
+      selections[part.id]=checked.value;
+    }
+    state.answers[q.id]=selections;
+  } else if (q.type==='writing') {
+    const text = $('written').value.trim();
+    if (!text) { $('written').focus(); errorMessage('Escreva sua mensagem ou escolha pular esta resposta.'); return; }
+    state.answers[q.id]={status:'submitted',text};
+  } else {
+    if (!media.getRecording(q.id)) { errorMessage('Grave ou anexe um áudio, ou escolha pular esta resposta.'); return; }
+    state.answers[q.id]={status:'submitted'};
+  }
+  renderQuestion();
+  $('feedback-title').focus({preventScroll:true});
+  $('answer-feedback').scrollIntoView({block:'nearest'});
+}
+function nextQuestion() {
+  if (!availableToNavigate()) return;
+  if (state.index < QUESTIONS.length-1) state.index++;
+  else {
+    const missing=QUESTIONS.findIndex(q=>!state.answers[q.id]);
+    if(missing<0){showScreen('result');return;}
+    state.index=missing;
+  }
+  showScreen('question');
+}
+function renderResult() {
+  const report = scoreAssessment(state.answers);
+  $('result-title').replaceChildren(node('strong','score-numerator',report.score),node('span','score-denominator',' / '+report.max),node('span','score-caption','pontos em compreensão'));
+  [...$('score-track').children].forEach((mark,i)=>mark.classList.toggle('hit',i<report.score));
+  $('result-copy').textContent = 'Escuta: '+report.objectives[0].score+'/2. Leitura: '+report.objectives[1].score+'/2.';
+  $('result-note').textContent = report.submitted+' de 3 produções registradas para revisão. Esta amostra descreve seu desempenho nas situações do desafio.';
+  const review=$('result-review');review.replaceChildren();
+  QUESTIONS.forEach((q,i)=>{
+    const obj=report.objectives.find(r=>r.id===q.id);
+    const submitted=state.answers[q.id]?.status==='submitted';
+    const item=node('details','review-item');
+    const summary=node('summary','');
+    summary.append(node('span','review-label',q.title),node('span','review-state'+((obj?obj.score<obj.max:!submitted)?' revisit':''),obj?obj.score+'/2':submitted?'A revisar':'Pulada'));
+    const body=node('div','review-body');
+    if(obj) {
+      for (const part of obj.parts) body.append(node('p','',part.label+' '+part.selectedText+'. '+part.explanation));
+    } else {
+      body.append(node('p','',submitted?'Critérios para o professor: '+q.rubric.join(' '):'Sem amostra para avaliar.'));
+      if(submitted && q.type==='writing')body.append(node('p','',state.answers[q.id].text));
+    }
+    const revisit=node('button','text-button','Abrir situação');
+    revisit.type='button';revisit.addEventListener('click',()=>{state.index=i;showScreen('question');});
+    body.append(revisit);item.append(summary,body);review.append(item);
   });
-  $('goal').value = state.goal; $('timing').value = state.timing;
-  $('copy-status').textContent = '';
+  $('goal').value=state.goal; $('timing').value=state.timing;
+  $('copy-status').textContent=''; $('download-status').textContent='';
   updateSummary();
 }
-
+function reviewItems(report) {
+  return QUESTIONS.map(q=>{
+    const obj=report.objectives.find(r=>r.id===q.id);
+    const answer=state.answers[q.id];
+    return {title:q.title,prompt:q.prompt,criteria:obj?obj.parts.map(p=>p.label):q.rubric,
+      type:obj?'objective':q.type==='writing'?'writing':'speaking',points:obj?.score,
+      responseText:obj?obj.parts.map(p=>p.label+' '+p.selectedText+' ('+(p.isCorrect?'correta':'rever')+')').join('\n'):answer?.text||'',
+      audio:answer?.status==='submitted'&&q.type!=='writing'?media.getRecording(q.id):undefined};
+  });
+}
+$('download-review').addEventListener('click',async()=>{
+  const button=$('download-review');button.disabled=true;
+  try {
+    const report=scoreAssessment(state.answers);
+    await downloadReview({items:reviewItems(report),objectiveScore:report.score,objectiveMax:report.max});
+    $('download-status').textContent='Ficha preparada. Você pode encaminhar o arquivo baixado ao professor.';
+  } catch { $('download-status').textContent='Não foi possível baixar a ficha. Tente abrir o desafio diretamente no navegador e permita downloads.'; }
+  finally {button.disabled=false;}
+});
+$('written').addEventListener('input',()=>{const q=QUESTIONS[state.index];state.drafts[q.id]={text:$('written').value};$('question-error').hidden=true;});
+$('start').addEventListener('click',()=>{
+  const first=QUESTIONS.findIndex(q=>!state.answers[q.id]);state.index=Math.max(0,first);showScreen('question');
+});
+$('confirm-answer').addEventListener('click',checkAnswer);
+$('options').addEventListener('keydown',event=>{if(event.key==='Enter' && event.target.matches('input')){event.preventDefault();checkAnswer();}});
+$('skip-answer').addEventListener('click',()=>{
+  if(!availableToNavigate()) return;
+  const q=QUESTIONS[state.index];
+  if(q.parts.length || state.answers[q.id]) return;
+  if (q.type !== 'writing') media.removeRecording(q.id);
+  delete state.drafts[q.id];
+  state.answers[q.id]={status:'skipped'};
+  nextQuestion();
+});
+$('previous').addEventListener('click',()=>{
+  if(!availableToNavigate())return;
+  if(!state.index)showScreen('intro');else {state.index--;showScreen('question');}
+});
+$('next').addEventListener('click',nextQuestion);
 function updateSummary() {
   const text = buildSummary(state.answers, state.goal, state.timing, state.config?.name || '');
   $('summary').value = text;
@@ -177,6 +266,16 @@ async function copyField(field, status, success) {
   status.textContent = copied ? success : 'Selecione o texto e use a opção Copiar do seu navegador.';
 }
 
+function publicBase() {
+  if (location.protocol === 'http:' || location.protocol === 'https:' || location.protocol === 'file:') return location.href;
+  return document.querySelector('link[rel=canonical]').href;
+}
+function replaceFragment(hash) {
+  try {
+    const current=new URL(location.href); current.hash=hash;
+    history.replaceState(null,'',current.href);
+  } catch { /* The active local profile remains usable in an isolated preview. */ }
+}
 function openConfig(opener) {
   dialogOpener = opener;
   const config = state.config;
@@ -187,48 +286,11 @@ function openConfig(opener) {
   $('config-error').hidden = true;
   $('share-status').textContent = '';
   $('share-output').hidden = !config;
-  if (config) $('share-url').value = buildShareUrl(location.href, config);
+  if (config) $('share-url').value = buildShareUrl(publicBase(), config);
   $('config-dialog').showModal();
   $('config-name').focus();
 }
 
-$('start').addEventListener('click', () => {
-  const unanswered = QUESTIONS.findIndex(q => !Object.hasOwn(state.answers, q.id));
-  state.index = unanswered < 0 ? 0 : unanswered;
-  showScreen('question');
-});
-function checkAnswer() {
-  const q = QUESTIONS[state.index];
-  if (Object.hasOwn(state.answers, q.id)) return;
-  const choice = $('options').querySelector('input[name="answer"]:checked');
-  if (!choice) {
-    $('question-error').hidden = false;
-    $('options').querySelector('input')?.focus();
-    $('question-error').scrollIntoView({ block: 'nearest' });
-    return;
-  }
-  state.answers = recordAnswer(state.answers, q.id, choice.value);
-  renderQuestion();
-  $('feedback-title').focus({ preventScroll: true });
-  $('answer-feedback').scrollIntoView({ block: 'nearest' });
-}
-
-$('confirm-answer').addEventListener('click', checkAnswer);
-$('options').addEventListener('keydown', event => {
-  if (event.key === 'Enter' && event.target.matches('input[type="radio"]')) {
-    event.preventDefault();
-    checkAnswer();
-  }
-});
-$('previous').addEventListener('click', () => {
-  if (state.index === 0) showScreen('intro');
-  else { state.index -= 1; renderQuestion(); focus('question-title'); }
-});
-$('next').addEventListener('click', () => {
-  if (!Object.hasOwn(state.answers, QUESTIONS[state.index].id)) return;
-  if (state.index === QUESTIONS.length - 1) { if (isComplete(state.answers)) showScreen('result'); }
-  else { state.index += 1; renderQuestion(); focus('question-title'); }
-});
 $('review-answers').addEventListener('click', () => { state.index = 0; showScreen('question'); });
 $('goal').addEventListener('change', event => { state.goal = event.target.value; $('copy-status').textContent = ''; updateSummary(); });
 $('timing').addEventListener('change', event => { state.timing = event.target.value; $('copy-status').textContent = ''; updateSummary(); });
@@ -245,26 +307,31 @@ $('restart').addEventListener('click', () => $('restart-dialog').showModal());
 $('cancel-restart').addEventListener('click', () => $('restart-dialog').close());
 $('confirm-restart').addEventListener('click', () => {
   $('restart-dialog').close();
-  state.answers = emptyAnswers(); state.index = 0; state.goal = ''; state.timing = '';
+  media.reset(); state.answers = {}; state.drafts = {}; state.index = 0; state.goal = ''; state.timing = '';
   $('goal').value = ''; $('timing').value = ''; showScreen('intro');
 });
 $('restart-dialog').addEventListener('close', () => { if (state.screen === 'result') $('restart').focus(); });
 $('open-config').addEventListener('click', () => openConfig($('open-config')));
 $('close-config').addEventListener('click', () => $('config-dialog').close());
 $('config-dialog').addEventListener('close', () => { if (dialogOpener && !dialogOpener.hidden) dialogOpener.focus(); });
-$('config-form').addEventListener('submit', event => {
-  event.preventDefault();
+$('config-form').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+    event.preventDefault(); $('generate-link').click();
+  }
+});
+$('generate-link').addEventListener('click', () => {
   const raw = { name: $('config-name').value, brand: $('config-brand').value, phone: $('config-phone').value, photo: $('config-photo').value };
   const { config, error } = validateConfig(raw);
   $('config-error').hidden = !error;
   $('config-error').textContent = error;
   if (!config) return;
-  const link = buildShareUrl(location.href, config);
+  const link = buildShareUrl(publicBase(), config);
   state.config = config;
-  history.replaceState(null, '', link);
+  replaceFragment(new URL(link).hash);
   $('config-warning').hidden = true;
   showBrand();
   $('share-url').value = link;
+  if (location.protocol === 'file:') $('share-output').querySelector('.field-help').textContent = 'Este link abre o arquivo neste computador. Para enviar a outra pessoa, gere o link na versão publicada do Duo Tools.';
   $('share-output').hidden = false;
   $('share-status').textContent = 'Link pronto. Sua identificação já aparece nesta página.';
   $('copy-link').focus();
@@ -272,7 +339,7 @@ $('config-form').addEventListener('submit', event => {
 $('copy-link').addEventListener('click', () => copyField($('share-url'), $('share-status'), 'Link copiado. Ele não contém respostas de alunos.'));
 $('reset-brand').addEventListener('click', () => {
   state.config = null;
-  const url = new URL(location.href); url.hash = ''; history.replaceState(null, '', url.href);
+  replaceFragment('');
   $('config-warning').hidden = true;
   showBrand();
   $('config-dialog').close();

@@ -1,21 +1,29 @@
 # Duo English Check
 
-Ferramenta estática do Duo Tools para praticar três situações de inglês profissional e demonstrar uma página personalizada de captação para consultores de cursos.
+Desafio de inglês profissional com cinco situações, acessível pelo navegador. O consultor pode criar um link com seu nome, marca e WhatsApp. O aluno consegue experimentar a atividade sem cadastro.
 
-## Funcionamento
+## As cinco situações
 
-- `index.html` e `styles.css`: interface responsiva, sem dependências.
-- `core.mjs`: questões, pontuação e funções puras de configuração, resumo e links.
-- `app.mjs`: fluxo do desafio e personalização.
-- O módulo de configuração gera `#config=v1.<base64url>` a partir de nome, marca, WhatsApp e link HTTPS da foto. A codificação permite compartilhar dados públicos; não é criptografia ou verificação de vínculo com uma escola.
-- As respostas do aluno e os objetivos ficam somente na memória da página. Recarregar inicia outro desafio. Não há servidor, cadastro ou transmissão automática.
-- O WhatsApp é aberto somente por ação do visitante, com um texto que ele pode revisar antes de enviar. A demonstração sem consultor configurado oferece copiar o resumo; a consulta comercial à DUO pede personalização da ferramenta, e não aulas de inglês.
-- O resultado informa acertos somente nas três situações. Não produz nível CEFR, diagnóstico, avaliação de pronúncia ou fluência.
+| Situação | Tarefa | Devolutiva |
+| --- | --- | --- |
+| 1. Um pedido do cliente | Ouvir o pedido e identificar o documento e o prazo. | Um ponto por informação correta. |
+| 2. Um horário para a reunião | Ler a mensagem e identificar o dia aceito e o horário que precisa ser combinado. | Um ponto por informação correta. |
+| 3. Apresente sua função | Gravar em inglês uma apresentação sobre a função e uma atividade de trabalho. | O professor pode ouvir a gravação e conferir os dois critérios da atividade. |
+| 4. Renegocie a entrega do relatório | Escrever ao cliente explicando o atraso e propondo novo prazo. | O professor pode ler a mensagem e avaliar a explicação e o prazo proposto. |
+| 5. Responda ao cliente | Ouvir o pedido e gravar uma resposta oferecendo os resultados preliminares antes da reunião. | O professor pode avaliar se a resposta atende ao pedido e comunica o compromisso. |
 
-## Publicação
+A correção automática abrange quatro informações das questões de compreensão. A escrita e as duas gravações são opcionais e aguardam leitura ou escuta por um professor. O resultado descreve o desempenho nesta atividade. Não atribui nível CEFR.
 
-Publicar esta pasta em `/tools/english-check/` junto da logo original em `/assets/site/logo-duo-solucoes.svg`. Servir por HTTP ou HTTPS, pois os scripts são módulos. Não exige build, chave de API ou biblioteca externa.
+## Privacidade e compartilhamento
 
-## Conferência
+- O link personalizado contém os dados públicos de identificação e contato do consultor. Esses dados são codificados no fragmento da URL. Qualquer pessoa com o link pode lê-los.
+- As respostas ficam na memória da página. O aluno pode pular as atividades de produção ou permitir o uso do microfone para as tarefas de fala.
+- O resumo para WhatsApp informa objetivo, prazo, resultado das questões objetivas e quais produções foram realizadas. O aluno decide se quer abrir a conversa e enviar o resumo. Os áudios e a resposta escrita ficam fora da mensagem.
+- Se quiser avaliação humana, o aluno pode salvar uma ficha HTML de revisão com as evidências de suas respostas. Ele decide se quer encaminhar o arquivo ao professor. Quem receber a ficha poderá acessar o conteúdo incluído nela.
+- Ao recarregar a página, o aluno inicia uma nova tentativa. Arquivos que ele tiver salvo e mensagens que tiver enviado seguem nos destinos escolhidos.
 
-`node --check core.mjs` e `node --check app.mjs` conferem a sintaxe. A verificação de interface deve completar o desafio, rever questões, conferir resultados, personalizar o link, abrir esse link em uma nova página, copiar o resumo e testar o encaminhamento voluntário ao WhatsApp. Conferir também URL malformada, foto indisponível e telefone inválido.
+## Código e publicação
+
+`assessment.mjs` reúne as atividades, critérios, pontuação e resumo. `core.mjs` cuida do perfil do consultor e dos links. `app.mjs` conduz a navegação e os controles de compartilhamento.
+
+Esta revisão está preparada para publicação no catálogo, com a rota prevista `/tools/english-check/`. A publicação em produção depende da integração da revisão ao site. Para testar em desenvolvimento, sirva a raiz do site por HTTP em localhost. Para uso público, sirva por HTTPS, com os módulos, mídias e fontes da ferramenta e o logotipo em `/assets/site/logo-duo-solucoes.svg`.

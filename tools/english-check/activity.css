@@ -138,3 +138,30 @@
 .activity-screen :is(#result-note,#contact-helper) { background:transparent; }
 #result-review .review-item { color:#F0F2F3; }
 #answer-feedback h2, #answer-feedback p { color:#f4f4f4; }
+.scenes ul { grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px; }
+.privacy-intro,.download-work p { color:#c3cbd0; font-size:.94rem; line-height:1.45; }
+.privacy-intro { margin:24px 0 0; }
+#reading-message { margin:16px 0; border-left:3px solid #e89670; padding:12px 18px; background:#212b33; font-size:1.12rem; }
+#options .part { display:grid; gap:7px; margin:6px 0 15px; }
+#options .part legend { margin:0 0 8px; font-size:1.03rem; font-weight:650; }
+#options .part .option { min-height:43px; padding:9px 13px; }
+#options .part .option-letter { width:23px; height:23px; }
+#writing-block { display:block; margin:15px 0; font-weight:600; }
+#written { color:#fff; background:#212b33; border-color:#70808a; font:inherit; }
+#skip-answer,.media-download { color:#ffc4a8; }
+#question-media:empty { display:none; }
+.media-block { min-width:0; margin:12px 0 18px; }
+.media-block p,.media-status { font-size:.93rem; line-height:1.45; margin:7px 0; }
+.media-block audio,.media-player { width:min(100%,390px); display:block; margin:8px 0; }
+.media-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.media-button { background:#28353e; color:#fff; border:1px solid #76858f; border-radius:5px; min-height:42px; padding:7px 13px; }
+.media-button:disabled { color:#afb7ba; opacity:.75; }
+.media-block input[type=file] { font-size:.85rem; width:100%; }
+#answer-feedback h2 { color:white; }
+#answer-feedback p { color:#dce0e2; white-space:pre-line; }
+.download-work { margin-top:24px; padding:16px; background:#212b33; border-radius:6px; }
+.download-work h3 { margin:0 0 7px; font-size:1.03rem; }
+#question-error { color:#ffc4a8; }
+.review-body audio { width:100%; }
+@media(max-width:900px) and (min-width:651px) { .scenes ul { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:650px) { .scenes ul { display:block; } #progress-bars span { width:21px; } }
