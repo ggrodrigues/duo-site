@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duo Tools | DUO Soluções</title>
-<meta name="description" content="Ferramentas e simuladores gratuitos para engenharia e qualidade, direto no navegador.">
+<meta name="description" content="Ferramentas e simuladores gratuitos para engenharia, qualidade e idiomas, direto no navegador.">
 <meta property="og:title" content="ArcCore | DUO Tools">
 <meta property="og:description" content="Explore Cúpria com MAX e aprenda a montar circuitos de resistores jogando no navegador.">
 <meta property="og:image" content="https://duosolucoesam.com.br/assets/tools/arccore-title-social.jpg">
@@ -44,6 +44,7 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) { #duo-tools .duo-catalog-card { transition: none; } #duo-tools .duo-catalog-card:hover { transform: none; } }
 #duo-tools [data-area="eletronica"] { --area-forte: #2F7FD1; --area-fundo: #DCEBFA; --area-texto: #0E4A86; --area-sombra: rgba(47, 127, 209, 0.32); --area-sombra-forte: rgba(47, 127, 209, 0.55); }
 #duo-tools [data-area="qualidade"] { --area-forte: #F2B705; --area-fundo: #FFF1C2; --area-texto: #6B4E00; --area-sombra: rgba(232, 168, 0, 0.34); --area-sombra-forte: rgba(232, 168, 0, 0.58); }
+#duo-tools [data-area="idiomas"] { --area-forte: #7753B2; --area-fundo: #EEE8F8; --area-texto: #4D2D80; --area-sombra: rgba(119, 83, 178, 0.25); --area-sombra-forte: rgba(119, 83, 178, 0.42); }
 #duo-tools [data-area="processo"] { --area-forte: #8A96A3; --area-fundo: #E6E9ED; --area-texto: #3D4752; --area-sombra: rgba(74, 88, 104, 0.28); --area-sombra-forte: rgba(74, 88, 104, 0.50); }
 #duo-tools .duo-tool-area { align-self: flex-start; font: 700 11.5px/1.4 Montserrat, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--area-texto); background: var(--area-fundo); padding: 3px 9px; border-radius: 6px; }
 #duo-tools .duo-catalog-card[hidden] { display: none; }
@@ -103,7 +104,7 @@ body { margin: 0; }
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div class="duo-tools-eyebrow">Duo Tools</div>
 <h1 id="duo-tools-title" style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1.15; color: #0B2A4A; text-wrap: balance">Ferramentas e simuladores gratuitos</h1>
-<p style="margin: 0; font-size: 18px; color: #4A5560; max-width: 540px">Calculadoras, jogos e simuladores para praticar e resolver as contas do dia a dia em eletrônica, qualidade e engenharia de processo. Feitos pela DUO, que desenvolve software para a indústria.</p>
+<p style="margin: 0; font-size: 18px; color: #4A5560; max-width: 540px">Calculadoras, jogos e simuladores para praticar e resolver as contas do dia a dia em eletrônica, qualidade, engenharia de processo e inglês profissional. Feitos pela DUO, que desenvolve software para a indústria.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px">
 <a href="#ferramentas" style="text-decoration: none; background: #F2622D; color: #FFFFFF; font-weight: 600; padding: 14px 24px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Explorar o catálogo</a>
 </div>
@@ -128,6 +129,7 @@ body { margin: 0; }
 <button type="button" class="duo-filtro" data-filtro="eletronica" data-area="eletronica" aria-pressed="false">Eletrônica</button>
 <button type="button" class="duo-filtro" data-filtro="qualidade" data-area="qualidade" aria-pressed="false">Qualidade</button>
 <button type="button" class="duo-filtro" data-filtro="processo" data-area="processo" aria-pressed="false">Engenharia de Processo</button>
+<button type="button" class="duo-filtro" data-filtro="idiomas" data-area="idiomas" aria-pressed="false">Idiomas</button>
 </div>
 <div class="duo-catalog-grid">
 <article class="duo-catalog-card" data-area="eletronica">
@@ -247,6 +249,18 @@ body { margin: 0; }
 <p class="duo-tool-description">Informe as paradas, o ritmo real e as peças boas do turno e veja o OEE decomposto em disponibilidade, desempenho e qualidade. O gráfico mostra quanto tempo cada perda tirou do turno.</p>
 <span class="duo-tool-status">Em desenvolvimento</span>
 </article>
+<article class="duo-catalog-card" data-area="idiomas">
+<span class="duo-tool-area">Idiomas</span>
+<div class="duo-tool-identity">
+<img src="/tools/english-check/icon.svg" alt="" width="48" height="48" class="duo-tool-logo">
+<div>
+<h3>Duo English Check</h3>
+<p class="duo-tool-descriptor">Inglês em cinco situações de trabalho</p>
+</div>
+</div>
+<p class="duo-tool-description">Ouça um cliente, leia um convite e responda em inglês com sua voz e por escrito. Veja os acertos de compreensão e escolha se quer compartilhar suas produções com um professor.</p>
+<a class="duo-tool-launch" href="/tools/english-check/">Experimentar o desafio</a>
+</article>
 </div>
 <a class="duo-catalog-suggestion" href="mailto:comercial@duosolucoesam.com.br?subject=Sugest%C3%A3o%20para%20o%20Duo%20Tools">
 <span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 99px; background: #F2622D; color: #FFFFFF"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 4v12M4 10h12"></path></svg></span>
@@ -289,4 +303,5 @@ body { margin: 0; }
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "44e2e6b843574a148e409724fed19a91"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
+
 
