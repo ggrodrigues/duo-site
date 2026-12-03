@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Pratique inglês em três situações do trabalho, confira as respostas comentadas e compartilhe seu objetivo com um consultor, se quiser.">
-  <meta name="theme-color" content="#101012">
+  <meta name="theme-color" content="#13191E">
   <meta property="og:title" content="Duo English Check · Inglês no trabalho">
   <meta property="og:description" content="Três situações, respostas comentadas e prática gratuita no navegador.">
   <meta property="og:type" content="website">
@@ -42,7 +42,11 @@
         <figure class="hero-image"><img src="/assets/site/home-hero-poster.jpg" width="1920" height="1080" alt="Dois profissionais conversam em frente a um monitor na fábrica.">
         <figcaption><span lang="en">“Shall we get started?”</span><small>Vamos começar?</small></figcaption></figure>
       </div>
-      <section class="scenes" aria-labelledby="scenes-title"><h2 id="scenes-title">Três situações para praticar</h2><ul><li><span class="scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><path d="M7 8h9M7 12h6"/></svg></span><div><h3>Reunião</h3><p>Pedir para alguém repetir uma frase.</p></div></li><li><span class="scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.5 17c.6-3.1 6.4-3.1 7 0M15 10h4m-4 4h3"/></svg></span><div><h3>Apresentação</h3><p>Dizer seu nome e sua profissão.</p></div></li><li><span class="scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-13 4h2m3 0h2"/></svg></span><div><h3>Agendamento</h3><p>Combinar um dia e um horário.</p></div></li></ul></section>
+      <section class="scenes" aria-labelledby="scenes-title"><h2 id="scenes-title">Três situações para praticar</h2><ul>
+<li><img src="./cenas/reuniao.webp" width="1080" height="720" alt="" loading="lazy"><div><h3>Reunião</h3><p>Pedir para alguém repetir uma frase.</p></div></li>
+<li><img src="./cenas/apresentacao.webp" width="1080" height="720" alt="" loading="lazy"><div><h3>Apresentação</h3><p>Dizer seu nome e sua profissão.</p></div></li>
+<li><img src="./cenas/agendamento.webp" width="1080" height="720" alt="" loading="lazy"><div><h3>Agendamento</h3><p>Combinar um dia e um horário.</p></div></li>
+</ul></section>
     </section>
     <section id="question-screen" class="screen activity-screen" aria-labelledby="question-title" hidden>
       <div class="activity-tracker">
@@ -51,21 +55,10 @@
       </div>
       <div class="activity-layout">
         <aside class="scene-card" id="activity-scene" aria-label="Contexto da situação">
-          <span class="scene-kicker" id="scene-kind"></span>
-          <h2 id="skill-label"></h2>
-          <div class="scene-object meeting-object" data-scene="clarification">
-            <div class="scene-document-line"><span class="scene-live-icon" aria-hidden="true"></span><strong>Chamada de equipe</strong></div>
-            <div class="meeting-speaker"><span class="speaker-monogram" aria-hidden="true">JL</span><div><b>Jordan Lee</b><span>Falando agora</span></div></div>
-            <div class="speech-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="scene-object badge-object" data-scene="introduction" hidden>
-            <div class="scene-document-line"><span>Crachá de identificação</span><span class="badge-slot" aria-hidden="true"></span></div>
-            <div class="badge-owner"><span class="badge-monogram" aria-hidden="true">A</span><div><b>Alex</b><span>Engenharia</span></div></div>
-          </div>
-          <div class="scene-object agenda-object" data-scene="scheduling" hidden>
-            <div class="scene-document-line"><strong>Convite de reunião</strong><span class="calendar-dots" aria-hidden="true"></span></div>
-            <div class="meeting-time"><div class="calendar-page"><span>TER</span><b>10h</b></div><div><b>Reunião de equipe</b><span>Terça-feira, pela manhã</span></div></div>
-          </div>
+          <img class="activity-photo" data-scene="clarification" src="./cenas/reuniao.webp" width="1080" height="720" alt="Profissional levanta a mão para falar com um colega em uma reunião por vídeo.">
+          <img class="activity-photo" data-scene="introduction" src="./cenas/apresentacao.webp" width="1080" height="720" alt="Alex, de crachá, se apresenta a um colega no laboratório de engenharia." hidden>
+          <img class="activity-photo" data-scene="scheduling" src="./cenas/agendamento.webp" width="1080" height="720" alt="Dois colegas consultam uma agenda semanal e um celular para marcar uma reunião." hidden>
+          <div class="scene-caption"><span class="scene-kicker" id="scene-kind"></span><h2 id="skill-label"></h2></div>
         </aside>
         <form id="question-form">
           <fieldset><legend id="question-title" tabindex="-1"></legend><div id="options" class="options"></div></fieldset>
