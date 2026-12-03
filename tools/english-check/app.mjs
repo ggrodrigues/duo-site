@@ -5,7 +5,7 @@ import {
 } from './core.mjs';
 
 const $ = id => document.getElementById(id);
-const state = { screen: 'intro', index: 0, answers: emptyAnswers(), selected: '', goal: '', timing: '', config: decodeConfig(location.hash) };
+const state = { screen: 'intro', index: 0, answers: emptyAnswers(), goal: '', timing: '', config: decodeConfig(location.hash) };
 let dialogOpener = null;
 
 function node(tag, className, text) {
@@ -51,7 +51,7 @@ function showBrand() {
 function renderQuestion() {
   const q = QUESTIONS[state.index];
   const confirmed = Object.hasOwn(state.answers, q.id);
-  state.selected = confirmed ? state.answers[q.id] : '';
+  const savedAnswer = confirmed ? state.answers[q.id] : '';
   $('progress-label').textContent = `Situação ${state.index + 1} de ${QUESTIONS.length}`;
   const scenes = {
     clarification: ['Reunião', 'A chamada'],
@@ -74,10 +74,9 @@ function renderQuestion() {
     const label = node('label', 'option');
     const input = document.createElement('input');
     input.type = 'radio'; input.name = 'answer'; input.value = option.id;
-    input.checked = state.selected === option.id;
+    input.checked = savedAnswer === option.id;
     input.disabled = confirmed;
     input.addEventListener('change', () => {
-      state.selected = option.id;
       $('question-error').hidden = true;
     });
     const copy = node('span', 'option-text', option.text);
@@ -86,7 +85,7 @@ function renderQuestion() {
       label.classList.add('correct');
       const badge = node('span', 'option-state', 'Frase adequada à situação'); badge.lang = 'pt-BR'; copy.append(badge);
     }
-    if (confirmed && state.selected === option.id && option.id !== q.correctOptionId) {
+    if (confirmed && savedAnswer === option.id && option.id !== q.correctOptionId) {
       label.classList.add('incorrect');
       const badge = node('span', 'option-state', 'Sua escolha · outra intenção'); badge.lang = 'pt-BR'; copy.append(badge);
     }
@@ -198,13 +197,28 @@ $('start').addEventListener('click', () => {
   state.index = unanswered < 0 ? 0 : unanswered;
   showScreen('question');
 });
-$('question-form').addEventListener('submit', event => {
-  event.preventDefault();
+function checkAnswer() {
   const q = QUESTIONS[state.index];
   if (Object.hasOwn(state.answers, q.id)) return;
-  if (!state.selected) { $('question-error').hidden = false; $('options').querySelector('input')?.focus(); return; }
-  state.answers = recordAnswer(state.answers, q.id, state.selected);
-  renderQuestion(); focus('feedback-title');
+  const choice = $('options').querySelector('input[name="answer"]:checked');
+  if (!choice) {
+    $('question-error').hidden = false;
+    $('options').querySelector('input')?.focus();
+    $('question-error').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  state.answers = recordAnswer(state.answers, q.id, choice.value);
+  renderQuestion();
+  $('feedback-title').focus({ preventScroll: true });
+  $('answer-feedback').scrollIntoView({ block: 'nearest' });
+}
+
+$('confirm-answer').addEventListener('click', checkAnswer);
+$('options').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.matches('input[type="radio"]')) {
+    event.preventDefault();
+    checkAnswer();
+  }
 });
 $('previous').addEventListener('click', () => {
   if (state.index === 0) showScreen('intro');
@@ -231,7 +245,7 @@ $('restart').addEventListener('click', () => $('restart-dialog').showModal());
 $('cancel-restart').addEventListener('click', () => $('restart-dialog').close());
 $('confirm-restart').addEventListener('click', () => {
   $('restart-dialog').close();
-  state.answers = emptyAnswers(); state.index = 0; state.selected = ''; state.goal = ''; state.timing = '';
+  state.answers = emptyAnswers(); state.index = 0; state.goal = ''; state.timing = '';
   $('goal').value = ''; $('timing').value = ''; showScreen('intro');
 });
 $('restart-dialog').addEventListener('close', () => { if (state.screen === 'result') $('restart').focus(); });

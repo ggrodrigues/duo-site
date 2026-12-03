@@ -60,12 +60,12 @@
           <img class="activity-photo" data-scene="scheduling" src="./cenas/agendamento.webp" width="1080" height="720" alt="Dois colegas consultam uma agenda semanal e um celular para marcar uma reunião." hidden>
           <div class="scene-caption"><span class="scene-kicker" id="scene-kind"></span><h2 id="skill-label"></h2></div>
         </aside>
-        <form id="question-form">
+        <div id="question-form">
           <fieldset><legend id="question-title" tabindex="-1"></legend><div id="options" class="options"></div></fieldset>
           <div id="answer-feedback" class="feedback" hidden><h2 id="feedback-title" tabindex="-1"></h2><p id="feedback-copy"></p></div>
           <p id="question-error" class="error" role="alert" hidden>Escolha uma das frases para conferir.</p>
-          <div class="screen-actions"><button id="previous" class="button secondary" type="button">Voltar</button><button id="confirm-answer" class="button primary" type="submit">Conferir resposta</button><button id="next" class="button primary" type="button" hidden>Próxima situação</button></div>
-        </form>
+          <div class="screen-actions"><button id="previous" class="button secondary" type="button">Voltar</button><button id="confirm-answer" class="button primary" type="button" aria-controls="answer-feedback question-error">Conferir resposta</button><button id="next" class="button primary" type="button" hidden>Próxima situação</button></div>
+        </div>
       </div>
     </section>
     <section id="result-screen" class="screen activity-screen" aria-labelledby="result-title" hidden>
