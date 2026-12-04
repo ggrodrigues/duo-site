@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste grátis do DUOSTAT por 30 dias | DUO Soluções</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/inscricoes.css">
+<meta name="duostat-api" content="https://api.duosolucoesam.com.br">
+<meta name="duostat-turnstile" content="0x4AAAAAAFVwOYTkfoq-IlZO">
+</head><body>
+<header class="top"><div class="top-inner"><a href="/" aria-label="Página inicial da DUO"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções"></a><a class="back" href="/duostat/">← Sobre o DUOSTAT</a></div></header>
+<main><p class="eyebrow">DUOSTAT • Windows</p><h1 id="titulo">Teste grátis do DUOSTAT por 30 dias</h1><p class="intro" id="introducao">Cadastre-se e confirme seu e-mail para receber a licença de teste e o instalador para Windows. Não precisa de cartão.</p>
+<form id="form-pedido" class="card grid" method="POST" data-fluxo="trial">
+
+<label>Nome<input class="field" type="text" name="nome" autocomplete="name" required></label>
+<label>E-mail corporativo<input class="field" type="email" name="email" autocomplete="email" required></label>
+<div class="pair"><label>Empresa<input class="field" type="text" name="empresa" autocomplete="organization" required></label><label>Cargo <span class="optional">(opcional)</span><input class="field" type="text" name="cargo" autocomplete="organization-title" ></label></div>
+
+<label class="check"><input type="checkbox" name="aceite_privacidade" value="sim" required><span>Li e aceito a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+<div id="trial-humano"></div><p id="nota-pedido" class="note" role="status" aria-live="polite">Carregando a verificação anti-robô…</p><noscript><p>Ative o JavaScript ou fale com a DUO para pedir o teste.</p></noscript>
+<button class="send" id="botao-pedido" type="submit" disabled>Receber a licença de teste</button>
+</form>
+<div class="card" id="trial-enviado" hidden tabindex="-1">
+<h2>Confira seu e-mail.</h2>
+<p>Enviamos para <b id="trial-email"></b> um link para confirmar o endereço. Ao confirmar, a licença de 30 dias e o link do instalador chegam na hora.</p>
+<p>O link vale por 2 horas e funciona uma vez. Não chegou em 5 minutos? Procure na caixa de spam ou de lixo eletrônico, ou escreva para <a href="mailto:comercial@duosolucoesam.com.br">comercial@duosolucoesam.com.br</a>.</p>
+</div>
+<p class="foot">Dúvidas? <a href="/contato/">Fale com a DUO</a>.</p>
+</main>
+<script>
+/* Representante: um link com ?rep=CODIGO marca o visitante por 90 dias; vale o primeiro representante.
+   Só códigos cadastrados valem. Quem é cada código fica no cadastro interno da DUO, fora do site. */
+(function () {
+  var CODIGOS = ["b2q5s3"];
+  var K = "duo_rep", D = 90 * 864e5, agora = Date.now(), salvo = null;
+  try { salvo = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {}
+  if (salvo && (agora - salvo.em > D || CODIGOS.indexOf(salvo.rep) < 0)) salvo = null;
+  var p = (new URLSearchParams(location.search).get("rep") || "").toLowerCase();
+  if (p && CODIGOS.indexOf(p) >= 0 && !salvo) {
+    salvo = { rep: p, em: agora };
+    try { localStorage.setItem(K, JSON.stringify(salvo)); } catch (e) {}
+  }
+  if (salvo) document.querySelectorAll(".campo-rep").forEach(function (c) {
+    c.value = "código " + salvo.rep + ", link aberto em " + new Date(salvo.em).toLocaleDateString("pt-BR");
+  });
+})();
+</script>
+<script src="/assets/inscricoes.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "44e2e6b843574a148e409724fed19a91"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
