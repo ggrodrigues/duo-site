@@ -1,0 +1,15 @@
+.share-dialog{width:min(430px,calc(100% - 28px));border:1px solid #b4c6d2;border-radius:15px;padding:22px;color:#102e48;background:white;box-shadow:0 16px 70px #061a3740}
+.share-dialog::backdrop{background:#071729a6}
+.share-dialog h2{margin:0 0 14px}.share-dialog p{margin:6px 0 12px}
+.share-dialog label{display:block;font-weight:650;margin:10px 0 5px}
+.share-dialog input{width:100%;min-width:0;padding:10px 12px;font:inherit;border:1px solid #9db0bc;border-radius:8px;color:inherit}
+.share-dialog .share-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.share-dialog .share-status:not(:empty){font-size:.92rem;margin:12px 0 0}
+.share-dialog .share-status:empty{display:none}
+.share-dialog .share-choose{display:flex;gap:12px;margin:6px 0}.share-dialog .share-choose button{font-size:.88rem;text-decoration:underline;border:0;background:transparent;padding:5px 0;min-height:32px}
+.share-dialog .share-clip-rows{max-height:min(33vh,16rem);overflow:auto;overscroll-behavior:contain;border-block:1px solid #d2dfe5}
+.share-dialog .share-row{display:flex;align-items:center;gap:4px;min-height:40px;padding-block:3px}
+.share-dialog .share-row+.share-row{border-top:1px solid #edf1f4}
+.share-dialog .share-row label{margin:0;flex:1;display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;font-weight:550}
+.share-dialog .share-row input{width:16px;height:16px;min-width:16px;padding:0;accent-color:#173b56}
+.share-dialog .share-row button{min-width:34px;min-height:34px;line-height:1;padding:4px;font-size:1.05rem}
