@@ -46,3 +46,32 @@
 .al-home .al-card-link small{font-size:11px;color:#d3dfec}
 .al-home .al-card-link strong{font-size:12px;min-height:37px;line-height:1.15;margin-top:7px;padding:0 7px;align-self:stretch;justify-content:space-between}
 }
+
+
+/* Shared compact offer modal. Inline panels still work as hash targets without JS. */
+.al .al-form-panel[hidden], .al [hidden]{display:none!important}
+html:has(.al-offer-modal[open]){overflow:hidden}
+dialog.al.al-offer-modal{
+  box-sizing:border-box;width:min(560px,calc(100% - 28px));max-width:none;
+  max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  margin:auto;padding:0;border:1px solid #dce5ee;border-radius:19px;
+  background:#fff;color:#142d44;box-shadow:0 22px 66px #091d3559;overflow:auto;overscroll-behavior:contain;
+}
+.al-offer-modal::backdrop{background:#071c31b8}
+.al-modal-frame{position:relative;min-width:0}
+.al-modal-close{position:absolute;z-index:1;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #dce5ee;border-radius:12px;background:#f4f8fb;color:#0b2a4a;font-size:28px;line-height:1;cursor:pointer;appearance:none}
+.al-modal-close:hover{background:#e2edf5}
+.al-modal-close:focus-visible,.al .al-wa-fallback:focus-visible{outline:3px solid #bc4c16;outline-offset:2px}
+.al-offer-modal .al-form-panel{display:block;border:0;box-shadow:none;border-radius:0;margin:0;padding:24px 22px 20px;background:#fff}
+.al-offer-modal .al-form-panel>div:first-child{padding-right:42px;margin-bottom:15px}
+.al-offer-modal .al-form-panel h2{font-size:clamp(22px,5vw,31px);line-height:1.13;margin:6px 0 7px;color:#0b2a4a}
+.al-offer-modal .al-form-panel p{margin-bottom:10px}
+.al-offer-modal .al-fields{gap:10px}
+.al-offer-modal .al-fields input,.al-offer-modal .al-fields select,.al-offer-modal textarea{min-height:44px;font-size:16px}
+.al-offer-modal .al-checkbox{min-height:44px}
+.al-offer-modal .al-button[disabled]{cursor:wait;opacity:.74}
+.al form .al-response[data-state]{background:#eef4fa;color:#173651;border-radius:9px;padding:9px 11px;line-height:1.4}
+.al form .al-response[data-state="uncertain"]{background:#fff2df;color:#5a3013}
+.al .al-wa-fallback{display:inline-flex;align-items:center;min-height:44px;color:#174a33;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:520px){.al-offer-modal .al-form-panel{padding:19px 16px 16px}.al-offer-modal .al-form-panel>div:first-child{margin-bottom:10px}.al-modal-close{top:8px;right:8px}}
+.al-offer-modal .al-wa-options{margin:2px 0 0}.al-offer-modal .al-wa-fallback{font-size:.93rem}
