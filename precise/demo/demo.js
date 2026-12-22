@@ -503,7 +503,7 @@ const S = {
 };
 const imgCache = new Map();
 function imagemDe(src){
-  if(src.kind==='live'){ const k=`live:${S.live.cen}:${S.live.seed}`; if(!S.camConectada) return null;  if(!imgCache.has(k)){ imgCache.clear(); const img=sintetizar(S.live.cen,S.live.seed); img.aoVivo=true; imgCache.set(k,{img,cv:paraCanvas(img)}); } return imgCache.get(k); }
+  if(src.kind==='live'){ if(S.view==='eng' && S.loop?.frame)return S.loop.frame; const k=`live:${S.live.cen}:${S.live.seed}`; if(!S.camConectada) return null;  if(!imgCache.has(k)){ imgCache.clear(); const img=sintetizar(S.live.cen,S.live.seed); img.aoVivo=true; imgCache.set(k,{img,cv:paraCanvas(img)}); } return imgCache.get(k); }
   if(src.kind==='frame') return S.frames.find(f=>f.id===src.id);
   if(src.kind==='ds') return dsImgs().find(f=>f.id===src.id);
 }
@@ -1393,17 +1393,17 @@ function toast(txt){S.toast={txt};render();setTimeout(()=>{S.toast=null;document
 function sample(cen,seed){return criarImagem(cen,seed);}
 function demoModal(){
 if(S.modal.tipo==='ciclo'){ const h=S.hist.find(x=>x.id===S.modal.id); return '<div class="scrim"><div class="modal wide" role="dialog"><header><h2>Ciclo '+esc(h.id)+'</h2></header><div class="body">'+vCicloDet(h,'ciclo-cv')+'</div><footer>'+btn('Fechar',{act:'fecharModal',cls:'primary'})+'</footer></div></div>'; }
-const prod=S.modal.prod,L=filtrarProgramas(S.modal.q||'');
-return '<div class="scrim"><div class="modal lista" role="dialog"><header><h2>'+(prod?'Executar em produção':'Abrir programa')+'</h2></header><div class="body"><div class="busca"><input id="m-busca" data-f="busca" placeholder="Buscar programa" value="'+esc(S.modal.q||'')+'"><span class="reason">'+L.length+' de 1</span></div><div class="pick-list">'+L.map(r=>'<button class="pick-row" data-act="'+(prod?'iniciarProd':'abrirEngenhariaJob')+'" data-arg="'+esc(r.k)+'"><span class="pk-nome">'+esc(r.nome)+'</span><span class="pk-meta mono">'+esc(r.pasta)+'</span><span class="pk-cam">Câmera simulada</span><span class="pk-data">'+r.data+'</span><span class="pk-est"><span class="chip c-ok">compatível</span></span></button>').join('')+'</div></div><footer>'+btn('Cancelar',{act:'fecharModal'})+'</footer></div></div>';
+if(S.modal.tipo==='biblioteca'){return '<div class="scrim"><div class="modal wide" role="dialog"><header><h2>Adicionar inspeção</h2></header><div class="body"><div class="lib">'+Object.entries(TIPOS).map(([k,t])=>'<button type="button" class="opt-card" data-act="addFerr" data-arg="'+k+'"><span><b>'+esc(t.nome)+'</b><small>'+esc(t.pergunta)+' · '+esc(t.unidade)+'</small></span></button>').join('')+'</div></div><footer>'+btn('Cancelar',{act:'fecharModal'})+'</footer></div></div>';} const prod=S.modal.prod,L=filtrarProgramas(S.modal.q||'');
+return '<div class="scrim"><div class="modal lista" role="dialog"><header><h2>'+(prod?'Executar em produção':'Abrir programa')+'</h2></header><div class="body"><div class="busca"><input id="m-busca" data-f="busca" placeholder="Buscar programa" value="'+esc(S.modal.q||'')+'"><span class="reason">'+L.length+' de '+S.recentes.length+'</span></div><div class="pick-list">'+L.map(r=>'<button class="pick-row" data-act="'+(prod?'iniciarProd':'abrirEngenhariaJob')+'" data-arg="'+esc(r.k)+'"><span class="pk-nome">'+esc(r.nome)+'</span><span class="pk-meta mono">'+esc(r.pasta)+'</span><span class="pk-cam">Câmera simulada</span><span class="pk-data">'+r.data+'</span><span class="pk-est"><span class="chip c-ok">compatível</span></span></button>').join('')+'</div></div><footer>'+(!prod?btn('Novo programa simulado',{act:'novoPrograma',cls:'primary'}):'')+btn('Cancelar',{act:'fecharModal'})+'</footer></div></div>';
 }
-const allowed=new Set('go abrirProducao abrirEngenharia iniciarProd abrirEngenhariaJob abrirOutro abrirJob fecharModal sairEng sairProd stage corrigir pop help sel olho olhoTodas toggleL toggleR maxImg filme verFiltro vistaModo src frame dsNav testarJob dsTab escopo modo liveModo liveUmaVez disparar proxima pausar retomar trocarProg verCiclo histSel limparFiltros lenteAbrir areaAbrir'.split(' '));
+const allowed=new Set('go abrirProducao abrirEngenharia iniciarProd abrirEngenhariaJob abrirOutro abrirJob fecharModal sairEng sairProd stage corrigir pop help sel olho olhoTodas toggleL toggleR maxImg filme verFiltro vistaModo src frame dsNav testarJob dsTab escopo modo liveModo liveUmaVez disparar proxima pausar retomar trocarProg verCiclo histSel limparFiltros lenteAbrir areaAbrir novoPrograma modal addFerr desenhar cancelarDesenho capturar salvar salvarSair ensinar contar renomear excluirFerr duplicar loopToggle loopReiniciar'.split(' '));
 function render(){
  const app=document.getElementById('app'),ae=document.activeElement,id=ae?.id, p=S.prod;
  app.className=S.view==='prod'?'prod-mode':'';
  const v=S.view==='prod'?vProd():S.view==='eng'?vEng():vAdmin();
- app.innerHTML='<div class="view">'+v+'</div><div class="revbar" role="region"><span class="tag">DEMONSTRAÇÃO</span><label>Peça simulada <select id="rv-cen" '+(p.estado==='INSPECTING'?'disabled':'')+'><option value="ok" '+(S.live.cen==='ok'?'selected':'')+'>Peça boa</option><option value="sem_t2" '+(S.live.cen==='sem_t2'?'selected':'')+'>Sem terminal 2</option></select></label><span class="hint">Uma receita de exemplo · sem câmera ou arquivos · engenharia somente leitura</span><span class="sp"></span><a class="btn ghost" href="/precise/'+esc(location.search)+'">Voltar ao site</a></div>'+(S.modal?demoModal():'')+(S.help?vHelp():'')+(S.toast?'<div class="toast" role="status">'+esc(S.toast.txt)+'</div>':'');
+ app.innerHTML='<div class="view">'+v+'</div><div class="revbar" role="region"><span class="tag">DEMONSTRAÇÃO</span><label>Peça simulada <select id="rv-cen" '+(p.estado==='INSPECTING'?'disabled':'')+'><option value="ok" '+(S.live.cen==='ok'?'selected':'')+'>Peça boa</option><option value="sem_t2" '+(S.live.cen==='sem_t2'?'selected':'')+'>Sem terminal 2</option></select></label>'+(S.view==='eng'?'<button type="button" data-act="loopToggle" id="demo-loop" aria-pressed="'+(!S.loop.playing)+'">'+(S.loop.playing?'Congelar quadro':'Retomar vídeo')+'</button><button type="button" data-act="loopReiniciar">Reiniciar loop</button><span class="hint" id="demo-frame">'+esc((S.loop.playing?'VÍDEO SIMULADO · ':'QUADRO CONGELADO · ')+S.loop.label)+'</span>':'')+'<span class="hint">Fonte sintética · edição somente nesta sessão · sem câmera ou arquivos</span><span class="sp"></span><a class="btn ghost" href="/precise/'+esc(location.search)+'">Voltar ao site</a></div>'+(S.modal?demoModal():'')+(S.help?vHelp():'')+(S.toast?'<div class="toast" role="status">'+esc(S.toast.txt)+'</div>':'');
  app.querySelectorAll('[data-act]').forEach(el=>{if(!allowed.has(el.dataset.act)){el.setAttribute('aria-disabled','true');el.title='Disponível na versão completa';}});
- app.querySelectorAll('input,select,textarea').forEach(el=>{if(!['rv-cen','prog-busca','hist-busca','hist-filtro','hist-prog','m-busca'].includes(el.id)){el.disabled=true;el.title='Somente leitura na demonstração';}});
+ app.querySelectorAll('input,select,textarea').forEach(el=>{if(!['rv-cen','prog-busca','hist-busca','hist-filtro','hist-prog','m-busca','nome-prog'].includes(el.id)&&!(S.view==='eng'&&S.stage==='inspecoes'&&['p','pn','pe','pc','pb','tc','roi'].some(k=>el.dataset[k]!==undefined))){el.disabled=true;el.title='Somente leitura na demonstração';}});
  app.querySelectorAll('button[type=submit]').forEach(el=>el.disabled=true);
  // Preserve original canvases and overlays.
  if(S.view==='eng'){pintarMedidas();desenharRefs();desenharArea();desenharLente();desenharLoc();desenharPrincipal();desenharThumbs();}
@@ -1420,9 +1420,9 @@ function action(a,arg){ const P=S.prod;switch(a){
 case 'go':S.view=arg;S.modal=null;break;
 case 'abrirProducao':case 'trocarProg':S.modal={tipo:'escolher',prod:true};break;
 case 'abrirEngenharia':case 'abrirOutro':S.modal={tipo:'escolher',prod:false};break;
-case 'iniciarProd':S.view='prod';S.modal=null;P.estado='ARMED';P.cen=S.live.cen;P.ultimo=null;break;
-case 'abrirEngenhariaJob':case 'abrirJob':S.view='eng';S.stage='inspecoes';S.modal=null;break;
-case 'fecharModal':S.modal=null;break;
+case 'iniciarProd':if(!S.arquivos[arg])return;loadDemo(arg);if(readiness().e){toast('Complete as inspeções antes de executar.');return;}S.view='prod';S.modal=null;P.estado='ARMED';P.cen=S.live.cen;P.ultimo=null;break;
+case 'abrirEngenhariaJob':case 'abrirJob':if(!S.arquivos[arg])return;loadDemo(arg);S.view='eng';S.stage='inspecoes';S.modal=null;startLoop();break;
+case 'novoPrograma':newDemo();break;case 'modal':if(arg==='biblioteca'){S.loop.playing=false;S.modal={tipo:'biblioteca'};}break;case 'addFerr':if(TIPOS[arg]&&S.job.tools.length<8){const t=novaFerramenta(arg);S.job.tools.push(t);S.sel=t.id;S.modal=null;S.desenhar=t.id;S.loop.playing=false;}break;case 'desenhar':S.sel=arg;S.desenhar=arg;S.loop.playing=false;break;case 'cancelarDesenho':S.desenhar=null;geo=null;break;case 'loopToggle':S.loop.playing=!S.loop.playing;S.src={kind:'live'};break;case 'loopReiniciar':startLoop();break;case 'capturar':captureDemo();break;case 'ensinar':{const t=tool(arg),it=imagemTrab(S.src);if(t&&it){t.p.ref=refDe(it.img,t.roi);S.loop.playing=false;}break;}case 'contar':{const [t,v]=arg.split(':');if(tool(t))tool(t).p.inverter=v==='p';break;}case 'duplicar':{const t=tool(S.sel);if(t&&S.job.tools.length<8){const n=JSON.parse(JSON.stringify(t));n.id=novoId('t');n.nome+=' (cópia)';S.job.tools.push(n);S.sel=n.id;}break;}case 'excluirFerr':S.job.tools=S.job.tools.filter(t=>t.id!==arg);S.sel=S.job.tools[0]?.id||null;S.pop=null;break;case 'renomear':S.renomear=true;break;case 'salvar':case 'salvarSair':saveDemo();if(a==='salvarSair'){S.view='inicio';S.pop=null;}break;case 'fecharModal':S.modal=null;break;
 case 'sairEng':case 'sairProd':S.view='inicio';S.pop=null;break;
 case 'stage':S.stage=arg;break;
 case 'corrigir':S.stage=arg.split(':')[0];break;
@@ -1435,7 +1435,7 @@ case 'toggleL':S.hideL=!S.hideL;break;case 'toggleR':S.hideR=!S.hideR;break;case
 case 'vistaModo':S.vistaModo=arg;break;case 'src':S.src={kind:arg,id:arg==='frame'?S.frames[0]?.id:arg==='ds'?dsImgs()[0]?.id:undefined};break;
 case 'frame':S.src={kind:'frame',id:arg};break;
 case 'dsNav':{const i=dsImgs().findIndex(d=>d.id===S.src.id);S.src.id=dsImgs()[clamp(i+Number(arg),0,dsImgs().length-1)]?.id;break;}
-case 'testarJob':{const it=imagemDe(S.src);if(it)testarImagem(it);break;}
+case 'testarJob':{const it=imagemDe(S.src);if(it){S.loop.playing=false;testarImagem(it);}break;}
 case 'dsTab':S.dsTab=arg;break;case 'escopo':S.debug.escopo=arg;break;case 'modo':S.debug.modo=arg;break;case 'liveModo':S.debug.liveModo=arg;break;
 case 'liveUmaVez':{const r=rodarJob(S.job,sample(S.live.cen,7).img);S.debug.live={...r,fp:fp(S.job),frame:'Simulação',hora:hora()};break;}
 case 'lenteAbrir':S.lenteAberta=!S.lenteAberta;break;case 'areaAbrir':S.areaAberta=!S.areaAberta;break;
@@ -1448,9 +1448,38 @@ default:return;}render();
 document.addEventListener('click',e=>{const el=e.target.closest?.('[data-act]');if(el){if(el.getAttribute('aria-disabled')==='true'){e.preventDefault();return;}action(el.dataset.act,el.dataset.arg);}});
 document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(['progBusca','histBusca'].includes(f)){S[f]=e.target.value;render();}else if(f==='busca'&&S.modal){S.modal.q=e.target.value;render();}});
-document.addEventListener('change',e=>{if(e.target.id==='rv-cen'){S.live.cen=e.target.value;S.prod.cen=e.target.value;S.src={kind:'live'};render();}else if(['histFiltro','histProg'].includes(e.target.dataset.f)){S[e.target.dataset.f]=e.target.value;render();}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.modal=null;S.pop=null;S.help=null;render();}if(e.code==='Space'&&e.target===document.body&&S.view==='prod'){e.preventDefault();if(S.prod.estado==='WAIT REMOVE')action('proxima');else cycle();}});
+document.addEventListener('change',e=>{if(e.target.id==='rv-cen'){S.live.cen=e.target.value;S.prod.cen=e.target.value;S.src={kind:'live'};if(S.view==='eng'){S.loop.playing=false;S.loop.frame=sample(S.live.cen,7);S.loop.label='Quadro fixo · '+(S.live.cen==='ok'?'peça boa':'sem terminal 2');}render();}else if(['histFiltro','histProg'].includes(e.target.dataset.f)){S[e.target.dataset.f]=e.target.value;render();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.modal=null;S.pop=null;S.help=null;S.desenhar=null;geo=null;render();}if(e.code==='Space'&&e.target===document.body&&S.view==='prod'){e.preventDefault();if(S.prod.estado==='WAIT REMOVE')action('proxima');else cycle();}});
 window.addEventListener('resize',render);
 S.job.camera={esperada:'Câmera simulada',id:CAM_LOCAL};S.job.pasta='Demonstração / programas';S.cfg.pasta=S.job.pasta;S.cfg.hist='Histórico temporário';S.jobSalvo=JSON.parse(JSON.stringify(S.job));gravarArquivo(S.job,'Hoje');
 S.frames=['ok','sem_t2'].map((c,i)=>Object.assign(sample(c,7+i),{id:'F0'+(i+1),hora:'Demo',testado:null})); S.datasets=[{id:'DS1',nome:'Amostras de demonstração',job:uidDe(S.job),imagens:S.frames.map((f,i)=>({...f,id:'D0'+(i+1),origem:'Amostra sintética',gt:i?'BAD':'GOOD',toolGt:{}}))}]; S.jobSalvo=JSON.parse(JSON.stringify(S.job));
+
+const baseSampleKey=S.recentes[0].k;
+S.loop={playing:true,elapsed:0,frame:null,label:'Loop de câmera simulada'};
+let demoFrames={ok:sample('ok',7),sem_t2:sample('sem_t2',8)},lastTick=performance.now(),dragStart=null;
+function startLoop(){S.loop.playing=true;S.loop.elapsed=0;S.loop.frame=demoFrames.ok;S.loop.label='Loop · peça boa em inspeção';lastTick=performance.now();S.src={kind:'live'};}
+function loadDemo(k){S.job=JSON.parse(JSON.stringify(S.arquivos[k]));S.jobSalvo=JSON.parse(JSON.stringify(S.job));S.sel=S.job.tools[0]?.id||null;S.novo=false;S.renomear=false;S.desenhar=null;S.ocultas=new Set();S.src={kind:'live'};S.debug.run=null;}
+function newDemo(){S.job={nome:'NOVO-PROGRAMA.pjob',uid:'demo-'+Date.now(),pasta:S.cfg.pasta,camera:{esperada:'Câmera simulada',id:CAM_LOCAL},localizar:'fixo',disparo:'manual',tools:[],saida:{monitor:false,evid:'todas',evidErro:true}};S.jobSalvo=JSON.parse(JSON.stringify(S.job));S.novo=true;S.sel=null;S.pop=null;S.modal=null;S.view='eng';S.stage='inspecoes';S.ocultas=new Set();S.desenhar=null;startLoop();}
+function saveDemo(){if(S.job.nome==='BASE-4T.pjob'){S.job.nome='SIMULACAO-BASE-4T.pjob';S.job.uid='demo-'+Date.now();}const nome=S.job.nome||'NOVO-PROGRAMA.pjob';S.job.nome=nome.endsWith('.pjob')?nome:nome+'.pjob';S.recentes=S.recentes.filter(r=>r.k===baseSampleKey);const original=S.arquivos[baseSampleKey];S.arquivos={[baseSampleKey]:original};gravarArquivo(S.job,'Nesta sessão');S.jobSalvo=JSON.parse(JSON.stringify(S.job));S.novo=false;S.renomear=false;S.pop=null;}
+function captureDemo(){const it=imagemDe(S.src);if(!it)return;S.loop.playing=false;const img={largura:W,altura:H,dados:new Uint8ClampedArray(it.img.dados)};const f={img,cv:paraCanvas(img),id:'F'+String(++S.frameSeq+2).padStart(2,'0'),hora:hora(),testado:null};S.frames.push(f);if(S.frames.length>12)S.frames.shift();S.src={kind:'frame',id:f.id};}
+function loopImage(elapsed){
+ const phase=elapsed%14000, good=phase<7000, t=phase%7000, src=demoFrames[good?'ok':'sem_t2'];
+ let dx, label;
+ if(t<4000){dx=0;label=good?'peça boa em inspeção':'peça sem terminal 2 em inspeção';}
+ else if(t<5000){dx=Math.round((t-4000)/1000*440);label='peça saindo';}
+ else if(t<5900){dx=440;label='gabarito vazio';}
+ else{dx=-Math.round((7000-t)/1100*440);label='nova peça entrando';}
+ if(t>=5900){const next=demoFrames[good?'sem_t2':'ok'];return shifted(next,dx,label);}
+ return shifted(src,dx,label);
+}
+function shifted(src,dx,label){if(!dx)return {frame:src,label:'Loop · '+label};const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(src.cv,0,0);g.fillStyle='#3c4248';g.fillRect(60,50,360,200);g.drawImage(src.cv,60,50,360,200,60+dx,50,360,200);return {frame:{img:{largura:W,altura:H,dados:g.getImageData(0,0,W,H).data},cv,cen:src.cen,seed:0},label:'Loop · '+label};}
+setInterval(()=>{const n=performance.now(),dt=n-lastTick;lastTick=n;if(S.view!=='eng'||!S.loop.playing||S.src.kind!=='live'||S.modal||S.desenhar)return;S.loop.elapsed+=Math.min(dt,250);const {frame,label}=loopImage(S.loop.elapsed);S.loop.frame=frame;S.loop.label=label;const tag=document.getElementById('demo-frame');if(tag)tag.textContent=label;const cv=document.getElementById('cv-main');if(cv){const v=vistaTela();desenharCena(cv,frame,null,{selId:S.sel,camadas:true,vista:v});const glob=document.querySelector('.glob');if(glob){glob.innerHTML='<span class="chip c-info">VÍDEO SIMULADO</span><span>Congele ou teste o quadro atual</span>';}}},150);
+function demoPoint(cv,e){const b=cv.getBoundingClientRect(),v=vistaTela();return {x:clamp((v.x0+(e.clientX-b.left)/b.width*v.w)/W,0,1),y:clamp((v.y0+(e.clientY-b.top)/b.height*v.h)/H,0,1)};}
+document.addEventListener('pointerdown',e=>{const cv=e.target;if(cv.id!=='cv-main'||!S.desenhar)return;e.preventDefault();cv.setPointerCapture(e.pointerId);dragStart=demoPoint(cv,e);geo={modo:'novo',rect:{x:dragStart.x,y:dragStart.y,w:.001,h:.001}};});
+document.addEventListener('pointermove',e=>{if(!dragStart||!S.desenhar)return;const cv=document.getElementById('cv-main');if(!cv)return;const p=demoPoint(cv,e);geo.rect={x:Math.min(p.x,dragStart.x),y:Math.min(p.y,dragStart.y),w:Math.max(.001,Math.abs(p.x-dragStart.x)),h:Math.max(.001,Math.abs(p.y-dragStart.y))};desenharPrincipal();});
+document.addEventListener('pointerup',e=>{if(!dragStart||!S.desenhar)return;const t=tool(S.desenhar),q=geo?.rect;if(t&&q&&q.w*W>=3&&q.h*H>=3)t.roi=q;dragStart=null;geo=null;S.desenhar=null;render();});
+document.addEventListener('pointercancel',()=>{dragStart=null;geo=null;});
+document.addEventListener('change',e=>{if(S.view!=='eng'||S.stage!=='inspecoes')return;const x=e.target,d=x.dataset,t=tool(S.sel);if(x.id==='nome-prog'){S.job.nome=x.value.trim().slice(0,40)||'NOVO-PROGRAMA';S.job.nome=S.job.nome.replace(/\\.pjob$/i,'')+'.pjob';S.renomear=false;render();return;}if(!t)return;let changed=true;if(d.tc!==undefined){t[d.tc]=x.type==='checkbox'?x.checked:x.value.slice(0,40);}else if(d.pb!==undefined)t.p[d.pb]=x.checked;else if(d.pc!==undefined)t.p[d.pc]=x.value;else if(d.p!==undefined||d.pn!==undefined||d.pe!==undefined){const k=d.p??d.pn??d.pe,n=Number(x.value);if(Number.isFinite(n))t.p[k]=clamp(n,Number(x.min)||0,Number(x.max)||255);}else if(d.roi!==undefined){const k=d.roi,axis=k==='x'||k==='w'?W:H,v=clamp(Number(x.value)/axis,k==='w'||k==='h'?3/axis:0,1);t.roi[k]=v;t.roi.x=clamp(t.roi.x,0,1-t.roi.w);t.roi.y=clamp(t.roi.y,0,1-t.roi.h);}else changed=false;if(changed){S.loop.playing=false;render();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nome-prog')e.target.dispatchEvent(new Event('change',{bubbles:true}));});
+startLoop();
 render();
