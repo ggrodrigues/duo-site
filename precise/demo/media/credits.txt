@@ -1,4 +1,3 @@
-PCB photo: Computer Motherboard Closeup.jpg — Lenharth Systems (2024), CC0 1.0.
-Source: https://commons.wikimedia.org/wiki/File:Computer_Motherboard_Closeup.jpg
-License: https://creativecommons.org/publicdomain/zero/1.0/
-The loop was generated locally from the original photograph using simulated camera movement, exposure, focus and temporal sensor grain. No live camera and no customer PCB.
+Vídeo: PRECISE_camera_motherboard_loop.mp4, fornecido por Gabriel Goes Rodrigues nesta conversa.
+Imagem de referência: Industrial Motherboard Power Stage Inspection.png, fornecida pelo responsável.
+O dataset é derivado do mesmo quadro decodificado do vídeo, com rotação controlada de +4° e −3°. Conteúdo de demonstração; nenhuma câmera real.
