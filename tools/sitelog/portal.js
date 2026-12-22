@@ -84,7 +84,7 @@ const demoAsset=(r,what)=>{
  return 'assets/thumbs/'+(illustration||((r.id.includes('-hvac-')?'hvac':'electric')+'-'+what+'.webp'));
 };
 function thumb(r,what){
- const src=demoAsset(r,what);
+ const src=r.sample?demoAsset(r,what):(what==='cliente'?resolveClient(r):resolveAsset(r))?.photo?.url;
  if(src){const image=el('img',undefined,'catalog-thumb');image.src=src;image.alt='';image.width=72;image.height=64;return image;}
  const name=what==='cliente'?r.cliente:r.equipamento;
  return el('span',(name||'?').split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase(),'catalog-thumb initials');
@@ -109,7 +109,7 @@ function renderCatalogs(){
    const nEquip=new Set(group.filter(x=>x.equipamento).map(assetKey)).size, visits=group.filter(x=>!x._empty);
    const buttons=[action('Relatório de equipamentos',()=>openInventory(name))];
    const client=resolveClient(group[0]);if(catalogWriteable()&&client)buttons.push(action('Editar cliente',()=>editCatalog('client',client.id)));
-   clients.append(catalogItem(group[0],'cliente',name,[`${nEquip} equipamento(s) · ${visits.length} visita(s)`,visits.length?`Última visita: ${brdate(visits[0].data)}`:'Ainda sem visitas'],buttons,()=>goScope(name,'assets')));
+   clients.append(catalogItem(group[0],'cliente',name,[!demo&&client?.site?'Local: '+client.site:'',!demo&&client?.contact?'Contato: '+client.contact:'',`${nEquip} equipamento(s) · ${visits.length} visita(s)`,visits.length?`Última visita: ${brdate(visits[0].data)}`:'Ainda sem visitas'],buttons,()=>goScope(name,'assets')));
   }
   if(!clients.children.length)clients.append(el('p',dbLoading?'Abrindo a base…':!db?'Armazenamento local indisponível. Selecione uma empresa de exemplo para testar.':'Adicione um cliente ou importe sua base em Gerenciar dados.','catalog-empty'));
  }

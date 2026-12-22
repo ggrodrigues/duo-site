@@ -7,7 +7,7 @@
 .al-home .al-hero p{margin-bottom:1px}
 .al-home .al-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .al-home .al-card{padding:11px}
-.al-home .al-card h3{font-size:18px;letter-spacing:-.04em}
+.al-home .al-card h2{font-size:18px;letter-spacing:-.04em}
 .al-home .al-card p,.al-home .al-card-link strong{font-size:14px;line-height:1.27}
 .al-home .al-card-link small{font-size:12px;line-height:1.25}
 .al-home .al-card-link strong svg{flex:none}
@@ -28,7 +28,7 @@
 .al-home .al-card-link .al-card-top{justify-content:flex-start;gap:10px;color:#f7c4a9;font-size:11px;letter-spacing:.11em}
 .al-home .al-card-link .al-icon{width:35px;height:35px;border:1px solid #ffd0b254;background:#0c263c;color:#ffb88e;border-radius:9px}
 .al-home .al-card-link .al-icon svg{width:20px;height:20px}
-.al-home .al-card-link h3{margin:8px 0;font-size:clamp(23px,3vw,33px);letter-spacing:-.035em;color:#fff}
+.al-home .al-card-link h2{margin:8px 0;font-size:clamp(23px,3vw,33px);letter-spacing:-.035em;color:#fff}
 .al-home .al-card-link p{margin-bottom:12px;font-size:15.5px;line-height:1.35;color:#e3edf6}
 .al-home .al-card-link small{margin-top:auto;color:#c5d8e5;font-size:13px}
 .al-home .al-card-link strong{min-height:44px;justify-content:flex-start;gap:8px;align-self:flex-start;margin-top:9px;padding:0 10px;border:1px solid #ffc7aa55;border-radius:9px;background:#102b42;color:#ffd7c1;font-size:14px;line-height:1.2}
@@ -40,7 +40,7 @@
 .al-home .al-choice-art{width:100%;height:58%;object-position:85% 42%}
 .al-home .al-card-link::before{background:linear-gradient(0deg,#091d35 0%,#091d35 49%,#091d35e8 58%,#091d3533 80%,#091d3522 100%);}
 .al-home .al-choice-copy{width:100%;min-height:137px}
-.al-home .al-card-link h3{font-size:18px;margin:0 0 5px}
+.al-home .al-card-link h2{font-size:18px;margin:0 0 5px}
 .al-home .al-card-link p{font-size:13px;line-height:1.27;margin-bottom:7px}
 .al-home .al-card-link .al-card-top{position:absolute;top:-96px;left:0}
 .al-home .al-card-link small{font-size:11px;color:#d3dfec}
@@ -75,3 +75,10 @@ dialog.al.al-offer-modal{
 .al .al-wa-fallback{display:inline-flex;align-items:center;min-height:44px;color:#174a33;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:520px){.al-offer-modal .al-form-panel{padding:19px 16px 16px}.al-offer-modal .al-form-panel>div:first-child{margin-bottom:10px}.al-modal-close{top:8px;right:8px}}
 .al-offer-modal .al-wa-options{margin:2px 0 0}.al-offer-modal .al-wa-fallback{font-size:.93rem}
+
+.al-home .al-choices-title{max-width:none;font-size:clamp(25px,4vw,38px);margin:5px 0 20px}
+/* Real software screens, composed in the backgrounds without altering the source captures. */
+.al-home .al-scene-screen{position:absolute;display:block;z-index:-1;width:30%;top:8%;right:24%;border:3px solid #152635;border-radius:5px;background:#152635;box-shadow:0 1px 0 #5c707d,0 5px 10px #0714208c;transform:perspective(520px) rotateY(12deg) rotateZ(-2deg);pointer-events:none;overflow:hidden}
+.al-home .al-scene-screen img{display:block;width:100%;height:auto;max-width:none;opacity:.87}
+.al-home .al-screen-duostat{right:19%;top:6%;width:34%}
+@media(max-width:620px){.al-home .al-scene-screen{width:42%;right:45%;top:8%;border-width:2px}.al-home .al-screen-duostat{width:45%;right:41%;top:6%}}

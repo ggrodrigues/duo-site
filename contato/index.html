@@ -9,25 +9,26 @@
 </head><body>
 <header class="top"><div class="top-inner"><a href="/" aria-label="Página inicial da DUO"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções"></a><a class="back" href="/">← Voltar ao site</a></div></header>
 <main><p class="eyebrow">DUO Soluções • Contato</p><h1 id="titulo">Fale com a DUO</h1><p class="intro" id="introducao">Conte com o que você precisa de ajuda. A equipe responde pelo e-mail que você informar.</p>
-<form id="form-pedido" class="card grid" action="https://formsubmit.co/duosolucoesam@gmail.com" method="POST" data-fluxo="contact">
-<input type="hidden" name="_subject" value="Site DUO — contato geral">
-<input type="hidden" name="_next" value="https://duosolucoesam.com.br/obrigado/">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="produto" value="DUO Soluções">
-<input type="hidden" name="pedido" value="Contato geral">
-<input type="hidden" name="representante" class="campo-rep" value="">
+<form id="form-pedido" class="card grid" action="#revisao" method="POST" data-fluxo="contact">
+<input type="hidden" name="produto" value="duo">
+<input type="hidden" name="oferta" value="contato-geral">
+<input type="hidden" name="origem" value="site">
+<input type="hidden" name="indicacao" class="campo-rep" value="">
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label>Nome<input class="field" type="text" name="nome" autocomplete="name" required></label>
-<label>E-mail<input class="field" type="email" name="email" autocomplete="email" required></label>
-<label>Empresa <span class="optional">(opcional)</span><input class="field" type="text" name="empresa" autocomplete="organization" ></label>
-<label>Mensagem<textarea class="field" name="mensagem" required rows="4"></textarea></label>
+<label>Nome<input class="field" type="text" name="nome" maxlength="120" autocomplete="name" required></label>
+<label>E-mail<input class="field" type="email" name="email" maxlength="180" autocomplete="email" required></label>
+<label>Empresa <span class="optional">(opcional)</span><input class="field" type="text" name="empresa" maxlength="160" autocomplete="organization" ></label>
+<label>Mensagem<textarea class="field" name="mensagem" maxlength="700" required rows="4"></textarea></label>
 <label class="check"><input type="checkbox" name="aceite_privacidade" value="sim" required><span>Li e aceito a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
 
 
-<button class="send" id="botao-pedido" type="submit">Enviar mensagem</button>
+<div class="contact-verification"></div>
+<button class="send" id="botao-pedido" type="submit" disabled>Enviar mensagem</button>
+<p class="note" role="status" tabindex="-1" data-preview-result></p>
+<noscript><p>Para enviar pelo formulário, ative o JavaScript. Ou entre em contato pelo WhatsApp ou e-mail abaixo.</p></noscript>
 </form>
 
-<p class="foot">Se preferir, escreva para <a href="mailto:comercial@duosolucoesam.com.br">comercial@duosolucoesam.com.br</a>.</p>
+<p class="foot">Se preferir, fale pelo <a href="https://wa.me/5592981490442">WhatsApp</a> ou escreva para <a href="mailto:comercial@duosolucoesam.com.br">comercial@duosolucoesam.com.br</a>.</p>
 </main>
 <script>
 /* Representante: um link com ?rep=CODIGO marca o visitante por 90 dias; vale o primeiro representante.
@@ -47,6 +48,7 @@
   });
 })();
 </script>
-<script src="/assets/inscricoes.js" defer></script>
+<script src="/assets/contato-envio-duo.js" defer></script>
+
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "44e2e6b843574a148e409724fed19a91"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>

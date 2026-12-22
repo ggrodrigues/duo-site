@@ -24,7 +24,7 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
 .hero-mock{max-width:100%}
 @media (min-width:1024px){.hero-mock{transform:scale(1.15);transform-origin:center}}
 </style>
-<link rel="stylesheet" href="/assets/aula/aula.css"><script src="/assets/aula/aula-envio-duo.js" defer></script></head>
+<link rel="stylesheet" href="/assets/aula/aula.css"><script src="/assets/aula/aula-envio-duo.js" defer></script><link rel="stylesheet" href="/assets/revisao-comercial.css"><link rel="stylesheet" href="/assets/aula/landing-revisao.css"><script defer src="/assets/aula/landing-back.js"></script></head>
 <body>
 <div style="font-family: 'Source Sans 3', system-ui, sans-serif; color: #1A2530; background: #FFFFFF; font-size: 17px; line-height: 1.6">
 
@@ -32,13 +32,13 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
 <div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="/" style="display: flex; align-items: center"><img src="/assets/site/logo-duo-solucoes.svg" alt="DUO Soluções — voltar à home" style="height: 44px; width: auto; display: block"></a>
 <nav aria-label="DUOSTAT" style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-weight: 600; font-size: 16px">
-<a href="/" style="text-decoration: none; color: #5B6470">Produtos</a>
+<a class="duo-back" href="/" data-duo-back><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Voltar</a>
 <a href="/tools/" style="text-decoration: none; color: #5B6470">Duo Tools</a>
 <a href="#como-funciona" style="text-decoration: none">Recursos</a>
 <a href="#exemplos" style="text-decoration: none">Exemplos</a>
-<a href="#planos" style="text-decoration: none">Preços</a>
+<a href="#planos" style="text-decoration: none">Orçamento</a>
 <a href="#duvidas" style="text-decoration: none">Perguntas frequentes</a>
-<a href="/inscricao/" style="text-decoration: none; background: #F2622D; color: #FFFFFF; padding: 11px 18px; border-radius: 6px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Teste grátis</a>
+<a href="/inscricao/" data-aula-attribution style="text-decoration: none; background: #F2622D; color: #FFFFFF; padding: 11px 18px; border-radius: 6px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Teste grátis</a>
 </nav>
 </div>
 </header>
@@ -48,14 +48,14 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
 <div style="display: flex; flex-direction: column; gap: 20px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
 <img src="/assets/site/duostat-logo-horizontal.png" alt="DUOSTAT" style="display: block; height: 46px; margin: 0; width: auto; max-width: 100%; mix-blend-mode: multiply">
-<span style="background: #DDF0E4; color: #1C5A36; font-weight: 600; font-size: 13px; padding: 4px 10px; border-radius: 99px">Disponível</span>
+
 </div>
 <h1 tabindex="-1" style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 800; font-size: 46px; line-height: 1.12; color: #0B2A4A; text-wrap: balance">Software de CEP e MSA para a engenharia da qualidade</h1>
 <p style="margin: 0; font-size: 20px; color: #4A5560; max-width: 560px">Estudos de capacidade, cartas de controle e análise do sistema de medição com os métodos dos manuais AIAG, conferidos contra os exemplos publicados.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px">
-<a href="/inscricao/" style="text-decoration: none; background: #F2622D; color: #FFFFFF; font-weight: 600; padding: 14px 24px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Teste grátis por 30 dias</a>
-<a href="/duostat/demo/" data-aula-attribution style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:2px solid #0B2A4A;border-radius:6px;color:#0B2A4A;font-weight:700">Experimentar demo online</a>
-<a href="#duostat-demo" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:2px solid #0B2A4A;border-radius:6px;color:#0B2A4A;font-weight:700">Solicitar demonstração</a>
+<a href="/inscricao/" data-aula-attribution style="text-decoration: none; background: #F2622D; color: #FFFFFF; font-weight: 600; padding: 14px 24px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Teste grátis por 30 dias</a>
+<a href="#duostat-demo" style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:2px solid #0B2A4A;border-radius:6px;color:#0B2A4A;font-weight:700">Solicitar orçamento</a>
+<a href="/duostat/demo/" data-aula-attribution style="text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:2px solid #0B2A4A;border-radius:6px;color:#0B2A4A;font-weight:700">Abrir demonstração interativa</a>
 </div>
 <p style="margin: 0; font-size: 15px; color: #5B6470">Instale no seu computador Windows. Não é necessário cartão de crédito.</p>
 </div>
@@ -154,70 +154,10 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
 </div>
 </section>
 
-<section id="planos" style="background: #FFFFFF">
-<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 800; font-size: 36px; line-height: 1.15; color: #0B2A4A">Planos e preços</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; align-items: stretch; width: 100%; max-width: 860px; margin: 0 auto">
-<div style="border: 1px solid #D5DCE3; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #FFFFFF">
-<div role="img" aria-label="Engenheiro analisando dados no notebook" style="aspect-ratio: 3 / 2; background: #DCE3EA url('/assets/site/duostat-plano-pro.jpg') center / cover no-repeat"></div>
-<div style="padding: 24px; display: flex; flex-direction: column; gap: 14px; flex: 1">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
-<span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 20px; color: #0B2A4A">Pro</span>
-<span style="font-size: 13px; color: #5B6470; font-weight: 600">Plano anual</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 14px"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 800; font-size: 30px; color: #0B2A4A">R$ 2.000 <span style="font-size: 16px; font-weight: 600; color: #4A5560">/ano</span></span><span style="font-size: 14px; color: #5B6470; margin-top: -8px">equivale a R$ 167 por mês, pagos uma vez por ano</span></div>
-<p style="margin: 0; color: #4A5560">Para o profissional da qualidade que faz todos os estudos de CEP e MSA.</p>
-<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-<li style="display: flex; gap: 10px; align-items: flex-start; color: #26323E"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>1 usuário</span></li>
-<li style="display: flex; gap: 10px; align-items: flex-start; color: #26323E"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Os seis estudos, incluindo GR&amp;R</span></li>
-<li style="display: flex; gap: 10px; align-items: flex-start; color: #26323E"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Seu nome no relatório</span></li>
-</ul>
-<div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px"><a href="/inscricao/" style="flex: 1 1 180px; text-decoration: none; background: #F2622D; color: #FFFFFF; font-weight: 600; padding: 12px 20px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">Testar 30 dias grátis</a><a href="/inscricao/duostat-pro/" style="flex: 1 1 140px; text-decoration: none; border: 1.5px solid #0B2A4A; color: #0B2A4A; font-weight: 600; padding: 12px 20px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">Comprar agora</a></div>
-</div>
-</div>
-<div style="border: 2px solid #0B2A4A; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #F5F7F9">
-<div role="img" aria-label="Equipe da fábrica diante de monitores" style="aspect-ratio: 3 / 2; background: #DCE3EA url('/assets/site/duostat-plano-industrial.jpg') center / cover no-repeat"></div>
-<div style="padding: 24px; display: flex; flex-direction: column; gap: 14px; flex: 1">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px">
-<span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 20px; color: #0B2A4A">Industrial</span>
-<span style="background: #0B2A4A; color: #FFFFFF; font-weight: 600; font-size: 13px; padding: 4px 10px; border-radius: 99px">Fale com vendas</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 14px"><span style="font-size: 14px; color: #4A5560; font-weight: 600">a partir de</span><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 800; font-size: 30px; color: #0B2A4A; margin-top: -10px">R$ 7.000 <span style="font-size: 16px; font-weight: 600; color: #4A5560">/ano por planta</span></span><span style="font-size: 14px; color: #5B6470; margin-top: -8px">até 5 usuários; acima disso, sob proposta</span></div>
-<p style="margin: 0; color: #4A5560">Para a engenharia da qualidade da planta inteira.</p>
-<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
-<li style="display: flex; gap: 10px; align-items: flex-start; color: #26323E"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Até 5 usuários na mesma planta</span></li>
-<li style="display: flex; gap: 10px; align-items: flex-start; color: #26323E"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Os seis estudos e todos os recursos</span></li>
-<li style="display: flex; gap: 10px; align-items: flex-start; color: #26323E"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg><span>Proposta, pedido de compra e nota fiscal para a empresa</span></li>
-</ul>
-<a href="/inscricao/duostat-industrial/" style="margin-top: auto; text-decoration: none; background: #0B2A4A; color: #FFFFFF; font-weight: 700; font-size: 19px; padding: 16px 24px; border-radius: 6px; min-height: 58px; box-sizing: border-box; display: flex; align-items: center; justify-content: center">Fale com vendas</a>
-</div>
-</div>
-</div>
-<p style="margin: 0; font-size: 14px; color: #5B6470; text-align: center">Preços de lançamento, com pagamento anual. Quer avaliar antes de comprar? <a href="/inscricao/" style="color: #0B2A4A; font-weight: 600">Peça o teste grátis por 30 dias</a> para instalar no Windows.</p>
-<div style="overflow-x: auto; border: 1px solid #D5DCE3; border-radius: 14px; background: #FFFFFF">
-<table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 16px">
-<caption style="text-align: left; padding: 18px 20px 4px; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 20px; color: #0B2A4A">Compare os planos</caption>
-<thead><tr style="text-align: left; border-bottom: 2px solid #0B2A4A">
-<th scope="col" style="padding: 14px 20px; color: #4A5560; font-weight: 600">Recurso</th>
-<th scope="col" style="padding: 14px 20px; font-family: Montserrat, system-ui, sans-serif; color: #0B2A4A">Pro</th>
-<th scope="col" style="padding: 14px 20px; font-family: Montserrat, system-ui, sans-serif; color: #0B2A4A; background: #F5F7F9">Industrial</th>
-</tr></thead>
-<tbody>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Usuários</th><td style="padding: 12px 20px"><span>1</span></td><td style="padding: 12px 20px; background: #F5F7F9"><span>Até 5 por planta</span></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Importação de dados do Excel</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Capacidade (Cp, Cpk, Pp, Ppk)</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Carta de controle X̄-R</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">GR&amp;R</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Linearidade</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Estabilidade</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Tendência</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Nome do titular no relatório</th><td style="padding: 12px 20px"><svg role="img" aria-label="Incluído" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1C7A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg></td><td style="padding: 12px 20px; background: #F5F7F9"><span aria-label="Não incluído" style="color: #9AA5B1; font-weight: 700">—</span></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Suporte</th><td style="padding: 12px 20px"><span>E-mail</span></td><td style="padding: 12px 20px; background: #F5F7F9"><span>E-mail</span></td></tr>
-<tr style="border-top: 1px solid #E3E7EC"><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 400; color: #26323E">Preço anual</th><td style="padding: 12px 20px"><span>R$ 2.000</span></td><td style="padding: 12px 20px; background: #F5F7F9"><span>a partir de R$ 7.000 por planta</span></td></tr>
-</tbody>
-</table>
-</div>
-</div>
+<section id="planos" class="duo-offer-band">
+  <div class="duo-offer-inner"><div><span class="duo-offer-kicker">DUOSTAT para empresas</span>
+  <h2>Uma proposta para a sua operação</h2><p>Informe quantas pessoas e unidades vão usar o DUOSTAT. A DUO prepara o orçamento com base nesse escopo.</p></div>
+  <div class="duo-offer-actions"><a class="duo-offer-button" href="#duostat-demo">Solicitar orçamento</a><a href="/inscricao/" data-aula-attribution>Testar grátis por 30 dias</a></div></div>
 </section>
 
 <section id="duvidas" style="background: #F5F7F9; border-top: 1px solid #E3E7EC">
@@ -226,14 +166,14 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
 <div style="display: flex; flex-direction: column; gap: 10px">
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Meus dados ficam armazenados na nuvem?</summary><p style="margin: 12px 0 0; color: #4A5560">Os dados ficam no computador de quem usa. O DUOSTAT roda sem internet, e nenhuma medição é enviada à DUO.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Quais estudos o DUOSTAT faz?</summary><p style="margin: 12px 0 0; color: #4A5560">Capacidade (Cp, Cpk, Pp e Ppk), carta de controle X̄-R, GR&amp;R (por ANOVA ou por Médias e Amplitudes), linearidade, estabilidade e tendência. Cada resultado tem um botão "i" com a definição, a fórmula e a fonte.</p></details>
-<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Quantas licenças eu preciso?</summary><p style="margin: 12px 0 0; color: #4A5560">No Pro, uma licença por pessoa: o nome do titular sai impresso nos relatórios. No Industrial, uma licença por planta, para até 5 usuários; acima disso, a quantidade entra na proposta.</p></details>
-<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Como compro?</summary><p style="margin: 12px 0 0; color: #4A5560">No Pro, clique em "Comprar agora" para abrir o pedido do plano Pro: os dados de pagamento chegam por e-mail em até 1 dia útil. No Industrial, clique em "Fale com vendas" para receber a proposta. Depois do pagamento ou do pedido de compra, a licença e a nota fiscal chegam por e-mail em até 1 dia útil.</p></details>
+<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Quantas licenças eu preciso?</summary><p style="margin: 12px 0 0; color: #4A5560">O escopo depende do número de usuários e plantas. Informe esses dados ao pedir sua proposta.</p></details>
+<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Como compro?</summary><p style="margin: 12px 0 0; color: #4A5560">Clique em “Solicitar orçamento” e conte o que sua equipe precisa. A proposta confirma a cobertura, a vigência e as condições comerciais.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Quais são as formas de pagamento?</summary><p style="margin: 12px 0 0; color: #4A5560">Pix ou transferência para o CNPJ da DUO, com nota fiscal. Na compra por proposta, o prazo de pagamento é combinado na própria proposta.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">A DUO emite nota fiscal?</summary><p style="margin: 12px 0 0; color: #4A5560">Sim. Emitimos nota fiscal de serviço (NFS-e) para o CNPJ da sua empresa.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Atualizações e suporte estão incluídos?</summary><p style="margin: 12px 0 0; color: #4A5560">Sim. Durante a vigência, você recebe as versões novas e tira dúvidas de uso por e-mail, com primeira resposta em até 1 dia útil. Consultoria estatística e treinamento presencial têm orçamento próprio.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">O que acontece quando a licença vence?</summary><p style="margin: 12px 0 0; color: #4A5560">O programa fica em modo somente leitura: você abre e exporta os estudos salvos, mas não cria estudos novos até renovar.</p></details>
-<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Posso trocar de plano?</summary><p style="margin: 12px 0 0; color: #4A5560">Sim. Você recebe um arquivo de licença novo e não precisa reinstalar nada.</p></details>
-<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Posso repassar a licença para outra pessoa ou empresa?</summary><p style="margin: 12px 0 0; color: #4A5560">A licença é intransferível. Para mais pessoas, o caminho é uma licença Pro para cada uma, ou o Industrial para a planta.</p></details>
+<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Posso trocar de plano?</summary><p style="margin: 12px 0 0; color: #4A5560">Se a equipe crescer ou outra planta precisar usar o DUOSTAT, fale com a DUO para ajustar o escopo.</p></details>
+<details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">Posso repassar a licença para outra pessoa ou empresa?</summary><p style="margin: 12px 0 0; color: #4A5560">A licença é intransferível. Se precisar ampliar o acesso, fale com a DUO.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 8px; padding: 18px 22px"><summary style="font-weight: 600; cursor: pointer; color: #0B2A4A">O período de teste tem limitações?</summary><p style="margin: 12px 0 0; color: #4A5560">Durante os 30 dias, todos os recursos ficam liberados, sem cartão de crédito.</p></details>
 </div>
 </div>
@@ -241,10 +181,10 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
 
 
 
-<div class="al"><div class="al-wrap al-section"><section class="al-form-panel" id="duostat-demo" aria-labelledby="duostat-demo-title"><div><div class="al-kicker">Contato com a DUO</div><h2 id="duostat-demo-title">Solicitar demonstração</h2><p>Diga qual estudo você mais usa ou quer conhecer. A demonstração não altera o teste de 30 dias nem as condições atualmente apresentadas na página.</p></div><form action="#revisao" method="post" data-aula-form data-eligible="released">
-  <input type="hidden" name="_subject" value="[DUO] Solicitar demonstração"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://duosolucoesam.com.br/obrigado/"><input type="hidden" name="oferta" value="duostat-demo"><input type="hidden" name="origem" value="site"><input type="hidden" name="produto" value="duostat"><input type="hidden" name="pedido" value="Solicitar demonstração">
-  <div class="al-fields"><label>Nome<input required name="nome" autocomplete="name" maxlength="120"></label><label>E-mail<input required type="email" name="email" autocomplete="email" maxlength="180"></label><label>Você representa<select required name="representante"><option value="">Selecione</option><option value="pf">Pessoa física</option><option value="pj">Empresa</option></select></label><label data-al-company>Empresa<input name="empresa" autocomplete="organization" maxlength="160"></label></div>
-  <label>O que você quer fazer? <small>(opcional)</small><textarea name="mensagem" maxlength="700" rows="3" placeholder="Conte em uma frase, sem anexos nem dados da fábrica."></textarea></label>
+<div class="al"><div class="al-wrap al-section"><section class="al-form-panel" id="duostat-demo" aria-labelledby="duostat-demo-title"><div><div class="al-kicker">Contato com a DUO</div><h2 id="duostat-demo-title">Solicitar orçamento</h2><p>Conte quantos usuários ou unidades precisam do DUOSTAT e quais estudos sua equipe usa. A DUO retorna com uma proposta.</p></div><form action="#revisao" method="post" data-aula-form data-eligible="released">
+  <input type="hidden" name="_subject" value="[DUO] Solicitar orçamento"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://duosolucoesam.com.br/obrigado/"><input type="hidden" name="oferta" value="duostat-demo"><input type="hidden" name="origem" value="site"><input type="hidden" name="produto" value="duostat"><input type="hidden" name="pedido" value="Solicitar orçamento">
+  <div class="al-fields"><label>Nome<input required name="nome" autocomplete="name" maxlength="120"></label><label>E-mail<input required type="email" name="email" autocomplete="email" maxlength="180"></label><label>Você representa<select required name="representante"><option value="">Selecione</option><option value="pj">Empresa</option></select></label><label data-al-company>Empresa<input name="empresa" autocomplete="organization" maxlength="160"></label></div>
+  <label>O que você quer fazer? <small>(opcional)</small><textarea name="mensagem" maxlength="700" rows="3" placeholder="Ex.: 5 usuários, 1 planta; estudos de capacidade e GR&amp;R."></textarea></label>
   <label class="al-checkbox"><input type="checkbox" required name="aceite_privacidade" value="sim"><span>Li a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a> e concordo com o uso dos meus dados para este atendimento.</span></label>
   <p class="al-form-note" data-al-note>Formulário em revisão. Nenhum dado será enviado ao preencher a prévia.</p>
   <button class="al-button" type="submit" disabled>Enviar solicitação <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button><noscript><p>Sem JavaScript, use o WhatsApp para falar com a DUO.</p></noscript><p class="al-response" role="status" aria-live="polite" tabindex="-1"></p><p class="al-wa-options"><a class="al-wa-fallback" data-al-whatsapp href="https://wa.me/5592981490442?text=Ol%C3%A1%21%20Tenho%20interesse%20em%3A%20Solicitar%20demonstra%C3%A7%C3%A3o%20%28DUOSTAT%29.%20Vim%20pelo%20site%20da%20DUO." target="_blank" rel="noopener noreferrer">Prefiro falar no WhatsApp</a></p></form></section></div></div>
@@ -279,12 +219,14 @@ a{color:#0B2A4A}a:hover{color:#F2622D}
   });
 })();
 </script>
-<noscript><p id="teste"><a href="/inscricao/">Teste grátis do DUOSTAT por 30 dias</a></p></noscript>
+<noscript><p id="teste"><a href="/inscricao/" data-aula-attribution>Teste grátis do DUOSTAT por 30 dias</a></p></noscript>
 <script>
 if (location.hash === "#teste") {
   var trialUrl = new URL("/inscricao/", location.origin);
   var referral = new URLSearchParams(location.search).get("rep");
   if (referral && /^[a-z0-9]{1,32}$/i.test(referral)) trialUrl.searchParams.set("rep", referral);
+  var source = new URLSearchParams(location.search).get("origem");
+  if (source === "site" || source === "aula_ia_2026_12_22") trialUrl.searchParams.set("origem", source);
   location.replace(trialUrl.href);
 }
 </script>

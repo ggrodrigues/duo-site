@@ -215,9 +215,19 @@ async function importFile(input,backup){
    if(b?.schema!==schema||!Array.isArray(b.records)||b.records.length>2000)throw Error('Selecione um backup completo exportado pelo Duo Tools.');
    if((b.directory||b.drafts?.length)&&!workDB)throw Error('O navegador não abriu o armazenamento de cadastros e rascunhos.');
    if(b.directory){
-    const saved=prepareDirectory(b.directory);if(saved.logo)await verifyImages([{pics:[saved.logo]}]);
-    const merge=(a,c)=>[...new Map([...a,...c].map(x=>[x.id,x])).values()];
-    restoredDirectory=prepareDirectory({...saved,provider:saved.provider||directory.provider,logo:saved.provider?saved.logo:directory.logo,clients:merge(directory.clients,saved.clients),assets:merge(directory.assets,saved.assets)});
+    const saved=prepareDirectory(b.directory);const catalogImages=[saved.logo,...saved.clients.map(c=>c.photo),...saved.assets.map(a=>a.photo)].filter(Boolean);if(catalogImages.length)await verifyImages(catalogImages.map(photo=>({pics:[photo]})));
+    // Legacy backups do not contain the profile fields. Preserve values already in this
+    // browser when the source omitted a field; explicit null/empty values still clear it.
+    const merge=(existing,incoming,raw,fields)=>{
+     const byId=new Map(existing.map(item=>[item.id,item])),rawById=new Map(raw.map(item=>[item.id,item]));
+     for(const item of incoming){
+      const previous=byId.get(item.id),original=rawById.get(item.id),next={...item};
+      if(previous)for(const key of fields)if(!Object.hasOwn(original,key))next[key]=previous[key];
+      byId.set(item.id,next);
+     }
+     return [...byId.values()];
+    };
+    restoredDirectory=prepareDirectory({...saved,provider:saved.provider||directory.provider,logo:saved.provider?saved.logo:directory.logo,clients:merge(directory.clients,saved.clients,b.directory.clients,['site','contact','photo']),assets:merge(directory.assets,saved.assets,b.directory.assets,['photo'])});
    }
    if(b.drafts!==undefined){if(!Array.isArray(b.drafts)||b.drafts.length>1000)throw Error('Lista de rascunhos inválida.');restoredDrafts=b.drafts.map(cleanDraft);}
    incoming=b.records.map(r=>sanitized(r,true));await verifyImages([...incoming,...restoredDrafts.map(d=>d.data)]);
