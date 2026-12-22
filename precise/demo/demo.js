@@ -480,6 +480,46 @@ function ferramentasBase4T(){ return [
 function migrarFerramenta(t){ if(TIPOS[t.tipo]) return t;
   if(t.tipo==='presenca') return novaFerramenta('binarizacao',{ id:t.id, nome:t.nome, roi:t.roi, p:{ limiar:Math.round((t.p?.limiar??.5)*255), inverter:t.p?.modo==='escuro', min:Math.round((t.p?.min??.4)*100), max:Math.round((t.p?.max??1)*100) } });
   return novaFerramenta('binarizacao',{ id:t.id, nome:t.nome+' (era Cor: revise o canal)', roi:t.roi, p:{ canal:'r', limiar:150, min:Math.round((t.p?.min??.15)*100), max:Math.round((t.p?.max??1)*100) } }); }
+const S = {
+  view:'inicio', stage:'inspecoes', showOg:false, drawer:false, modal:null, pop:null, toast:null,
+  hideL:false, hideR:false, nivel:'basico',
+  job:{ nome:'BASE-4T.pjob', pasta:'Demonstração / programas',
+    camera:{ esperada:'Câmera simulada', id:'demo:synthetic' },
+    localizar:'fixo', disparo:'manual',
+    tools:ferramentasBase4T(),
+    saida:{ monitor:false, evid:'fail', evidErro:true } },
+  sel:'t1', desenhar:null, ocultas:new Set(), verFiltro:true, mixFechada:new Set(), maxImg:false, filmFechado:false, revFechada:false, help:null,
+  camConectada:true,
+  live:{ cen:'ok', seed:7 },
+  src:{ kind:'live' },
+  frames:[], frameSeq:0, frameSel:null, multi:new Set(), undo:null,
+  datasets:[], dsAtivo:'DS1', dsSel:null, dsTab:'resultado', dsSeq:0,
+  debug:{ escopo:'job', modo:'todas', run:null, rodando:null, live:null, liveModo:'uma', liveAtivo:false },
+  voltarDebug:null,
+  prod:{ estado:'ARMED', cen:'ok', sn:'', ultimo:null, fila:[], ciclo:1040, falha:null, tok:0, pausaPendente:false, vazioConfirmado:false },
+  hist:[], histSel:null, histFiltro:'todos', histProg:'todos', histBusca:'', progBusca:'',
+  cfg:{ pasta:'Demonstração / programas', hist:'Demonstração / histórico', retencao:'90', limite:'40', idioma:'pt-BR' },
+
+};
+const imgCache = new Map();
+function imagemDe(src){
+  if(src.kind==='live'){ const k=`live:${S.live.cen}:${S.live.seed}`; if(!S.camConectada) return null;  if(!imgCache.has(k)){ imgCache.clear(); const img=sintetizar(S.live.cen,S.live.seed); img.aoVivo=true; imgCache.set(k,{img,cv:paraCanvas(img)}); } return imgCache.get(k); }
+  if(src.kind==='frame') return S.frames.find(f=>f.id===src.id);
+  if(src.kind==='ds') return dsImgs().find(f=>f.id===src.id);
+}
+function criarImagem(cen, seed){ const img=sintetizar(cen,seed); return { img, cv:paraCanvas(img), cen, seed }; }
+/* câmera real (versão local): a webcam do posto entra no quadro 480×300; sem câmera ou sem permissão, a cena simulada continua */
+const CAM={ ok:false, video:null, cv:null, ultimo:null, t:0, rot:'', id:null, stream:null, lista:[], laco:false };
+function uidDe(j){ if(!j.uid) j.uid='arq-'+hash(j.nome); return j.uid; }
+const novoUid=()=>'job-'+hash(String(Date.now())+Math.random())+hash(String(Math.random()));
+function jobPorUid(uid){ return [S.job,...Object.values(S.arquivos)].find(j=>j&&uidDe(j)===uid)||null; }
+function dsDoJob(job=S.job){ const u=uidDe(job); return S.datasets.filter(d=>d.job===u); }
+function dsAtual(){ const L=dsDoJob(); return L.find(d=>d.id===S.dsAtivo)||L[0]||null; }
+function garantirDs(job=S.job){ const L=dsDoJob(job); if(L.length) return job===S.job?dsAtual():L[0]; const d={ id:'DS'+(++S.dsSeq), nome:'Dataset 1', job:uidDe(job), imagens:[], seq:0 }; S.datasets.push(d); if(job===S.job) S.dsAtivo=d.id; return d; }
+/* cópia de dataset entre programas: o rótulo da peça vai junto; o rótulo de ferramenta só vai quando o destino tem a mesma ferramenta (id, tipo e nome) */
+function dsImgs(){ return dsAtual()?.imagens||[]; }
+const POLITICA={todas:'Salvar todas',fail:'Somente FAIL',nao:'Não salvar imagens'};
+
 /* ---------------- utilitários ---------------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct=v=>(v*100).toFixed(1).replace('.',',')+'%';
@@ -491,6 +531,750 @@ function btn(label,{act,arg='',cls='',icon='',dis='',tip='',id='',pressed=null,b
   const ico=cls.includes('icon'); const t=dis&&!disVisivel?dis:(tip||(ico?label:''));
   return `<button type="button" class="btn ${cls}" ${id?`id="${id}"`:''} data-key="${esc(act+':'+arg)}" data-act="${act}" data-arg="${esc(arg)}" ${dis?'aria-disabled="true"':''} ${busy?'aria-busy="true"':''} ${t?`data-tip="${esc(t)}"`:''} ${pressed!==null?`aria-pressed="${pressed}"`:''} ${ico?`aria-label="${esc(label)}"`:''}>${icon?ICON[icon]:''}${ico?'':esc(label)}${dis?`<span class="sr-only"> (indisponível: ${esc(dis)})</span>`:''}</button>`;
 }
+// NÃO SALVO é calculado: o job atual comparado com o último salvo
+function marcarSujo(){}
+function sujo(){ return JSON.stringify(S.job)!==JSON.stringify(S.jobSalvo); }
+function runStale(r){ return !!r && (r.fp!==fp(S.job) || (r.lrev!==undefined && r.lrev!==labelRev())); }
+function runCompleto(r){ return !!r && r.escopo==='job' && r.modo==='todas' && r.n===r.total && !r.cancelado; }
+const HELP={
+  ordem:['Ordem do motor','As etapas seguem a ordem de configuração. Em cada ciclo o motor roda: aguardar → disparo → captura → localizar → ferramentas → decidir → registrar → aguardar retirada.',''],
+  area:['Área de trabalho','Parte do quadro da câmera onde o programa trabalha. O resto da imagem só aparece na vista Quadro inteiro da Engenharia, e nenhuma ferramenta pode ficar fora dela: a que sai fica NOT RUN. Mudar a área não move as ferramentas. O Histórico grava só a área; o dataset grava o quadro inteiro, para a área poder mudar depois.','Arraste na imagem para desenhar a área, ou digite X, Y, largura e altura. Quadro inteiro desfaz.'],
+  localizar:['Localizar a peça','No alinhamento por referência, o PRECISE acha o modelo ensinado em cada imagem, mede o deslocamento e a rotação da peça e alinha a imagem antes das ferramentas. As regiões ficam sempre no mesmo lugar da peça. Score = semelhança com o modelo, de 0 a 100; abaixo do mínimo, a peça dá ERROR. Com gabarito firme, coordenadas fixas bastam.','Ensine a referência antes de desenhar as ferramentas, com a peça boa na posição normal. Peça solta na esteira precisa de alinhamento.'],
+  locModelo:['Modelo do Localizar','Desenhe o modelo numa parte da peça com cantos e bordas que não mudam de uma peça para outra. A região de busca (tracejado) é o modelo mais o deslocamento máximo. O retângulo azul é onde o PRECISE achou a peça; a linha sai do centro na direção do ângulo. Unicidade: ao ensinar, o modelo procura a si mesmo na imagem e mede até quantos px da posição certa o score fica a 3 pontos do melhor (dúvida); acima de 4 px marca POUCO ÚNICO. MODELO AMBÍGUO: na imagem atual, outra posição chegou a 3 pontos do melhor score.','Bom modelo: um canto da carcaça, um furo de fixação. Modelo ruim: uma fileira de terminais iguais (o PRECISE pode achar o terminal vizinho) ou uma área lisa.'],
+  canal:['Canal','Qual número de cada pixel entra na conta. Básicos: Cinza = 0,299·R + 0,587·G + 0,114·B; R, G e B usam só uma cor, de 0 a 255. Avançados: R − G deixa clara a cor laranja ou vermelha; Matiz (H) diz qual é a cor, sem o brilho, e quase não muda com sombra (o vermelho fica nas duas pontas, em 0 e em 255); Saturação (S) diz quão viva é a cor (cinza, branco e preto ficam perto de 0); Personalizado mistura R, G e B com pesos.','Peça vermelha em fundo azul: canal R. Marcação laranja em peça cinza: R − G. Etiqueta colorida em peça cinza com sombra: Saturação. Peça verde e peça azul do mesmo brilho: Matiz.'],
+  ensinarModelo:['Ensinar modelo','Guarda o recorte da ROI na imagem atual como o modelo da peça boa. Use uma imagem com a peça boa no lugar certo. A posição ensinada é o centro da busca.','Capture a peça boa, escolha a imagem e clique Ensinar modelo.'],
+  ensinarRef:['Ensinar referência','Guarda o recorte da ROI na imagem atual como a referência da peça boa. A diferença compara pixel a pixel com esse recorte, na mesma posição.','Fixe a peça no gabarito, capture a peça boa e clique Ensinar referência.'],
+  margem:['Margem de busca','Quantos pixels o modelo anda para cada lado procurando a peça. Busca maior acha peça mais deslocada e gasta mais tempo.','Gabarito que deixa a peça mexer até 10 px: margem de 15 px.'],
+  semelhanca:['Semelhança mínima','Correlação normalizada entre o modelo e a imagem, de 0 a 100%. 100% é igual; brilho e contraste diferentes não mudam o valor. Abaixo do mínimo, reprova.','Peça boa dá 97%; peça sem terminal dá 60%: mínimo de 80%.'],
+  desl:['Deslocamento máximo','Distância entre a posição ensinada e a encontrada: √(dx² + dy²), em pixels. Acima do máximo, reprova mesmo com a forma certa.','Terminal 3 px fora do lugar com máximo de 2 px: reprova.'],
+  tolerancia:['Limiar da diferença','Para cada pixel, diferença = |atual − referência|, de 0 a 255. Acima da tolerância, o pixel conta como diferente. Tolerância baixa acusa ruído e mudança de luz.','Ruído da webcam dá diferença de até 20: tolerância de 40.'],
+  mediana:['Mediana 3×3 (opcional)','Antes do limiar, cada pixel vira a mediana dos 9 pixels em volta dele: os 9 valores em fila, do menor para o maior, e fica o 5º. Ponto isolado de ruído some; a borda da peça fica no lugar.','Webcam com chuvisco: ligue a mediana e veja no filtro da ROI os pontos soltos sumirem.'],
+  otsu:['Limiar automático (Otsu, opcional)','Em cada imagem o PRECISE testa os 256 cortes e fica com o que separa o histograma em dois grupos mais distantes entre si (método de Otsu, 1979). O pino do Limiar mostra o valor escolhido e fica travado.','Luz que muda durante o dia: o limiar acompanha. Funciona quando o histograma tem dois morros, detalhe e fundo.'],
+  amostras:['Amostras de branco e preto','Clique em Branco e depois na imagem, no que deve ficar branco; faça o mesmo com Preto. Cada amostra é um quadrado de 9 × 9 px. Com as duas amostras, Maximizar separação usa só elas para achar os pesos (método de Fisher com os grupos conhecidos). Sem amostras, ele separa a ROI em dois grupos sozinho.','Marcação laranja em peça cinza: Branco na marcação, Preto na peça. Use a peça boa e evite reflexo dentro do quadrado.'],
+  mistura:['Mistura de cores (avançado)','valor = pR·R + pG·G + pB·B + deslocamento, limitado a 0…255. Cada peso vai de −4 a 4 e o deslocamento de −510 a 510; peso negativo subtrai a cor. Com o bloco aberto, a imagem processada mostra a mistura em cinza; recolhido, mostra a da ferramenta. No histograma de cores, cada linha é a parcela de uma cor depois do peso e as barras são a mistura final; a faixa clara marca 0 a 255 e a linha laranja é o limiar. Restaurar cinza volta aos pesos 0,299, 0,587 e 0,114.','Marcação azul em peça amarela: pB = 1, pR = −0,5, pG = −0,5. Reflexo branco atrapalha: diminua os três pesos juntos.'],
+  maxSep:['Maximizar separação','Calcula os pesos que mais afastam os dois grupos de cor (método de Fisher) e estica a mistura: o centro de um grupo vai para perto de 0 e o do outro para perto de 255. Com as amostras de branco e preto, os grupos são as amostras; sem elas, o PRECISE separa a ROI em dois grupos sozinho. O cálculo considera um ruído mínimo de 5 níveis por canal, e o número de Separação na tela usa o mesmo critério. Na Binarização e nos Blobs, o limiar vai para o meio. Desfazer devolve o canal, os pesos e o limiar de antes. Separação = distância entre os centros dos grupos, em desvios-padrão (σ): fraca abaixo de 4 σ, boa de 4 a 6 σ, ótima acima de 6 σ. Com dois grupos de verdade, 4 σ deixa cerca de 2% dos pixels do lado errado do corte e 6 σ cerca de 0,1%.','Use a imagem de uma peça boa típica. Se a ROI tiver três cores (fundo, peça e marcação), use as amostras ou diminua a ROI. Confira no Debug, com o dataset.'],
+  abertura:['Abertura 3×3 (opcional)','Depois do limiar: primeiro encolhe o branco 1 pixel em volta (erosão), depois cresce 1 pixel (dilatação). Mancha branca mais fina que 3 pixels some; o resto volta ao tamanho.','Reflexo pequeno que conta como blob ou soma pixels: a abertura apaga.'],
+  fechamento:['Fechamento 3×3 (opcional)','Depois do limiar: primeiro cresce o branco 1 pixel (dilatação), depois encolhe 1 pixel (erosão). Furo preto mais fino que 3 pixels dentro do branco some; o contorno volta ao lugar.','Terminal com um ponto escuro que divide o blob em dois: o fechamento junta.'],
+  histograma:['Histograma','Cada barra conta quantos pixels da ROI têm aquele nível, de 0 a 255. Intensidade: a área laranja é a faixa aceita e a linha branca é a média. Binarização e Blobs: a barra clara vira branco e a linha laranja é o limiar. Diferença: a barra vermelha é pixel diferente e a linha laranja é o limiar da diferença.','Dois morros separados: o limiar no vale entre eles separa bem; o Limiar automático (Otsu) acha esse vale sozinho.'],
+  mapa:['Mapa da busca','Cada quadrado é uma posição testada (dx, dy). Mais claro = mais parecido com o modelo. O anel laranja é a melhor posição; o centro é a posição ensinada. Semelhança = correlação normalizada × 100; deslocamento = √(dx² + dy²).','Um pico claro e isolado: o modelo é bom. Vários pontos claros: o modelo se parece com outras partes da peça.'],
+  contar:['Contar brancos ou pretos','Brancos: conta o pixel com valor acima do limiar. Pretos: conta o pixel com valor igual ou abaixo do limiar. É o mesmo corte, olhando para o outro lado.','Terminal claro em fundo escuro: Brancos. Furo escuro em peça clara: Pretos.'],
+  limiar:['Limiar','Corte de 0 a 255. Pixel com valor acima do limiar vira branco; o resto vira preto. Inverter troca os dois lados.','Com o filtro visível (tecla B), mexa no limiar até o detalhe ficar branco e o fundo preto.'],
+  faixa:['Faixa aceita','A ferramenta aprova quando a medida fica entre o mínimo e o máximo, inclusive.','Meça a peça boa e a ruim e ponha o limite no meio das duas medidas.'],
+  histMix:['Histograma da mistura','Valor: o valor final da mistura, com o limiar. RGB: as parcelas pR·R, pG·G e pB·B depois dos pesos; onde as colunas se sobrepõem, as cores somam. Matiz: quanto de cada cor existe na ROI depois dos pesos (pR·R, pG·G, pB·B, antes da soma que vira cinza): mostra qual cor a mistura ressalta; cada coluna tem a cor que representa (0 = vermelho, 85 = verde, 170 = azul, 255 = vermelho de novo); pixel quase cinza fica de fora e aparece como "sem cor". Saturação: de cinza (0) a cor pura (255), também depois dos pesos. Cor alvo: quanto cada pixel, depois dos pesos, está perto da matiz escolhida, de 0 (longe ou cinza) a 255 (a própria cor). Pegar na imagem lê a cor do ponto depois dos pesos.','Os histogramas só mostram a imagem; quem decide é a mistura (pesos e limiar). Use Matiz ou Cor alvo para ver se a cor do defeito existe na ROI e onde ela fica; depois ajuste os pesos ou use Maximizar separação.'],
+  mediaQuadros:['Média de quadros','Cada disparo e cada Capturar leem N quadros seguidos da câmera e usam a média de cada pixel. O ruído da câmera cai: com 4 quadros, cai pela metade. O ciclo fica cerca de 40 ms mais longo por quadro. A peça precisa ficar parada durante a captura.','Use 2 ou 4 quando a medida varia de uma foto para outra com a mesma peça parada.'],
+  lente:['Correção de lente','Corrige a curvatura da lente: lente grande-angular (fisheye) deixa a linha reta curvada para fora, como um barril. Valor positivo corrige barril; negativo corrige almofada (linha curvada para dentro). A grade é de linhas retas: ajuste até a borda reta da peça ou do gabarito ficar paralela à grade, principalmente perto dos cantos. A correção vem antes da área, do Localizar e das ferramentas.','Mude a correção antes de ensinar o Localizar e as referências: depois de mudar, ensine de novo. Valor típico de webcam grande-angular: +0,05 a +0,25.'],
+  vista:['Vista da imagem','Área de trabalho (padrão): a câmera parada, cortada na área. Quadro inteiro: a câmera parada, com a parte fora da área escurecida. Seguir peça: a imagem alinhada pelo Localizar, com a peça sempre no mesmo lugar. Com o Localizar ligado, nas vistas paradas as ROIs acompanham a peça. A vista muda só a tela: as ferramentas medem igual nas três.','Para centralizar a peça no gabarito, use Área de trabalho ou Quadro inteiro. Para ajustar uma ROI sobre um detalhe da peça, use Seguir peça.'],
+  ajusteCam:['Ajuste da câmera','Ajustar e travar deixa exposição, balanço de branco e foco no automático por 2 segundos e mede o brilho e a cor da imagem. Depois trava a câmera e confere a imagem: se o brilho ou a cor mudou, procura a exposição e o balanço que devolvem a imagem do automático. O programa guarda os valores e trava de novo ao ligar a câmera. Com a câmera no automático, a imagem muda com a luz do ambiente e a medida muda junto.','Ajuste a luz e a posição da peça antes de travar. Item "sem controle pelo navegador": a câmera ou o driver não deixam o Chrome travar esse ajuste. Se a imagem travada não ficar boa, use o Ajuste à mão: o valor arrastado fica guardado no programa.'],
+  areaMax:['Área máxima','Blob com mais pixels que este valor é descartado. 0 = sem limite.','Duas peças grudadas ou uma mancha grande de sujeira viram um blob grande demais: a área máxima tira ele da contagem.'],
+  semBorda:['Descartar blob que toca a borda','Blob que encosta na borda da ROI não é contado. É o padrão do mercado: um objeto cortado pela borda não está inteiro dentro da região.','A peça anda e metade do terminal vizinho entra pela borda: sem esta opção ele vira +1 na contagem.'],
+  furos:['Preencher furos','Antes de contar, o preto cercado de branco vira branco. O furo passa a fazer parte da área do blob.','Arruela ou terminal com furo: com a opção, cada um vira um blob cheio, e a área não muda com o tamanho do furo.'],
+  areaMin:['Área mínima','Blob com menos pixels que este valor é descartado. Serve para ignorar ruído e reflexo pequeno.','Terminal com 2.700 px e sujeira com 20 px: área mínima de 300 px conta só os terminais.'],
+  filme:['Imagens recentes','Capturas temporárias desta sessão. Ctrl+clique seleciona várias. Adicionar ao Dataset faz uma cópia; excluir aqui não apaga a cópia.',''],
+  dataset:['Dataset','Conjunto persistente de imagens de engenharia. O resultado esperado (GOOD ou BAD) é marcado por uma pessoa. O PRECISE nunca preenche esse campo.','Importe fotos OK e NG da peça real e rode o Dataset depois de cada ajuste.'],
+  prontidao:['Prontidão do job','Checagem estrutural e desta máquina. CONFIGURADO, TESTADO e QUALIFICADO são estados diferentes. Erro bloqueia a Produção; aviso não bloqueia.',''],
+  saida:['Decisão da peça','A peça é aprovada só quando todas as obrigatórias aprovam. Obrigatória sem resultado gera ERROR, nunca PASS. Opcionais informam e não liberam a peça.',''],
+  disparo:['Disparo automático','O detector olha uma região própria e espera a peça ficar estável. Depois do resultado, só rearma quando o gabarito fica vazio e estável. A mesma peça nunca dispara duas vezes.',''],
+};
+function helpBtn(k){ return `<button type="button" class="help" data-act="help" data-arg="${k}" data-key="help:${k}" aria-label="Ajuda: ${esc(HELP[k][0])}" aria-expanded="${S.help===k}">?</button>`; }
+
+const CAM_LOCAL='demo:synthetic';
+S.arquivos={};
+S.recentes=[];
+function gravarArquivo(job, data){ uidDe(job); const k=job.pasta+'\\'+job.nome; S.arquivos[k]=JSON.parse(JSON.stringify(job)); S.recentes=S.recentes.filter(r=>r.k!==k); S.recentes.unshift({k, nome:job.nome, pasta:job.pasta, data:data||agora(), cam:job.camera.id, camRot:job.camera.esperada.split(' · ')[0]}); }
+function agora(){ const d=new Date(); return d.toLocaleDateString('pt-BR').slice(0,5)+' '+d.toLocaleTimeString('pt-BR').slice(0,5); }
+function camIdDe(c){ const m=/\(([0-9a-f]{4}):([0-9a-f]{4})\)\s*$/i.exec(c.rot); return m?`usb:${m[1].toLowerCase()}:${m[2].toLowerCase()}`:'usb:'+c.id.slice(0,8); }
+function camNomeDe(c){ return c.rot.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'')||c.rot; }
+function camReal(){return false;}
+function camerasPosto(){
+  if(!camReal()) return [{ nome:'Câmera simulada', id:CAM_LOCAL, dev:null, ativa:S.camConectada, est:S.camConectada?(S.buscando?'CONECTANDO':'CONECTADA'):'AUSENTE', res:'1280×720 · 30 fps' }];
+  return CAM.lista.map(c=>{ const ativa=CAM.ok&&c.id===CAM.id; return { nome:camNomeDe(c), id:camIdDe(c), dev:c.id, ativa, est:ativa?'CONECTADA':'DETECTADA', res:ativa&&CAM.video?`${CAM.video.videoWidth}×${CAM.video.videoHeight}`:'—' }; }); }
+function camDoJob(job=S.job){ return camerasPosto().find(c=>c.id===job.camera.id)||null; }
+function camCompat(job){ if(!camReal()) return job.camera.id===CAM_LOCAL && S.camConectada; return !!camDoJob(job)&&CAM.ok; }
+/* o job diz qual câmera usa: se ela está no posto e não é a ativa, o PRECISE abre a câmera do job */
+const semAcento=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filtrarProgramas(q){ const ts=semAcento(q).split(/[\s\-_.\\]+/).filter(Boolean); if(!ts.length) return S.recentes;
+  return S.recentes.map(r=>{ const nome=semAcento(r.nome), tudo=nome+' '+semAcento(r.pasta+' '+r.cam+' '+r.camRot); if(!ts.every(t=>tudo.includes(t))) return null; let p=0; ts.forEach(t=>{ if(nome.startsWith(t)) p+=3; else if(nome.includes(t)) p+=2; }); return {r,p}; }).filter(Boolean).sort((a,b)=>b.p-a.p).map(x=>x.r); }
+function marcar(txt,q){ let h=esc(txt); const ts=semAcento(q||'').split(/[\s\-_.\\]+/).filter(t=>t.length>0); if(!ts.length) return h;
+  const base=semAcento(txt); const marcas=new Array(txt.length).fill(false); ts.forEach(t=>{ let i=base.indexOf(t); while(i>=0){ for(let k=i;k<i+t.length;k++) marcas[k]=true; i=base.indexOf(t,i+1); } });
+  let out='',dentro=false; [...String(txt)].forEach((c,i)=>{ if(marcas[i]&&!dentro){ out+='<mark>'; dentro=true; } if(!marcas[i]&&dentro){ out+='</mark>'; dentro=false; } out+=esc(c); }); return out+(dentro?'</mark>':''); }
+function carregarJob(k){ const j=JSON.parse(JSON.stringify(S.arquivos[k])); S.job=j; S.ocultas=new Set(); S.jobSalvo=JSON.parse(JSON.stringify(j)); S.sel=j.tools[0]?.id||null; S.debug.run=null; S.debug.live=null; S.voltarDebug=null; S.src=(!CAM.ok&&S.frames.length)?{kind:'frame',id:S.frames.at(-1).id}:{kind:'live'}; garantirCameraDoJob(); }
+
+/* ---------------- readiness ---------------- */
+function readiness(job=S.job, camOk=camCompat(job)){
+  const L=[];
+  L.push(camOk?{s:'ok',t:'Fonte simulada disponível',d:job.camera.esperada}:{s:'err',t:'Câmera esperada AUSENTE',d:`${job.camera.id} não foi encontrada nesta máquina`,fix:'conectar'});
+  L.push({s:'ok',t:'Área de trabalho',d:(A=>A?`${A.w} × ${A.h} px de ${W} × ${H}`:'Quadro inteiro')(areaPx(job)),fix:'conectar'});
+  { const LZ=locDe(job); L.push(!LZ.ativo?{s:'opt',t:'Localizar desativado',d:'Coordenadas fixas · OPCIONAL',fix:'localizar'}:!LZ.ref?{s:'err',t:'Localizar sem referência',d:'Ensine a referência na etapa 2',fix:'localizar'}:!locServe(LZ)?{s:'err',t:'Localizar: a região do modelo mudou',d:'Ensine a referência de novo',fix:'localizar'}:{s:'ok',t:'Localizar por referência',d:`Score ≥ ${LZ.scoreMin} · ±${LZ.deslMax} px · ±${LZ.angMax}°`}); }
+  L.push({s:'ok',t:'Disparo manual configurado',d:'Espaço ou botão Disparar'});
+  const obrig=job.tools.filter(t=>t.obrigatoria);
+  if(job.saida.monitor) L.push({s:'warn',t:'Modo monitoramento ligado',d:'O job registra e não aprova peça',fix:'saida'});
+  if(!obrig.length) L.push(job.saida.monitor?{s:'opt',t:'Sem inspeção obrigatória',d:'Permitido só no modo monitoramento'}:{s:'err',t:'Nenhuma inspeção obrigatória',d:'O job não pode declarar PASS',fix:'inspecoes'});
+  else L.push({s:'ok',t:`${obrig.length} ${obrig.length>1?'inspeções obrigatórias':'inspeção obrigatória'}`,d:obrig.map(t=>t.nome).join(' · ')});
+  job.tools.filter(t=>t.obrigatoria&&!t.ativa).forEach(t=>L.push({s:'err',t:`${t.nome}: obrigatória desligada`,d:'Ligue a ferramenta ou marque como opcional',fix:'inspecoes',sel:t.id}));
+  job.tools.filter(t=>t.ativa&&configDe(t).estado!=='completa').forEach(t=>L.push({s:'err',t:`${t.nome}: configuração ${configDe(t).estado==='erro'?'com erro':'incompleta'}`,d:configDe(t).motivo,fix:'inspecoes',sel:t.id}));
+  L.push({s:'na',t:'Calibração mm/px',d:'Nenhuma medição em mm neste job'});
+  L.push({s:'ok',t:'Saída: AND das obrigatórias',d:'Evidência: '+POLITICA[job.saida.evid]});
+  L.push({s:'ok',t:'Histórico temporário',d:S.cfg.hist});
+  const run=job===S.job?S.debug.run:null;
+  if(!run) L.push({s:'warn',t:'Dataset NÃO TESTADO',d:'Informação; não bloqueia a Produção',fix:'debug'});
+  else if(runStale(run)) L.push({s:'warn',t:'Teste de dataset DESATUALIZADO',d:`${run.id} usou outra configuração ou outros rótulos`,fix:'debug'});
+  else if(!runCompleto(run)) L.push({s:'warn',t:'Teste de dataset PARCIAL',d:`${run.id} · ${run.n} de ${run.total} · ${run.escopoRot} · ${run.modoRot}`,fix:'debug'});
+  else L.push({s:'ok',t:'Dataset TESTADO',d:`${run.id} · ${run.n} imagens · testado não quer dizer qualificado`});
+  // cada item pertence a uma etapa do trilho; o que não tem etapa própria entra na mais próxima
+  L.forEach(x=>{ x.e=/^Câmera/.test(x.t)?'conectar':/^Localizar/.test(x.t)?'localizar':/^Disparo/.test(x.t)?'disparo':/[Dd]ataset/.test(x.t)?'debug':/^Saída|histórico|[Mm]onitoramento/.test(x.t)?'saida':'inspecoes'; });
+  const e=L.filter(x=>x.s==='err').length, w=L.filter(x=>x.s==='warn').length;
+  return { L, e, w };
+}
+function chipReady(r){ return r.e?`<span class="chip c-err">${r.e} erro${r.e>1?'s':''}</span>`:(r.w?`<span class="chip c-warn">${r.w} aviso${r.w>1?'s':''}</span>`:'<span class="chip c-ok">sem erros</span>'); }
+
+/* ---------------- estados das etapas ---------------- */
+function estadoEtapa(id){
+  switch(id){
+    case 'conectar': return camCompat(S.job)?['CONECTADA','ok']:['AUSENTE','err'];
+    case 'localizar': return ['OPCIONAL','neu'];
+    case 'disparo': return ['CONFIGURADO','ok'];
+    case 'inspecoes': { const ts=S.job.tools; if(ts.some(t=>t.ativa&&configDe(t).estado==='erro')||ts.some(t=>t.obrigatoria&&!t.ativa)) return ['ERROR','err']; if(ts.some(t=>t.ativa&&configDe(t).estado==='incompleta')) return ['INCOMPLETO','warn']; return ts.some(t=>t.obrigatoria)?['CONFIGURADO','ok']:['INCOMPLETO','warn']; }
+    case 'debug': { const r=S.debug.run; return !r?['NÃO TESTADO','neu']:runStale(r)?['DESATUALIZADO','warn']:!runCompleto(r)?['PARCIAL','warn']:['TESTADO','ok']; }
+    case 'saida': return S.job.saida.monitor?['MONITOR','warn']:['CONFIGURADO','ok'];
+  }
+}
+const ETAPAS=[['conectar','Conectar'],['localizar','Localizar'],['disparo','Disparo'],['inspecoes','Inspeções'],['debug','Debug'],['saida','Saída']];
+function vHelp(){ const [t,d,ex]=HELP[S.help]; return `<div class="helpop" role="dialog" aria-label="${esc(t)}" id="helpop"><b>${esc(t)}</b><span>${esc(d)}</span>${ex?`<span class="ex">${esc(ex)}</span>`:''}</div>`; }
+function posHelp(){ const p=document.getElementById('helpop'); if(!p) return; const b=document.querySelector(`[data-key="help:${S.help}"]`); if(!b){ p.remove(); S.help=null; return; } const r=b.getBoundingClientRect(); const w=p.offsetWidth, h=p.offsetHeight; let x=Math.min(window.innerWidth-w-16, Math.max(16, r.left-w/2+r.width/2)); let y=r.bottom+8; if(y+h>window.innerHeight-16) y=Math.max(16,r.top-h-8); p.style.left=x+'px'; p.style.top=y+'px'; }
+
+/* ---------------- shell administrativo ---------------- */
+// shell administrativo, desenho de referência do ChatGPT (26/10): logo reversa sobre o marinho, barra de estado no rodapé
+function vAdmin(){
+  const nav=[['inicio','Início','home','go'],['programas','Programas','file','go'],['prod','Produção','producao','abrirProducao'],['eng','Engenharia','wrench','abrirEngenharia'],null,['historico','Histórico','hist','go'],['dispositivos','Dispositivos','cam','go'],['config','Configurações','gear','go']];
+  const corpo={inicio:vInicio,programas:vProgramas,historico:vHist,dispositivos:vDispositivos,config:vConfig}[S.view]();
+  return `<div class="admin-shell"><div class="admin-row"><aside class="side" aria-label="Navegação principal">
+    <div class="brand"><img src="assets/precise-logo-reversa.png" alt="PRECISE"><span>Inspeção visual industrial</span></div>
+    <nav>${nav.map(n=>n?`<button type="button" data-act="${n[3]}" data-arg="${n[3]==='go'?n[0]:''}" data-key="nav:${n[0]}" data-ico="${n[2]}" ${S.view===n[0]?'aria-current="page"':''}>${ICON[n[2]].replace('<svg','<svg width="22" height="22"')}${n[1]}</button>`:'<hr>').join('')}</nav>
+    <div class="foot"><span>DUO Soluções</span><span>v0.9.1 · DEMO</span></div>
+  </aside>
+  <main class="admin-main"><div class="inner">${corpo}</div></main></div>${vStatusBar()}</div>`;
+}
+function vStatusBar(){ const c=S.camConectada; return `<footer class="statusbar" role="status"><span class="sb-st ${c?'ok':'err'}">${c?ICON.check:ICON.alert}${c?'Pronto para inspeção':'Câmera ausente'}</span><span class="sp"></span><span>${ICON.cam}Câmera: ${camReal()?`${CAM.lista.length} conectada${CAM.lista.length>1?'s':''}${CAM.ok?' · em uso: '+esc(camNomeDe({rot:CAM.rot})):''}`:(c?'fonte simulada':'nenhuma')}</span><span>${ICON.file}Programa: ${S.view==='prod'?esc(S.job.nome):'nenhum carregado'}</span><span class="mono">${new Date().toLocaleDateString('pt-BR')} ${hora()}</span></footer>`; }
+function camPill(){ const c=S.camConectada; return `<button type="button" class="cam-pill" data-act="go" data-arg="dispositivos" data-key="campill:">${ICON.cam}<i class="${c?'ok':'err'}"></i>${camReal()?`${CAM.lista.length} câmera${CAM.lista.length>1?'s':''} conectada${CAM.lista.length>1?'s':''}`:(c?'Fonte simulada':'Câmera ausente')}</button>`; }
+function cabecalho(t,sub,extra=''){ return `<div class="page-head"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div><span class="sp"></span>${extra}${camPill()}</div>`; }
+function tabelaProgramas(lista){
+  return `<div class="scroll-x"><table class="tb-prog"><thead><tr><th>Nome</th><th>Última utilização</th><th>Câmera / dispositivo</th><th>Estado</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
+    ${lista.length?lista.map(r=>{ const j=S.arquivos[r.k]; const ok=camCompat(j); const q=S.progBusca; return `<tr><td><span class="tp-nome">${ICON.file}<b>${marcar(r.nome,q)}</b></span><span class="tp-pasta mono">${marcar(r.pasta,q)}</span></td><td class="mono"><span class="tp-data">${ICON.wait}${r.data}</span></td><td><span class="tp-cam">${ICON.cam}<span>${marcar(r.camRot,q)}<small class="mono">${esc(r.cam)}</small></span></span></td><td>${ok?'<span class="chip c-ok">compatível</span>':'<span class="chip c-err" title="Dispositivo não encontrado. Conecte a câmera ou verifique a configuração do programa.">câmera ausente</span>'}</td><td><div class="tp-acoes">${btn('Produção',{act:'iniciarProd',arg:r.k,icon:'play',cls:'sm prod-out',dis:ok?'':'Dispositivo não encontrado. Conecte a câmera ou verifique a configuração do programa.'})}${btn('Engenharia',{act:'abrirEngenhariaJob',arg:r.k,icon:'wrench',cls:'sm'})}<div class="popwrap">${btn('Mais ações de '+r.nome,{act:'pop',arg:'rp:'+r.k,icon:'more',cls:'icon sm'})}${S.pop==='rp:'+r.k?`<div class="pop menu" role="menu" style="width:220px;padding:6px"><button type="button" role="menuitem" data-act="copiarCaminho" data-arg="${esc(r.k)}">Copiar caminho do arquivo</button><button type="button" role="menuitem" data-act="removerRecente" data-arg="${esc(r.k)}">Remover dos recentes</button></div>`:''}</div></div></td></tr>`; }).join(''):`<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Nenhum programa com “${esc(S.progBusca)}”.</td></tr>`}
+    </tbody></table></div>`;
+}
+function buscaProg(){ return `<label class="search-in">${ICON.search}<input id="prog-busca" type="text" data-f="progBusca" value="${esc(S.progBusca)}" placeholder="Buscar programas…" aria-label="Buscar programas" autocomplete="off"></label>`; }
+function vProgramas(){
+  const L=filtrarProgramas(S.progBusca);
+  return `${cabecalho('Programas','Todos os programas .pjob deste posto.')}
+  <section class="panel"><header>${buscaProg()}<span class="reason">${L.length} de ${S.recentes.length}</span><span class="sp"></span>${btn('Abrir arquivo .pjob…',{act:'importarPjob',icon:'folder',cls:'sm'})}</header>${tabelaProgramas(L)}</section>`;
+}
+function vDispositivos(){
+  const c=S.camConectada;
+  return `${cabecalho('Dispositivos','Fonte sintética disponível nesta demonstração.',btn('Procurar de novo',{act:'procurarCam',cls:'sm',busy:!!S.buscando,dis:S.buscando?'Procurando…':''}))}
+  <section class="panel"><div class="scroll-x"><table><thead><tr><th>Dispositivo</th><th>Identificador</th><th>Estado</th><th>Resolução</th><th>Programas que usam</th></tr></thead><tbody>
+    ${camerasPosto().map(x=>`<tr><td><b>${esc(x.nome)}</b>${x.ativa&&x.dev?' <span class="muted">· em uso</span>':''} ${og('hoje')}</td><td class="mono">${esc(x.id)}</td><td>${x.est==='AUSENTE'?'<span class="chip c-err">ausente</span>':x.est==='DETECTADA'?'<span class="chip c-info">detectada</span>':'<span class="chip c-ok">conectada</span>'}</td><td class="mono">${x.res}</td><td>${S.recentes.filter(r=>r.cam===x.id).length}</td></tr>`).join('')}
+    <tr><td><b>Hikrobot MV-CS050-60GC</b> ${og('futuro','Exige SDK MVS do fabricante')}</td><td class="mono">gige:MV-CS050-60GC</td><td><span class="chip c-neu">incompatível</span></td><td class="muted">requer driver GigE · versão futura</td><td>${S.recentes.filter(r=>r.cam==='gige:MV-CS050-60GC').length}</td></tr>
+  </tbody></table></div></section>`;
+}
+function vInicio(){
+  const L=filtrarProgramas(S.progBusca), vis=L.slice(0,6);
+  return `${cabecalho('Início','Posto de inspeção visual')}
+  <div class="heros">
+    <section class="hero h-prod"><div class="h-txt"><span class="h-ey"><span class="h-ico">${ICON.producao}</span>Produção</span><h2>Executar em produção</h2><p>Abrir e executar um programa de inspeção (.pjob). Sem login.</p>${btn('Abrir programa…',{act:'abrirProducao',icon:'folder',cls:'primary h-cta laranja'})}</div><div class="h-img" style="background-image:url(assets/banner-producao.jpg)" aria-hidden="true"></div></section>
+    <section class="hero h-eng"><div class="h-txt"><span class="h-ey"><span class="h-ico">${ICON.wrench}</span>Engenharia</span><h2>Entrar na engenharia</h2><p>Criar e editar programas de inspeção. Prévia de leitura sem senha.</p>${btn('Acessar engenharia…',{act:'abrirEngenharia',icon:'wrench',cls:'primary h-cta'})}</div><div class="h-img" style="background-image:url(assets/banner-engenharia.jpg)" aria-hidden="true"></div></section>
+  </div>
+  <section class="panel"><header><span class="ph-ico">${ICON.hist}</span><div><h2>Programas recentes</h2><p class="reason" style="margin:0">Últimos programas abertos neste posto de inspeção.</p></div><span class="sp"></span>${buscaProg()}${btn('Abrir arquivo .pjob…',{act:'importarPjob',icon:'folder',cls:'sm'})}</header>
+    ${tabelaProgramas(vis)}
+    <div class="tb-foot"><span class="reason">Mostrando ${vis.length} ${S.progBusca?'de '+L.length+' encontrados':'mais recentes de '+S.recentes.length+' programas'}.</span><button type="button" class="linkbtn" data-act="go" data-arg="programas" data-key="go:programas">Ver todos os programas →</button></div></section>`;
+}
+function histLinhas(){ const b=S.histBusca.trim().toLowerCase(); return S.hist.slice().reverse().filter(h=>(S.histFiltro==='todos'||h.g===S.histFiltro)&&(S.histProg==='todos'||h.job===S.histProg)&&(!b||(h.id+' '+h.motivo+' '+(h.sn||'')).toLowerCase().includes(b))); }
+function vHist(){
+  const rows=histLinhas();
+  const sel=S.hist.find(h=>h.id===S.histSel);
+  const progs=[...new Set(S.hist.map(h=>h.job))];
+  const filtrado=S.histFiltro!=='todos'||S.histProg!=='todos'||S.histBusca;
+  return `${cabecalho(`Histórico ${og('hoje','Existe hoje; evidência por política é nova')}`,'Ciclos registrados neste posto.')}
+  <div class="row" style="gap:12px;align-items:flex-end">
+    <label class="field"><span>Buscar</span><input id="hist-busca" type="text" data-f="histBusca" value="${esc(S.histBusca)}" placeholder="Ciclo, nº de série ou motivo"></label>
+    <label class="field"><span>Resultado</span><select id="hist-filtro" data-f="histFiltro"><option value="todos">Todos</option>${['PASS','FAIL','ERROR'].map(g=>`<option ${S.histFiltro===g?'selected':''}>${g}</option>`).join('')}</select></label>
+    <label class="field"><span>Programa</span><select id="hist-prog" data-f="histProg"><option value="todos">Todos</option>${progs.map(p=>`<option ${S.histProg===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+    ${filtrado?btn('Limpar filtros',{act:'limparFiltros',cls:'ghost sm'}):''}
+    <span style="flex:1"></span><span class="reason">${rows.length} de ${S.hist.length} ciclos</span></div>
+  <div class="stage-split">
+    <section class="panel"><div class="scroll-x"><table><thead><tr><th>Ciclo</th><th>Data</th><th>Nº de série</th><th>Programa</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody>
+    ${rows.length?rows.map(h=>`<tr class="click ${h.id===S.histSel?'sel':''}" data-act="histSel" data-arg="${h.id}" data-key="histSel:${h.id}" tabindex="0"><td class="mono">${h.id}</td><td class="mono">${h.hora}</td><td class="mono">${esc(h.sn||'—')}</td><td>${esc(h.job)}</td><td>${chipG(h.g)}</td><td>${esc(h.motivo)}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">Nenhum ciclo com esses filtros.</td></tr>'}
+    </tbody></table></div></section>
+    <section class="panel"><header><h2>Detalhe do ciclo</h2></header><div class="body" id="hist-det" style="display:flex;flex-direction:column;gap:12px">${sel?vCicloDet(sel,'hist-cv'):'<p class="muted" style="margin:0">Selecione um ciclo na tabela.</p>'}</div></section>
+  </div>`;
+}
+function jobDoCiclo(c){ return (c.jobUid&&jobPorUid(c.jobUid))||Object.values(S.arquivos).find(j=>j.nome===c.job)||null; }
+function vHistParaDs(c){ const job=jobDoCiclo(c); if(!job) return '<div class="note fut">O programa deste ciclo não está na pasta de programas. A imagem não pode ir para um dataset.</div>';
+  const L=dsDoJob(job), ja=L.find(d=>d.imagens.some(i=>i.deFrame==='hist:'+c.id));
+  if(ja) return `<div class="note">Esta imagem já está no dataset “${esc(ja.nome)}” de ${esc(job.nome)}.</div>`;
+  return `<div class="row hist-ds" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field"><span>Dataset de ${esc(job.nome)}</span><select id="hist-ds">${L.map(d=>`<option value="${d.id}">${esc(d.nome)} (${d.imagens.length})</option>`).join('')||'<option value="">Dataset 1 (novo)</option>'}</select></label>
+    <label class="field"><span>Esperado</span><select id="hist-gt"><option value="">sem rótulo</option><option>GOOD</option><option>BAD</option></select></label>${btn('Adicionar ao dataset',{act:'histParaDs',arg:c.id,icon:'plus',cls:'sm'})}</div>`; }
+// detalhe de ciclo: só mostra o que foi gravado no momento do ciclo
+function vCicloDet(c,cvId){
+  const ferr=c.ferr||[];
+  return `<dl class="res-box"><dt>Ciclo</dt><dd class="mono">${c.id}</dd><dt>Horário</dt><dd>${c.hora}</dd><dt>Programa</dt><dd>${esc(c.job)}</dd>${c.sn?`<dt>Nº de série</dt><dd class="mono">${esc(c.sn)}</dd>`:''}<dt>Câmera</dt><dd class="mono">${esc(c.cam)}</dd><dt>Resultado</dt><dd>${chipG(c.g)}</dd><dt>Motivo</dt><dd>${esc(c.motivo)}</dd>${c.loc?`<dt>Localizar</dt><dd class="mono">${esc(fmtLoc(c.loc))}</dd>`:''}${c.ms!=null?`<dt>Tempo</dt><dd class="mono">${ms(c.ms)}</dd>`:''}</dl>
+  ${c.res?`<div class="scroll-x"><table><thead><tr><th>Ferramenta</th><th>Medida</th><th>Decisão</th><th>Tempo</th></tr></thead><tbody>${ferr.map(t=>{ const r=c.res[t.id]; return `<tr><td>${esc(t.nome)}</td><td class="mono">${r?.medida!==undefined?fmtMedida(t.tipo?t:{tipo:r.blobs?'blobs':r.dx!==undefined?'modelo':r.diferentes!==undefined?'diferenca':r.brancos!==undefined?'binarizacao':'intensidade'},r.medida):'—'}</td><td>${r?chipG(r.decisao):''}${r?.motivo?` <span class="reason">${esc(r.motivo)}</span>`:''}</td><td class="mono">${r?.ms!==undefined?ms(r.ms):'—'}</td></tr>`; }).join('')}</tbody></table></div>`:'<div class="note fut">Sem resultado de ferramenta: o sistema não concluiu o ciclo.</div>'}
+  <div><span class="eyebrow">Evidência ${og('novo','A versão 1.0 não guarda imagem (pendência 5)')}</span></div>
+  ${c.evidFalhou?`<div class="note err">A imagem deste ciclo não está em ${esc(S.cfg.hist)}\\${esc(c.dia||'')}.</div>`:c.evid?`<canvas id="${cvId}" width="480" height="300" style="width:100%;border-radius:8px;background:var(--stage)"></canvas>${cvId==='hist-cv'?vHistParaDs(c):''}`:`<div class="note fut">Imagem não armazenada. ${c.g==='ERROR'&&!c.res?'A captura falhou.':`Política do ciclo: <b>${POLITICA[c.politica]||'—'}</b>.`}</div>`}`;
+}
+function vConfig(){
+  const e=S.cfgErro||{}, ec=S.cfgCampoErro||{};
+  return `${cabecalho('Configurações','Pastas, dados e senha deste posto.')}
+  <div class="two">
+    <section class="panel"><header><h2>Arquivos e dados</h2></header><div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <label class="field"><span>Pasta padrão dos .pjob</span><input id="cfg-pasta" type="text" data-f="cfg.pasta" value="${esc(S.cfg.pasta)}" ${MODO_LOCAL?'readonly':''}></label>
+      <label class="field"><span>Pasta do histórico e das evidências</span><input id="cfg-hist" type="text" data-f="cfg.hist" value="${esc(S.cfg.hist)}" ${MODO_LOCAL?'readonly':''}></label>
+      <label class="field"><span>Guardar histórico por (dias)</span><input id="cfg-ret" type="number" min="1" step="1" data-f="cfg.retencao" value="${esc(S.cfg.retencao)}" ${ec.retencao?'aria-invalid="true" aria-describedby="err-ret"':''}>${ec.retencao?`<span class="err" id="err-ret">${ec.retencao}</span>`:''}</label>
+      <label class="field"><span>Limite de imagens recentes por sessão</span><input id="cfg-lim" type="number" min="5" max="200" step="1" data-f="cfg.limite" value="${esc(S.cfg.limite)}" ${ec.limite?'aria-invalid="true" aria-describedby="err-lim"':''}>${ec.limite?`<span class="err" id="err-lim">${ec.limite}</span>`:''}</label>
+      <label class="field"><span>Idioma</span><select id="cfg-lang"><option>Português (Brasil)</option></select></label>
+      <div class="row">${btn('Quick Setup',{act:'x',dis:'Disponível em versão futura',disVisivel:true})}<span class="reason">Disponível em versão futura.</span></div>
+    </div></section>
+    <section class="panel"><header><h2>Senha da engenharia</h2></header><form class="body" style="display:flex;flex-direction:column;gap:12px" data-form="senha">
+      <label class="field"><span>Senha atual</span><input id="s-atual" type="password" autocomplete="current-password" ${e.atual?'aria-invalid="true" aria-describedby="err-sa"':''}>${e.atual?`<span class="err" id="err-sa">${e.atual}</span>`:''}</label>
+      <label class="field"><span>Nova senha</span><input id="s-nova" type="password" autocomplete="new-password" ${e.nova?'aria-invalid="true" aria-describedby="err-sn"':''}>${e.nova?`<span class="err" id="err-sn">${e.nova}</span>`:''}</label>
+      <label class="field"><span>Confirmação</span><input id="s-conf" type="password" autocomplete="new-password" ${e.conf?'aria-invalid="true" aria-describedby="err-sc"':''}>${e.conf?`<span class="err" id="err-sc">${e.conf}</span>`:''}</label>
+      <div class="row end"><button type="submit" class="btn primary">Trocar senha</button></div>
+      <span class="reason">Senha única da equipe de engenharia. Ela não identifica a pessoa.</span>
+    </form></section>
+  </div>`;
+}
+
+/* ---------------- engenharia ---------------- */
+function vEngHead(){
+  const r=readiness(), d=sujo();
+  // menu Arquivo à esquerda, como nos programas de Windows (referência: Creality Print)
+  const mi=(t,act,{arg='',atalho='',dis=false,icon=''}={})=>`<button role="menuitem" type="button" data-act="${act}" data-arg="${esc(arg)}" data-key="${esc(act+':'+arg)}" ${dis?'aria-disabled="true"':''}><span class="mi-ico">${icon?ICON[icon]:''}</span><span class="mi-t">${t}</span><span class="mi-k mono">${atalho}</span></button>`;
+  const rec=S.recentes.filter(x=>x.k!==S.job.pasta+'\\'+S.job.nome).slice(0,6);
+  const menu=`<div class="pop menu arquivo" role="menu" aria-label="Arquivo">
+      ${mi('Novo programa','novoPrograma',{atalho:'Ctrl+N'})}
+      ${mi('Abrir programa…','abrirOutro',{atalho:'Ctrl+O',icon:'folder'})}
+      <div class="mi-sub" role="none"><button role="menuitem" type="button" aria-haspopup="menu" data-act="x" data-key="recentes:"><span class="mi-ico"></span><span class="mi-t">Programas recentes</span><span class="mi-k">›</span></button>
+        <div class="pop menu sub" role="menu" aria-label="Programas recentes">${rec.map(x=>mi(esc(x.nome),'abrirRecente',{arg:x.k})).join('')||'<span class="reason" style="padding:8px 12px;display:block">Nenhum outro programa</span>'}</div></div>
+      <hr>
+      ${mi('Salvar','salvar',{atalho:'Ctrl+S',dis:!d&&!S.novo,icon:'save'})}
+      ${mi('Salvar como…','salvarComo',{atalho:'Ctrl+Shift+S'})}
+      <hr>
+      ${mi('Importar imagens…','importarImg',{arg:'frame'})}
+      ${mi('Atalhos de teclado','modal',{arg:'atalhos'})}
+      <hr>
+      ${mi('Sair da engenharia','sairEng',{icon:'back'})}
+    </div>`;
+  return `<header class="ws-head">
+    <div class="popwrap"><button type="button" class="btn sm arq" id="btn-arquivo" data-act="pop" data-arg="arquivo" data-key="pop:arquivo" aria-haspopup="menu" aria-expanded="${S.pop==='arquivo'}">${ICON.menu}Arquivo${ICON.down}</button>${S.pop==='arquivo'?menu:''}</div>
+    ${btn('Abrir programa (Ctrl+O)',{act:'abrirOutro',icon:'folder',cls:'icon ghost sm'})}
+    ${btn('Salvar (Ctrl+S)',{act:'salvar',icon:'save',cls:'icon sm '+(d||S.novo?'primary':'ghost'),id:'btn-salvar'})}
+    <span class="hsep" aria-hidden="true"></span>
+    <div class="job">${S.renomear?`<label class="sr-only" for="nome-prog">Nome do programa</label><input id="nome-prog" class="nome-prog" type="text" value="${esc(S.job.nome.replace(/\.pjob$/i,''))}" data-key="nomeProg:" autocomplete="off" spellcheck="false">`:`<button type="button" class="nome-prog" data-act="renomear" data-key="renomear:" title="Renomear o programa">${esc(S.job.nome)}${d?' *':''}${ICON.lapis}</button>`}${d?'<span class="chip c-warn">NÃO SALVO</span>':''}${S.renomear?'':`<span class="mono muted">${esc(S.job.pasta)}</span>`}</div>
+    <span class="space"></span>
+  </header>`;
+}
+function vReadyPop(r){
+  const ic={ok:'<span class="chip c-ok">OK</span>',err:'<span class="chip c-err">ERRO</span>',warn:'<span class="chip c-warn">AVISO</span>',opt:'<span class="chip c-neu">OPCIONAL</span>',na:'<span class="chip c-neu">N/A</span>'};
+  return `<div class="pop" role="dialog" aria-label="Prontidão do job"><header class="row"><b style="flex:1">Prontidão do job</b>${helpBtn('prontidao')}</header>
+  <ul>${r.L.map(x=>`<li>${ic[x.s]}<span>${esc(x.t)}${x.fix?` <button type="button" class="btn ghost sm" data-act="corrigir" data-arg="${x.fix}:${x.sel||''}" data-key="corrigir:${x.fix}:${x.sel||''}">Corrigir</button>`:''}</span><small>${esc(x.d)}</small></li>`).join('')}</ul></div>`;
+}
+function vStages(){
+  // trilho centralizado; Início na ponta esquerda e a ajuda da ordem do motor na direita
+  // a prontidão do job mora nas etapas: cada uma mostra os itens dela no hover e no foco, com contador visível
+  const r=readiness(), ic={ok:'<span class="chip c-ok">OK</span>',err:'<span class="chip c-err">ERRO</span>',warn:'<span class="chip c-warn">AVISO</span>',opt:'<span class="chip c-neu">OPCIONAL</span>',na:'<span class="chip c-neu">N/A</span>'};
+  return `<div class="stages-bar"><div class="sb-l">${btn('Início',{act:'sairEng',icon:'home',cls:'ghost sm'})}</div><nav class="stages" aria-label="Etapas do programa">${ETAPAS.map(([id,t],i)=>{ const [s,c]=estadoEtapa(id); const its=r.L.filter(x=>x.e===id), ne=its.filter(x=>x.s==='err').length, nw=its.filter(x=>x.s==='warn').length;
+    const badge=ne?`<span class="sbadge err" aria-label="${ne} erro${ne>1?'s':''}">${ne}</span>`:nw?`<span class="sbadge warn" aria-label="${nw} aviso${nw>1?'s':''}">${nw}</span>`:'';
+    const pop=`<div class="stage-pop" role="tooltip" id="sp-${id}"><b>${t} · <span class="st-${c}">${s}</span></b><ul>${its.map(x=>`<li>${ic[x.s]}<span>${esc(x.t)}<small>${esc(x.d)}</small></span>${x.fix&&(x.fix!==S.stage||x.sel)?`<button type="button" class="btn ghost sm" data-act="corrigir" data-arg="${x.fix}:${x.sel||''}" data-key="corrigir:${x.fix}:${x.sel||''}">Corrigir</button>`:''}</li>`).join('')}</ul></div>`;
+    return `${i?'<span class="stage-sep" aria-hidden="true">›</span>':''}<div class="stage-item"><button type="button" class="stage-btn sk-${c}" data-act="stage" data-arg="${id}" data-key="stage:${id}" aria-describedby="sp-${id}" ${S.stage===id?'aria-current="step"':''}><span class="n">${i+1}</span><span class="t"><b>${t}</b></span>${badge}</button>${pop}</div>`; }).join('')}
+  </nav><div class="sb-r"></div></div>`;
+}
+function vEng(){
+  let body='';
+  if(S.stage==='inspecoes') body=vInspecoes();
+  else body=`<div class="stage-page"><div class="inner">${({conectar:vConectar,localizar:vLocalizar,disparo:vDisparo,debug:vDebug,saida:vSaida})[S.stage]()}</div></div>`;
+  return `<div class="ws ws-eng">${vEngHead()}${vStages()}${body}</div>`;
+}
+
+/* --- Inspeções: três colunas --- */
+let memoVivo={ img:null, fp:null, val:null };
+function resultadoAtual(){
+  const it=imagemDe(S.src); if(!it) return null;
+  if(S.src.kind==='live'){ const f=fp(S.job); if(memoVivo.img===it.img&&memoVivo.fp===f) return memoVivo.val;
+    const val={ ...rodarJob(S.job,it.img), fp:f, vivo:true }; memoVivo={ img:it.img, fp:f, val }; return val; }
+  /* imagem recente ou do dataset: roda o programa de novo quando ele mudou (revisão do painel, 03/11: cada ajuste
+     apagava a medida até clicar em testar). O job inteiro leva poucos milissegundos. */
+  const f=fp(S.job); if(!it.testado||it.testado.fp!==f||it.testado.parcial) testarImagem(it);
+  return it.testado;
+}
+function vInspecoes(){
+  const t=tool(S.sel), mx=S.maxImg;
+  return `<div class="ed ${S.hideL||mx?'hide-left':''} ${S.hideR||mx?'hide-right':''}">
+    <aside class="col left" aria-label="O que inspecionar">${vListaFerr()}</aside>
+    <section class="center" aria-label="Onde inspecionar">${vCanvasBar()}<div class="stage-wrap" id="stage-wrap"><canvas id="cv-main" width="960" height="600" aria-label="Imagem da peça com as regiões de inspeção" class="${S.desenhar?'drawing':''}"></canvas>${vGlob()}${vFrameMeta()}${S.desenhar?`<div class="draw-hint">Arraste na imagem para desenhar a região de ${esc(tool(S.desenhar)?.nome||'')} ${btn('Cancelar',{act:'cancelarDesenho',cls:'sm'})}</div>`:''}${S.voltarDebug?`<div class="back-debug">${btn('Voltar ao Debug',{act:'voltarDebug',icon:'back',cls:'navy sm'})}</div>`:''}${vLegenda()}</div>${mx?'':vFilm()}</section>
+    <aside class="col right" aria-label="Como inspecionar">${t?vInspector(t):'<div class="sec muted">Nenhuma ferramenta. Use Adicionar inspeção.</div>'}</aside>
+  </div>`;
+}
+function vLegenda(){ return `<div class="legend" aria-hidden="true"><span><i class="lg-pass"></i>PASS</span><span><i class="lg-fail"></i>FAIL</span><span><i class="lg-na"></i>sem resultado</span><span><i class="lg-sel"></i>selecionada</span></div>`; }
+function vListaFerr(){
+  const res=resultadoAtual(); const n=S.job.tools.length;
+  const algumaVisivel=S.job.tools.some(t=>!S.ocultas.has(t.id));
+  return `<div class="colhead"><h3>Ferramentas</h3>${n?btn(algumaVisivel?'Ocultar todas na imagem':'Mostrar todas na imagem',{act:'olhoTodas',icon:algumaVisivel?'eye':'eyeOff',cls:'icon ghost sm olho-todas',tip:(algumaVisivel?'Ocultar todas':'Mostrar todas')+' na imagem'}):''}${btn('Recolher ferramentas',{act:'toggleL',icon:'panelL',cls:'icon ghost sm'})}</div>
+  <ul class="tool-list" aria-label="Ferramentas do programa">${S.job.tools.map((t,i)=>{ const c=configDe(t); const r=res?.res?.[t.id]; const stale=res&&res.fp!==fp(S.job)&&!res.vivo;
+    const est=t.obrigatoria&&!t.ativa?'<span class="st-err">obrigatória desligada</span>':!t.ativa?'desligada':c.estado!=='completa'?`<span class="st-err">${c.estado==='erro'?'erro':'incompleta'}</span>`:'';
+    const vis=!S.ocultas.has(t.id);
+    return `<li class="tool-row ${t.id===S.sel?'sel':''} ${vis?'':'oculta'}"><button type="button" class="olho" data-act="olho" data-arg="${t.id}" data-key="olho:${t.id}" aria-pressed="${vis}" aria-label="${vis?'Ocultar':'Mostrar'} ${esc(t.nome)} na imagem" data-tip="${vis?'Ocultar na imagem (H)':'Mostrar na imagem (H)'}">${vis?ICON.eye:ICON.eyeOff}</button><button type="button" class="pick" ${t.id===S.sel?'aria-current="true"':''} data-act="sel" data-arg="${t.id}" data-key="sel:${t.id}"><b>${esc(t.nome)}</b><small>${t.obrigatoria?'<span class="req">OBRIG.</span>':'<span class="opt">OPC.</span>'} ${t.intencao}${est?' · '+est:''}</small></button>
+      <span>${stale?'<span class="chip c-stale">TESTE ANTIGO</span>':(r?chipG(r.decisao):'')}</span>
+      <div class="popwrap">${btn('Ações de '+t.nome,{act:'pop',arg:'tm:'+t.id,icon:'more',cls:'icon ghost sm'})}${S.pop==='tm:'+t.id?`<div class="pop menu" role="menu" style="width:200px;padding:6px">
+        <button type="button" role="menuitem" data-act="mover" data-arg="${t.id}:-1" ${i===0?'aria-disabled="true"':''}>Mover para cima</button>
+        <button type="button" role="menuitem" data-act="mover" data-arg="${t.id}:1" ${i===n-1?'aria-disabled="true"':''}>Mover para baixo</button>
+        <button type="button" role="menuitem" data-act="copiar" data-arg="${t.id}">Copiar</button>
+        <button type="button" role="menuitem" data-act="colar" ${S.clip?'':'aria-disabled="true"'}>Colar${S.clip?` (${esc(S.clip.nome)})`:''}</button>
+        <button type="button" role="menuitem" data-act="excluirFerr" data-arg="${t.id}" style="color:var(--err)">Excluir…</button></div>`:''}</div></li>`; }).join('')}</ul>
+  <div class="sec"><div class="row">${btn('Adicionar inspeção',{act:'modal',arg:'biblioteca',icon:'plus',id:'btn-add'})}${btn('Duplicar',{act:'duplicar',icon:'copy',cls:'sm',dis:tool(S.sel)?'':'Selecione uma ferramenta',tip:'Duplica a ferramenta com a região deslocada'})}</div></div>
+  <div class="sec"><div class="row"><span class="eyebrow" style="flex:1">Decisão da peça</span>${helpBtn('saida')}</div><div class="reason">PASS só com todas as obrigatórias aprovadas.</div><button type="button" class="linkbtn" data-act="stage" data-arg="saida" data-key="stage:saida">Ver regra na Saída</button></div>`;
+}
+/* dataset dentro de Inspeções: escolher, criar e rotular sem ir ao Debug */
+function vDsBar(){ const d=dsImgs().find(x=>x.id===S.src.id);
+  return `<div class="ds-bar"><label class="sr-only" for="ds-sel-insp">Dataset</label><select id="ds-sel-insp" data-f="dsAtivo" data-key="dsSelInsp:">${dsDoJob().map(x=>`<option value="${x.id}" ${x.id===dsAtual()?.id?'selected':''}>${esc(x.nome)} (${x.imagens.length})</option>`).join('')}${dsDoJob().length?'':'<option value="">Nenhum dataset</option>'}</select>${btn('Novo dataset',{act:'modal',arg:'dsNovo',icon:'plus',cls:'icon ghost sm',tip:'Novo dataset'})}${btn('Copiar dataset de outro programa',{act:'modal',arg:'dsCopiar',icon:'copy',cls:'icon ghost sm',tip:'Copiar de outro programa'})}${d?`<label class="sr-only" for="gt-insp">Esperado</label><select id="gt-insp" data-gt="${d.id}" class="gt-sel gt-${(d.gt||'nada').toLowerCase()}" title="Resultado esperado desta imagem"><option value="" ${!d.gt?'selected':''}>sem rótulo</option><option ${d.gt==='GOOD'?'selected':''}>GOOD</option><option ${d.gt==='BAD'?'selected':''}>BAD</option></select>`:''}</div>`; }
+function vCanvasBar(){
+  const k=S.src.kind, t=tool(S.sel), it=imagemDe(S.src);
+  const semImg=!it?(k==='live'?'Sem imagem da câmera':'Sem imagem'):'';
+  const ds=dsImgs(), di=k==='ds'?ds.findIndex(d=>d.id===S.src.id):-1;
+  return `<div class="canvas-bar">${S.hideL&&!S.maxImg?btn('Mostrar ferramentas',{act:'toggleL',icon:'panelL',cls:'icon ghost sm'}):''}
+    <div class="src" role="group" aria-label="Origem da imagem"><button type="button" data-act="src" data-arg="live" data-key="src:live" aria-pressed="${k==='live'}">Ao vivo</button><button type="button" data-act="src" data-arg="frame" data-key="src:frame" aria-pressed="${k==='frame'}">Imagens recentes</button><button type="button" data-act="src" data-arg="ds" data-key="src:ds" aria-pressed="${k==='ds'}">Dataset</button></div>
+    ${k==='ds'?vDsBar():''}
+    ${vModoVista()}
+    ${k==='ds'?`<div class="row" style="gap:4px;flex-wrap:nowrap">${btn('Imagem anterior',{act:'dsNav',arg:'-1',icon:'back',cls:'icon sm',dis:di>0?'':'Primeira imagem'})}<span class="mono" style="min-width:64px;text-align:center">${di+1} / ${ds.length}</span>${btn('Próxima imagem',{act:'dsNav',arg:'1',icon:'fwd',cls:'icon sm',dis:di<ds.length-1?'':'Última imagem'})}</div>`:''}
+    ${btn('Capturar',{act:'capturar',icon:'cam',dis:S.camConectada?'':'Câmera ausente. Reconecte em CONECTAR.',id:'btn-cap'})}
+    ${btn('Testar job',{act:'testarJob',icon:'play',cls:'navy',dis:semImg,tip:'Roda todas as ferramentas na imagem (Espaço)'})}
+    <span style="flex:1"></span>
+    ${btn(S.verFiltro?'Ver imagem original':'Ver imagem processada',{act:'verFiltro',cls:'ghost sm',tip:(S.verFiltro?'Mostrar a imagem original na ROI':'Mostrar na ROI a imagem processada por cada ferramenta')+' (B)'})}
+    ${btn(S.maxImg?'Restaurar painéis':'Maximizar imagem',{act:'maxImg',icon:S.maxImg?'min':'max',cls:'icon ghost sm',tip:(S.maxImg?'Restaurar painéis':'Maximizar imagem')+' (F)'})}
+    ${S.hideR&&!S.maxImg?btn('Mostrar propriedades',{act:'toggleR',icon:'panelR',cls:'icon ghost sm'}):''}
+  </div>`;
+}
+function vModoVista(){ const m=modoVista(), lig=locDe(S.job).ativo;
+  return `<div class="src" role="group" aria-label="Vista da imagem">${[['quadro','Quadro inteiro'],['area','Área de trabalho'],['peca','Seguir peça']].map(([v,r])=>`<button type="button" data-act="vistaModo" data-arg="${v}" data-key="vista:${v}" aria-pressed="${m===v}" ${v==='peca'&&!lig?'disabled title="Ligue o Localizar na etapa 2"':''}>${r}</button>`).join('')}</div>${helpBtn('vista')}`; }
+function vGlob(){
+  const it=imagemDe(S.src);
+  if(!it) return `<div class="glob"><span class="chip c-err">AUSENTE</span><span>${S.src.kind==='live'?'Sem imagem da câmera. Reconecte em CONECTAR ou use outra origem.':'Sem imagem nesta origem.'}</span></div>`;
+  const r=resultadoAtual(); if(!r) return `<div class="glob"><span class="chip c-neu">NÃO TESTADA</span><span>Use Testar job</span></div>`;
+  if(!r.vivo && r.fp!==fp(S.job)) return `<div class="glob"><span class="chip c-stale">DESATUALIZADO</span><span>Parâmetros mudaram depois do teste</span><button type="button" class="btn sm" data-act="testarJob" data-key="testarJob:glob">Testar de novo</button></div>`;
+  if(r.parcial) return `<div class="glob"><span class="chip c-info">SÓ ${esc(r.parcial)}</span><span>Teste de uma ferramenta; não é resultado da peça</span></div>`;
+  return `<div class="glob" role="status"><span class="eyebrow" style="color:#c9d6e3">Peça</span><span class="big">${chipG(r.glob.g)}</span><span>${esc(r.glob.txt)}</span><span class="mono" style="color:#c9d6e3">${ms(r.ms)}</span></div>`;
+}
+function vFrameMeta(){
+  const k=S.src.kind; const it=imagemDe(S.src);
+  if(k==='live') return `<div class="frame-meta">AO VIVO · ${S.camConectada?(CAM.ok?esc(CAM.rot):S.job.camera.id):'sem câmera'} · 480×300 ${og('hoje','Webcam')}</div>`;
+  if(!it) return '';
+  const quando=it.testado?`testada ${it.testado.hora||''}`:'NÃO TESTADA';
+  return `<div class="frame-meta">${k==='frame'?'IMAGEM RECENTE':'DATASET'} ${it.id} · ${k==='frame'?it.hora:esc(it.origem)}${k==='ds'?` · esperado ${it.gt||'sem rótulo'}`:''} · ${quando}</div>`;
+}
+function alvoFrames(){ return S.multi.size?[...S.multi]:(S.src.kind==='frame'?[S.src.id]:[]); }
+function vFilm(){
+  const fr=S.frames, al=alvoFrames(), lim=+S.cfg.limite||40;
+  const semSel=al.length?'':'Selecione uma imagem recente';
+  return `<div class="film ${S.filmFechado?'collapsed':''}" aria-label="Imagens recentes"><div class="film-head">${btn(S.filmFechado?'Mostrar imagens recentes':'Recolher imagens recentes',{act:'filme',icon:S.filmFechado?'up':'down',cls:'icon ghost sm'})}<h3>Imagens recentes ${og('novo')}</h3><span class="reason">temporárias · ${fr.length}/${lim}</span>${helpBtn('filme')}<span style="flex:1"></span>
+    ${btn(al.length>1?`Adicionar ${al.length} ao Dataset`:'Adicionar ao Dataset',{act:'addDs',icon:'plus',cls:'sm',dis:semSel})}
+    ${btn(al.length>1?`Excluir ${al.length}`:'Excluir',{act:'excluirFrames',icon:'trash',cls:'sm danger',dis:semSel})}
+    <span style="width:14px"></span>${btn('Limpar',{act:'limparFrames',cls:'sm ghost',dis:fr.length?'':'Nada para limpar'})}</div>
+    <div class="thumbs" role="group" aria-label="Capturas temporárias">${fr.length?fr.map(f=>{ const st=!f.testado?'<span class="chip c-neu">NÃO TESTADA</span>':(f.testado.fp!==fp(S.job)?'<span class="chip c-stale">TESTE ANTIGO</span>':f.testado.glob?chipG(f.testado.glob.g):'<span class="chip c-info">1 FERRAMENTA</span>'); const on=S.src.kind==='frame'&&S.src.id===f.id;
+      return `<button type="button" class="thumb ${S.multi.has(f.id)?'multi':''}" data-act="frame" data-arg="${f.id}" data-key="frame:${f.id}" aria-pressed="${on||S.multi.has(f.id)}" aria-label="Imagem ${f.id}, ${f.hora}"><canvas data-thumb="${f.id}" width="104" height="65"></canvas><span class="meta"><span>${f.id} · ${f.hora}</span></span><span class="meta">${st}</span></button>`; }).join(''):'<div class="film-empty">Nenhuma captura nesta sessão.</div>'}</div></div>`;
+}
+const FMT_P={ int:v=>String(Math.round(v)), pct:v=>Math.round(v)+'%', px:v=>milhar(v)+' px', n:v=>String(Math.round(v)), w:v=>(v<0?'−':'')+pesoFixo(v), pxl:v=>v?milhar(v)+' px':'sem limite' };
+/* fórmula do canal Personalizado com largura fixa: os três pesos sempre com sinal e 3 casas, a soma com 3 dígitos.
+   Assim a linha não muda de tamanho enquanto os pesos são arrastados (o painel pulava em 02/11). */
+const pesoFixo=v=>Math.abs(v).toFixed(3).replace('.',',');
+function fmtCanal(t){ if(t.p.canal==='cinza') return '0,299·R + 0,587·G + 0,114·B'; if(t.p.canal==='rg') return 'máx(0, R − G)'; if(t.p.canal==='h') return 'matiz 0–360° → 0–255'; if(t.p.canal==='s') return '(máx − mín) ÷ máx · 255'; if(t.p.canal!=='pers') return t.p.canal.toUpperCase();
+  const c=canalDe(t), k=Math.round(c.k); return `${c.r<0?'−':' '}${pesoFixo(c.r)}·R ${c.g<0?'−':'+'} ${pesoFixo(c.g)}·G ${c.b<0?'−':'+'} ${pesoFixo(c.b)}·B ${k<0?'−':'+'} ${String(Math.abs(k)).padStart(3,' ')}`; }
+function vInspector(t){
+  const res=resultadoAtual(); const r=res?.res?.[t.id]; const stale=res&&!res.vivo&&res.fp!==fp(S.job); const c=configDe(t);
+  const FMTS=FMT_P;
+  const UN={ px:'px', pxl:'px', pct:'%' };
+  const rg=(campo,rot,min,max,step,fk,hk)=>`<div class="field"><span>${rot}${hk?' '+helpBtn(hk):''}</span><div class="range"><input id="f-${t.id}-${campo}" type="range" min="${min}" max="${max}" step="${step}" value="${t.p[campo]}" data-p="${campo}" data-fmt="${fk}" aria-label="${rot}"><input type="number" class="num" id="n-${t.id}-${campo}" min="${min}" max="${max}" step="${step}" value="${+(+t.p[campo]).toFixed(3)}" data-pn="${campo}" aria-label="${rot}"><span class="un">${UN[fk]||''}</span></div></div>`;
+  /* passo: só título; a fórmula fica no "?". Exceção: a fórmula do canal Personalizado, que é o valor da mistura */
+  const passo=(n,tit,form,id)=>{ const fv=id==='canal'&&t.p.canal==='pers'; return `<div class="passo${fv?' pf-linha':''}"><span class="pn">${n}</span><b>${tit}</b>${fv?`<span class="mono pf" data-form="canal">${form}</span>`:''}</div>`; };
+  const canal=()=>`<label class="field"><span>Canal ${helpBtn('canal')}</span><select id="f-${t.id}-canal" data-pc="canal">${GRUPOS_CANAL.map(([gr,L])=>`<optgroup label="${gr}">${L.map(v=>`<option value="${v}" ${t.p.canal===v?'selected':''}>${CANAIS[v]}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+  const inverter=()=>`<div class="field"><span>Contar ${helpBtn('contar')}</span><div class="seg" role="group" aria-label="Contar"><button type="button" data-act="contar" data-arg="${t.id}:b" data-key="contar:b" aria-pressed="${!t.p.inverter}">Brancos</button><button type="button" data-act="contar" data-arg="${t.id}:p" data-key="contar:p" aria-pressed="${!!t.p.inverter}">Pretos</button></div></div>`;
+  const formCanal=fmtCanal(t);
+  const mistura=()=>{ if(t.p.canal!=='pers') return ''; iniciarMistura(t); const aberta=!S.mixFechada.has(t.id), it=imagemTrab(S.src), sepV=it?separacao(it.img,t):null;
+    const cab=`<div class="mix-cab"><button type="button" class="mix-head" data-act="mixAbrir" data-arg="${t.id}" data-key="mixAbrir:${t.id}" aria-expanded="${aberta}">${aberta?ICON.up:ICON.down}<b>Mistura de cores</b><span class="sep" data-sep="${t.id}" title="Separação entre os dois grupos de cor">${sepHTML(sepV)}</span></button>${helpBtn('mistura')}</div>`;
+    if(!aberta) return `<div class="mistura fechada">${cab}</div>`;
+    return `<div class="mistura">${cab}${histRGBPlot(t)}<div class="row">${btn('Maximizar separação',{act:'maxSep',arg:t.id,cls:'sm',dis:it?'':'Sem imagem',tip:'Calcula os pesos na ROI da imagem atual'})}${btn('Restaurar cinza',{act:'mixCinza',arg:t.id,cls:'sm ghost',dis:ehCinza(t)?'Já está no cinza padrão':'',tip:'Pesos 0,299 · 0,587 · 0,114 e deslocamento 0'})}${helpBtn('maxSep')}</div>${S.mixAntes?.[t.id]?`<div class="row mix-ult"><span style="flex:1">${esc(S.mixAntes[t.id].acao)}${S.mixAntes[t.id].p.limiar!==t.p.limiar?` · limiar ${S.mixAntes[t.id].p.limiar} → ${t.p.limiar}`:''}${S.mixAntes[t.id].p.canal!==t.p.canal?` · canal ${esc(CANAIS[S.mixAntes[t.id].p.canal])} → ${esc(CANAIS[t.p.canal])}`:''}</span>${btn('Desfazer',{act:'mixDesfazer',arg:t.id,cls:'sm ghost',tip:'Volta ao canal, aos pesos e ao limiar de antes da mistura'})}</div>`:''}<div class="row amostras"><span class="eyebrow" style="flex:1">Amostras</span>${['b','p'].map(q=>btn((t.p.amostras?.[q]?'✓ ':'')+(q==='b'?'Branco':'Preto'),{act:'amostra',arg:t.id+':'+q,cls:'sm'+(t.p.amostras?.[q]?'':' ghost'),pressed:S.amostrando?.id===t.id&&S.amostrando.tipo===q,dis:it?'':'Sem imagem',tip:q==='b'?'Clique depois no que deve ficar branco':'Clique depois no que deve ficar preto'})).join('')}${t.p.amostras?btn('Limpar amostras',{act:'amostrasLimpar',arg:t.id,cls:'sm ghost'}):''}${helpBtn('amostras')}</div>${rg('mixR','Peso R',-4,4,0.01,'w')}${rg('mixG','Peso G',-4,4,0.01,'w')}${rg('mixB','Peso B',-4,4,0.01,'w')}${rg('mixK','Deslocamento',-510,510,1,'int')}</div>`; };
+  const opc=(campo,rot,hk)=>`<div class="opc-row"><label class="check"><input id="f-${t.id}-${campo}" type="checkbox" data-pb="${campo}" ${t.p[campo]?'checked':''}> ${rot}</label>${helpBtn(hk)}</div>`;
+  let campos='';
+  if(t.tipo==='intensidade'){
+    campos+=passo(1,'Canal',formCanal,'canal')+canal()+mistura();
+    campos+=passo(2,'Média','soma ÷ pixels');
+    campos+=passo(3,'Faixa aceita','mín ≤ média ≤ máx');
+    campos+=`<div class="esc-bloco">${histPlot(t)}${escala(t,{campos:['min','max'],de:0,ate:255,fmt:'int',rot:['Mínimo','Máximo'],hk:'faixa',eixo:true})}</div>`;
+  } else if(t.tipo==='binarizacao'||t.tipo==='blobs'){
+    const blobs=t.tipo==='blobs';
+    campos+=passo(1,'Canal',formCanal,'canal')+canal()+mistura();
+    campos+=passo(2,'Filtro de ruído','opcional')+opc('mediana','Mediana 3×3','mediana');
+    campos+=passo(3,'Binarização',formBin(t),'bin')+opc('otsu','Limiar automático (Otsu)','otsu');
+    campos+=`<div class="esc-bloco">${histPlot(t)}${escala(t,{campos:['limiar'],de:0,ate:255,fmt:'int',rot:['Limiar'],hk:'limiar',eixo:true})}</div>`+inverter();
+    campos+=passo(4,'Limpar','opcional')+opc('abertura','Abertura 3×3','abertura')+opc('fechamento','Fechamento 3×3','fechamento');
+    if(blobs){
+      campos+=passo(5,'Agrupar','8 vizinhos · mínima ≤ área ≤ máxima')+opc('furos','Preencher furos','furos')+rg('areaMin','Área mínima',1,3000,1,'px','areaMin')+rg('areaMax','Área máxima',0,20000,10,'pxl','areaMax')+opc('semBorda','Descartar blob que toca a borda','semBorda');
+      campos+=passo(6,'Faixa aceita','mín ≤ blobs ≤ máx');
+      campos+=`<div class="esc-bloco">${escala(t,{campos:['min','max'],de:0,ate:30,fmt:'n',rot:['Mínimo','Máximo'],hk:'faixa',eixo:true,med:true})}</div>`;
+    } else {
+      campos+=passo(5,'Contagem','brancos ÷ pixels × 100');
+      campos+=passo(6,'Faixa aceita','mín ≤ % ≤ máx');
+      campos+=`<div class="esc-bloco">${escala(t,{campos:['min','max'],de:0,ate:100,fmt:'pct',rot:['Mínimo','Máximo'],hk:'faixa',eixo:true,med:true})}</div>`;
+    }
+  } else if(t.tipo==='modelo'){
+    campos+=passo(1,'Canal',formCanal,'canal')+canal()+mistura();
+    campos+=passo(2,'Modelo','recorte da ROI na peça boa')+blocoRef(t,'modelo');
+    campos+=passo(3,'Busca',`desliza o modelo ± ${Math.round(t.p.margem)} px`)+rg('margem','Margem de busca',0,60,1,'px','margem');
+    campos+=passo(4,'Semelhança','correlação normalizada')+blocoMapa(t);
+    campos+=`<div class="esc-bloco">${escala(t,{campos:['min'],de:0,ate:100,fmt:'pct',rot:['Semelhança mínima'],hk:'semelhanca',eixo:true,med:true})}</div>`;
+    campos+=passo(5,'Deslocamento','√(dx² + dy²) ≤ máx')+`<div class="esc-bloco">${escala(t,{campos:['dMax'],de:0,ate:60,fmt:'px',rot:['Deslocamento máximo'],hk:'desl',eixo:true,med:true,medCampo:'desl',lado:'abaixo'})}</div>`;
+  } else if(t.tipo==='diferenca'){
+    campos+=passo(1,'Canal',formCanal,'canal')+canal()+mistura();
+    campos+=passo(2,'Referência','recorte da ROI na peça boa')+blocoRef(t,'referencia');
+    campos+=passo(3,'Diferença',formBin(t),'bin');
+    campos+=`<div class="esc-bloco">${histPlot(t)}${escala(t,{campos:['limiar'],de:0,ate:255,fmt:'int',rot:['Limiar'],hk:'tolerancia',eixo:true})}</div>`;
+    campos+=passo(4,'Limpar','opcional')+opc('abertura','Abertura 3×3','abertura')+opc('fechamento','Fechamento 3×3','fechamento');
+    campos+=passo(5,'Contagem','diferentes ÷ pixels × 100');
+    campos+=passo(6,'Faixa aceita','mín ≤ % ≤ máx');
+    campos+=`<div class="esc-bloco">${escala(t,{campos:['min','max'],de:0,ate:100,fmt:'pct',rot:['Mínimo','Máximo'],hk:'faixa',eixo:true,med:true})}</div>`;
+  }
+  const R=px(t.roi);
+  return `<div class="colhead"><h3>${esc(t.nome)}</h3>${btn('Recolher propriedades',{act:'toggleR',icon:'panelR',cls:'icon ghost sm'})}</div>
+  <div class="sec" style="border-top:0;padding-top:0"><div class="flags"><label class="check"><input id="f-${t.id}-at" type="checkbox" data-tc="ativa" ${t.ativa?'checked':''}> Ligada</label><label class="check"><input id="f-${t.id}-obr" type="checkbox" data-tc="obrigatoria" ${t.obrigatoria?'checked':''}> Obrigatória</label></div>
+    ${t.obrigatoria&&!t.ativa?`<span class="note err">${ICON.alert.replace('<svg','<svg width="16" height="16"')} Obrigatória desligada: a peça vai dar ERROR. Ligue ou marque como opcional.</span>`:''}
+    <div class="row"><span class="chip c-info">${esc(TIPOS[t.tipo]?.nome||t.tipo)}</span>${og('novo','Algoritmo desta UI; packages/vision ainda tem Presença e Cor')}</div></div>
+  <div class="sec" id="insp-res">${vInspRes(t,r,stale,c)}</div>
+  <div class="sec">
+    <label class="field"><span>Nome</span><input id="f-${t.id}-nome" type="text" data-tc="nome" value="${esc(t.nome)}" maxlength="40"></label>
+    <label class="check"><input id="f-${t.id}-fp" type="checkbox" data-tc="filtroProd" ${t.filtroProd?'checked':''}> Mostrar a imagem processada na Produção</label>
+    ${campos}
+    ${c.estado==='erro'?`<span class="note err">${ICON.alert.replace('<svg','<svg width="16" height="16"')} ${c.motivo}. Ajuste o mínimo ou o máximo.</span>`:''}
+  </div>
+  <div class="sec"><div class="row"><span class="eyebrow" style="flex:1">Região de inspeção (ROI) ${og('novo','Mover, redimensionar e campos numéricos são novos')}</span>${btn('Desenhar de novo',{act:'desenhar',arg:t.id,cls:'sm ghost'})}</div>
+    <div class="row">${['x','y','w','h'].map((k,i)=>`<label class="field" style="width:66px"><span>${['X','Y','Larg.','Alt.'][i]}</span><input id="f-${t.id}-r${k}" type="number" min="0" max="${k==='x'||k==='w'?W:H}" data-roi="${k}" value="${[R.x0,R.y0,R.x1-R.x0,R.y1-R.y0][i]}"></label>`).join('')}</div>
+    </div>`;
+}
+function contaDaMedida(t,r){ if(r.medida===undefined) return '—';
+  if(t.tipo==='intensidade') return `${fmtMedida(t,r.medida)} <span class="muted">= ${milhar(r.soma)} ÷ ${milhar(r.total)} px</span>`;
+  if(t.tipo==='binarizacao') return `${fmtMedida(t,r.medida)} <span class="muted">= ${milhar(r.brancos)} ÷ ${milhar(r.total)} px</span>`;
+  if(t.tipo==='diferenca') return `${fmtMedida(t,r.medida)} <span class="muted">= ${milhar(r.diferentes)} ÷ ${milhar(r.total)} px</span>`;
+  if(t.tipo==='modelo') return `${fmtMedida(t,r.medida)} <span class="muted">· dx ${r.dx}, dy ${r.dy} px · deslocamento ${r.desl.toFixed(1).replace('.',',')} px (máx ${t.p.dMax})</span>`;
+  if(t.tipo==='blobs') return `${r.medida} blob${r.medida===1?'':'s'}${r.descartados?` <span class="muted">· ${r.descartados} descartado${r.descartados>1?'s':''}</span>`:''}`;
+  return fmtMedida(t,r.medida); }
+function listaBlobs(t,r,stale){ if(t.tipo!=='blobs'||!r?.blobs||stale||!r.blobs.length) return '';
+  return `<div class="blob-lista">${r.blobs.slice(0,12).map((b,i)=>`<span class="mono"><i style="background:${corBlob(i)}"></i>${i+1}: ${milhar(b.area)} px</span>`).join('')}${r.blobs.length>12?`<span class="muted">+${r.blobs.length-12}</span>`:''}</div>`; }
+/* bloco Ensinar: botão, miniatura do recorte guardado e quando foi ensinado */
+function blocoRef(t,tipo){ const r=t.p.ref, nome=tipo==='modelo'?'modelo':'referência';
+  return `<div class="ref-bloco">${r?`<canvas class="ref-thumb" data-ref-thumb="${t.id}" width="${r.w}" height="${r.h}" aria-label="Recorte ensinado"></canvas>`:'<div class="ref-vazio">Sem recorte</div>'}<div class="ref-info"><span class="mono">${r?`${r.w} × ${r.h} px · ${esc(r.quando)}`:`${nome[0].toUpperCase()+nome.slice(1)} não ensinad${tipo==='modelo'?'o':'a'}`}</span>${!r||refServe(t)?'':`<span class="st-err">A ROI mudou de tamanho</span>`}${btn(r?`Ensinar de novo`:`Ensinar ${nome}`,{act:'ensinar',arg:t.id,cls:'sm'+(r?' ghost':''),dis:imagemDe(S.src)?'':'Sem imagem',tip:'Guarda o recorte da ROI na imagem atual. Use com a peça boa.'})}${helpBtn(tipo==='modelo'?'ensinarModelo':'ensinarRef')}</div></div>`; }
+/* mapa da busca: cada quadrado é uma posição testada; quanto mais claro, mais parecido com o modelo; o anel laranja é a melhor */
+function blocoMapa(t){ return `<figure class="mapa"><canvas data-mapa="${t.id}" width="168" height="168" aria-label="Mapa de semelhança da busca"></canvas><figcaption>Mapa da busca ${helpBtn('mapa')}</figcaption></figure>`; }
+function desenharRefs(){ document.querySelectorAll('canvas[data-ref-thumb]').forEach(cv=>{ const t=tool(cv.dataset.refThumb); if(!t?.p.ref) return; const r=t.p.ref, rgb=refRGB(r), im=new ImageData(r.w,r.h); for(let i=0;i<r.w*r.h;i++){ im.data[i*4]=rgb[i*3]; im.data[i*4+1]=rgb[i*3+1]; im.data[i*4+2]=rgb[i*3+2]; im.data[i*4+3]=255; } cv.getContext('2d',{willReadFrequently:true}).putImageData(im,0,0); });
+  document.querySelectorAll('canvas[data-mapa]').forEach(cv=>{ const g=cv.getContext('2d'); g.fillStyle='#0a1017'; g.fillRect(0,0,cv.width,cv.height); const res=resultadoAtual(), r=res?.res?.[cv.dataset.mapa]; if(!r?.mapa){ g.fillStyle='#8fa0b0'; g.font='12px sans-serif'; g.textAlign='center'; g.fillText('Teste para ver o mapa',cv.width/2,cv.height/2); return; }
+    const {n,lado,vals}=r.mapa, c=cv.width/n; for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const v=Math.max(0,vals[j*n+i]), q=Math.round(v*v*255); g.fillStyle=`rgb(${q},${q},${q})`; g.fillRect(i*c,j*c,Math.ceil(c),Math.ceil(c)); }
+    const ix=lado.reduce((b,v,i)=>Math.abs(v-r.dx)<Math.abs(lado[b]-r.dx)?i:b,0), iy=lado.reduce((b,v,i)=>Math.abs(v-r.dy)<Math.abs(lado[b]-r.dy)?i:b,0);
+    g.strokeStyle='#5aa9e6'; g.lineWidth=1; g.strokeRect(Math.floor(n/2)*c+.5,Math.floor(n/2)*c+.5,c-1,c-1);
+    g.strokeStyle='#F2622D'; g.lineWidth=2.5; g.beginPath(); g.arc((ix+.5)*c,(iy+.5)*c,Math.max(4,c*.7),0,Math.PI*2); g.stroke(); }); }
+function formBin(t){ if(t.tipo==='diferenca') return `diferente se |atual − ref| > ${t.p.limiar}`; const L=limiarAtual(t); return (t.p.inverter?`branco se valor ≤ ${L}`:`branco se valor > ${L}`)+(t.p.otsu?' (Otsu)':''); }
+/* histograma do canal na ROI: barra = quantos pixels há em cada nível de 0 a 255. O eixo usa a mesma
+   escala da barra de pinos logo abaixo (mesma largura e mesma margem), então o pino aponta para o nível. */
+function svgHist(t){ const it=imagemTrab(S.src); if(!it||!TIPOS[t.tipo]) return '<div class="hist-vazio">Sem imagem</div>'; const h=histograma(it.img,t); const bins=new Array(64).fill(0); h.forEach((v,i)=>{ bins[i>>2]+=v; }); const mx=Math.max(1,...bins);
+  const res=resultadoAtual(), r=res?.res?.[t.id], stale=res&&!res.vivo&&res.fp!==fp(S.job);
+  const barras=bins.map((v,i)=>{ const alt=v/mx*58; const branco=t.tipo!=='intensidade'&&ehBranco(i*4+2,{ ...t.p, limiar:limiarAtual(t) }); return `<rect x="${i*4}" y="${60-alt}" width="3.5" height="${alt}" class="${branco?(t.tipo==='diferenca'?'hb-r':'hb-w'):'hb'}"/>`; }).join('');
+  let marca='';
+  if(t.tipo==='intensidade'){ marca=`<rect x="${t.p.min}" y="0" width="${Math.max(0,t.p.max-t.p.min)}" height="60" class="hf"/>`+(r&&!stale&&r.medida!==undefined?`<line x1="${r.medida}" x2="${r.medida}" y1="0" y2="60" class="hm"/>`:''); }
+  else { const L=limiarAtual(t); marca=`<line x1="${L}" x2="${L}" y1="0" y2="60" class="hl"/>`; }
+  return `<svg viewBox="0 0 255 60" preserveAspectRatio="none" role="img" aria-label="Histograma do canal ${esc(CANAIS[t.p.canal])} na ROI">${marca}${barras}</svg>`; }
+/* histograma da mistura, depois dos pesos: cada linha é a parcela de uma cor (pR·R, pG·G, pB·B); as barras são o valor final
+   pR·R + pG·G + pB·B + soma, limitado a 0…255. O eixo vai de 0 a 255 e cresce para caber as parcelas
+   (peso −0,5 → parcela de −127 a 0). Depende só dos pesos, então não muda de quadro para quadro.
+   Cada linha e as barras têm escala de altura própria. Parcela de peso 0 não é desenhada. */
+function eixoMistura(t){ const c=canalDe(t); let lo=0, hi=255; [c.r,c.g,c.b].forEach(v=>{ lo=Math.min(lo,v*255); hi=Math.max(hi,v*255); }); return { lo:Math.floor(lo), hi:Math.ceil(hi) }; }
+function svgHistRGB(t){ const it=imagemTrab(S.src), {lo,hi}=eixoMistura(t), X=v=>(v-lo)/(hi-lo)*255;
+  const num=v=>v<0?'−'+Math.abs(v):String(v), pos=v=>X(v)/255*100, meio=[0,255].filter(v=>v>lo&&v<hi&&pos(v)>9&&pos(v)<91);
+  const eixo=`<div class="mix-eixo"><span style="left:0">${num(lo)}</span>${meio.map(v=>`<span class="m" style="left:${pos(v).toFixed(1)}%">${v}</span>`).join('')}<span style="right:0">${num(hi)}</span></div>`; if(!it) return '<div class="hist-vazio">Sem imagem</div>'+eixo;
+  const {x0,y0,x1,y1}=px(t.roi), d=it.img.dados, c=canalDe(t), w=[c.r,c.g,c.b], NB=128, h=[0,1,2,3].map(()=>new Float64Array(NB)), bin=v=>Math.min(NB-1,Math.max(0,Math.floor((v-lo)/(hi-lo)*NB)));
+  for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const k=(y*W+x)*4; for(let j=0;j<3;j++) h[j][bin(w[j]*d[k+j])]++; h[3][bin(valorCanal(d,k,c))]++; }
+  const bw=255/NB;
+  const faixa=`<rect x="${X(0).toFixed(1)}" y="0" width="${(X(255)-X(0)).toFixed(1)}" height="60" class="hfx"/>`;
+  const usadas=[0,1,2].filter(j=>w[j]), mc=Math.max(1,...usadas.flatMap(j=>Array.from(h[j])));
+  const col=(a,cl)=>`<g class="${cl}">${Array.from(a,(v,i)=>v?`<rect x="${(i*bw).toFixed(2)}" y="${(60-v/mc*58).toFixed(1)}" width="${(bw*0.92).toFixed(2)}" height="${(v/mc*58).toFixed(1)}"/>`:'').join('')}</g>`;
+  const L=t.tipo==='binarizacao'||t.tipo==='blobs'?limiarAtual(t):null;
+  return `<svg viewBox="0 0 255 60" preserveAspectRatio="none" role="img" aria-label="Histograma das parcelas de R, G e B na ROI">${faixa}<g class="rgb-cols">${w[0]?col(h[0],'par-r'):''}${w[1]?col(h[1],'par-g'):''}${w[2]?col(h[2],'par-b'):''}</g>${L!=null?`<line x1="${X(L).toFixed(1)}" x2="${X(L).toFixed(1)}" y1="0" y2="60" class="hl"/>`:''}</svg>${eixo}`; }
+/* histograma do misturador em cinco vistas (pedido de 04/11). Só mostram a imagem: quem decide continua sendo a mistura.
+   Valor: o valor final da mistura. RGB: as parcelas pR·R, pG·G, pB·B em colunas (sobrepostas somam a cor, como na tela).
+   Matiz e Saturação: a ROI antes da mistura, cada coluna pintada com a cor que representa. Cor alvo: quanto cada pixel
+   está perto de uma matiz escolhida (255 na matiz, 0 na borda da largura). Pixel quase cinza (max − min < 16) não tem matiz. */
+const HIST_MIX=[['valor','Valor'],['rgb','RGB'],['h','Matiz'],['s','Saturação'],['cor','Cor alvo']];
+const SEM_COR=16, grau=v=>v*360/255;
+const corRefDe=t=>{ S.corRef=S.corRef||{}; return S.corRef[t.id]||(S.corRef[t.id]={ h:0, larg:30 }); };
+function proxCor(r,g,b,c){ const mx=Math.max(r,g,b), mn=Math.min(r,g,b); if(mx-mn<SEM_COR) return 0; let dh=Math.abs(grau(matiz(r,g,b))-c.h)%360; if(dh>180) dh=360-dh; return Math.max(0,1-dh/c.larg)*255; }
+/* cor de cada pixel depois dos pesos e antes da soma: (pR·R, pG·G, pB·B), cada parcela limitada a 0…255. É o estágio
+   que mostra qual cor a mistura ressalta; o deslocamento entra só na soma e fica de fora */
+function preMistura(t){ const c=canalDe(t); if(typeof c!=='object') return (r,g,b)=>[r,g,b]; const L=v=>v<0?0:v>255?255:v; return (r,g,b)=>[L(c.r*r),L(c.g*g),L(c.b*b)]; }
+function histMixPlot(t){ const tp=S.histMix||'rgb', c=corRefDe(t);
+  const sel=`<label class="hist-tipo"><span>Histograma</span><select id="hm-${t.id}" data-hm="1" aria-label="Tipo de histograma">${HIST_MIX.map(([k,r])=>`<option value="${k}" ${tp===k?'selected':''}>${r}</option>`).join('')}</select></label>`;
+  const leg=tp==='rgb'?'<span class="lg lg-r">pR·R</span> <span class="lg lg-g">pG·G</span> <span class="lg lg-b">pB·B</span>':'';
+  const cor=tp!=='cor'?'':`<div class="cor-alvo"><svg class="hue-strip" data-huestrip="${t.id}" viewBox="0 0 360 12" preserveAspectRatio="none" role="slider" aria-label="Matiz da cor alvo" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${c.h}"><defs><linearGradient id="hs-${t.id}">${[0,60,120,180,240,300,360].map(h=>`<stop offset="${h/360}" stop-color="hsl(${h},90%,55%)"/>`).join('')}</linearGradient></defs><rect width="360" height="12" fill="url(#hs-${t.id})"/><rect x="${Math.max(0,c.h-c.larg)}" width="${Math.min(360,c.h+c.larg)-Math.max(0,c.h-c.larg)}" height="12" class="hs-faixa"/>${c.h-c.larg<0?`<rect x="${360+c.h-c.larg}" width="${c.larg-c.h}" height="12" class="hs-faixa"/>`:''}${c.h+c.larg>360?`<rect x="0" width="${c.h+c.larg-360}" height="12" class="hs-faixa"/>`:''}<line x1="${c.h}" x2="${c.h}" y1="0" y2="12" class="hs-marca"/></svg>
+    <div class="row"><span class="cor-amostra" style="background:hsl(${c.h},90%,55%)"></span><label class="field cor-num"><span>Matiz</span><span class="cam-lin"><input class="num" type="number" min="0" max="359" step="1" data-cor="h" value="${c.h}"><span class="un">°</span></span></label><label class="field cor-num"><span>Largura</span><span class="cam-lin"><span class="un">±</span><input class="num" type="number" min="5" max="90" step="1" data-cor="larg" value="${c.larg}"><span class="un">°</span></span></label>${btn('Pegar na imagem',{act:'amostra',arg:t.id+':c',cls:'sm'+(S.amostrando?.id===t.id&&S.amostrando.tipo==='c'?'':' ghost'),pressed:S.amostrando?.id===t.id&&S.amostrando.tipo==='c',dis:imagemTrab(S.src)?'':'Sem imagem',tip:'Clique depois na cor, na imagem'})}</div></div>`;
+  return `<figure class="hist"><figcaption>${sel}${helpBtn('histMix')}</figcaption>${leg?`<div class="hist-leg">${leg}</div>`:''}${cor}<div class="hist-plot" data-histmix="${t.id}">${svgHistMix(t)}</div></figure>`; }
+function svgHistMix(t){ const tp=S.histMix||'rgb'; return tp==='valor'?svgHistValor(t):tp==='h'?svgHistMatiz(t):tp==='s'?svgHistSat(t):tp==='cor'?svgHistCor(t):svgHistRGB(t); }
+const eixo255=marcas=>`<div class="mix-eixo"><span style="left:0">0</span>${marcas.map(([v,r])=>`<span class="m" style="left:${(v/255*100).toFixed(1)}%">${r??v}</span>`).join('')}<span style="right:0">255</span></div>`;
+/* contagem em 64 colunas de 0 a 255 sobre a ROI; f devolve o valor (0…255) ou null para não contar o pixel */
+function contar64(t,f){ const it=imagemTrab(S.src); if(!it) return null; const {x0,y0,x1,y1}=px(t.roi), d=it.img.dados, h=new Float64Array(64); let fora=0, n=0;
+  for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const k=(y*W+x)*4, v=f(d[k],d[k+1],d[k+2]); n++; if(v==null){ fora++; continue; } h[Math.min(63,Math.max(0,v>>2))]++; } return { h, fora, n }; }
+const colunas=(h,cor,mx=Math.max(1,...h))=>Array.from(h,(v,i)=>v?`<rect x="${i*4}" y="${(60-Math.min(1,v/mx)*58).toFixed(1)}" width="3.6" height="${(Math.min(1,v/mx)*58).toFixed(1)}" fill="${cor(i)}"/>`:'').join('');
+const notaHist=txt=>`<div class="hist-nota">${txt}</div>`;
+const pctDe=(a,n)=>n?`${(a/n*100).toFixed(0)}%`:'0%';
+function svgHistValor(t){ const c=canalDe(t), r=contar64(t,(R,G,B)=>Math.round(valorRGB(R,G,B,c))); if(!r) return '<div class="hist-vazio">Sem imagem</div>'+eixo255([[128]]);
+  const L=t.tipo==='binarizacao'||t.tipo==='blobs'?limiarAtual(t):null, mx=Math.max(1,...r.h);
+  const barras=Array.from(r.h,(v,i)=>v?`<rect x="${i*4}" y="${(60-v/mx*58).toFixed(1)}" width="3.6" height="${(v/mx*58).toFixed(1)}" class="${L!=null&&ehBranco(i*4+2,{ ...t.p, limiar:L })?'hb-w':'hb'}"/>`:'').join('');
+  const marca=t.tipo==='intensidade'?`<rect x="${t.p.min}" y="0" width="${Math.max(0,t.p.max-t.p.min)}" height="60" class="hf"/>`:L!=null?`<line x1="${L}" x2="${L}" y1="0" y2="60" class="hl"/>`:'';
+  return `<svg viewBox="0 0 255 60" preserveAspectRatio="none" role="img" aria-label="Histograma do valor da mistura na ROI">${marca}${barras}</svg>${eixo255([[128]])}`; }
+function svgHistMatiz(t){ const P=preMistura(t), r=contar64(t,(R0,G0,B0)=>{ const [R,G,B]=P(R0,G0,B0); return Math.max(R,G,B)-Math.min(R,G,B)<SEM_COR?null:Math.round(matiz(R,G,B)); }), mk=[[43,'60°'],[85,'120°'],[170,'240°']];
+  if(!r) return '<div class="hist-vazio">Sem imagem</div>'+eixo255(mk);
+  const faixa=`<defs><linearGradient id="hh-${t.id}">${[0,60,120,180,240,300,360].map(h=>`<stop offset="${h/360}" stop-color="hsl(${h},90%,55%)"/>`).join('')}</linearGradient></defs><rect x="0" y="57" width="255" height="3" fill="url(#hh-${t.id})"/>`;
+  return `<svg viewBox="0 0 255 60" preserveAspectRatio="none" role="img" aria-label="Histograma da matiz na ROI">${faixa}${colunas(r.h,i=>`hsl(${Math.round(grau(i*4+2))},90%,55%)`)}</svg>${notaHist('sem cor '+pctDe(r.fora,r.n))}${eixo255(mk)}`; }
+function svgHistSat(t){ const P=preMistura(t); let sx=0, sy=0;
+  const r=contar64(t,(R0,G0,B0)=>{ const [R,G,B]=P(R0,G0,B0), mx=Math.max(R,G,B), cr=mx-Math.min(R,G,B); if(cr>=SEM_COR){ const a=grau(matiz(R,G,B))*Math.PI/180; sx+=cr*Math.cos(a); sy+=cr*Math.sin(a); } return mx?Math.round(cr/mx*255):0; });
+  if(!r) return '<div class="hist-vazio">Sem imagem</div>'+eixo255([[128]]);
+  const hd=Math.round(((Math.atan2(sy,sx)*180/Math.PI)+360)%360);
+  return `<svg viewBox="0 0 255 60" preserveAspectRatio="none" role="img" aria-label="Histograma da saturação na ROI"><defs><linearGradient id="hsat-${t.id}"><stop offset="0" stop-color="hsl(${hd},0%,55%)"/><stop offset="1" stop-color="hsl(${hd},90%,55%)"/></linearGradient></defs><rect x="0" y="57" width="255" height="3" fill="url(#hsat-${t.id})"/>${colunas(r.h,i=>`hsl(${hd},${Math.round((i*4+2)/255*90)}%,55%)`)}</svg>${eixo255([[128]])}`; }
+function svgHistCor(t){ const c=corRefDe(t), P=preMistura(t); let dentro=0; const r=contar64(t,(R,G,B)=>{ const v=proxCor(...P(R,G,B),c); if(v>0) dentro++; return Math.round(v); });
+  if(!r) return '<div class="hist-vazio">Sem imagem</div>'+eixo255([[128]]);
+  const resto=Math.max(1,...Array.from(r.h).slice(1)), mx=r.h[0]>3*resto?resto:Math.max(1,...r.h); /* o zero (cinza e cor longe) não esmaga o resto */
+  return `<svg viewBox="0 0 255 60" preserveAspectRatio="none" role="img" aria-label="Histograma da proximidade à cor alvo na ROI">${colunas(r.h,i=>`hsl(${c.h},${Math.round(15+75*i/63)}%,${Math.round(35+20*i/63)}%)`,mx)}${r.h[0]>mx?`<line x1="0" x2="3.6" y1="2" y2="2" class="hl"/>`:''}</svg>${notaHist('na largura '+pctDe(dentro,r.n))}${eixo255([[128]])}`; }
+function histRGBPlot(t){ return histMixPlot(t); }
+function histPlot(t){
+  return `<figure class="hist"><figcaption>Histograma ${t.tipo==='diferenca'?'da diferença':'· '+esc(CANAIS[t.p.canal])} ${helpBtn('histograma')}</figcaption><div class="hist-plot" data-hist="${t.id}">${svgHist(t)}</div></figure>`; }
+/* escala: barra única com um pino (limiar) ou dois pinos (mínimo e máximo). Os pinos nunca se cruzam.
+   A margem interna (7 px) é a mesma do histograma, então a barra fica alinhada com o eixo dele. */
+const ESC_FMT={ px:v=>Math.round(v)+' px', int:v=>String(Math.round(v)), pct:v=>Math.round(v)+'%', n:v=>String(Math.round(v)) };
+const valorEsc=(t,c)=>c==='limiar'?limiarAtual(t):t.p[c];
+function escala(t,{campos,de,ate,passo=1,fmt,rot,hk,eixo,med,medCampo='medida',lado='acima'}){
+  const fr=v=>(Math.min(ate,Math.max(de,v))-de)/(ate-de); const travada=campos[0]==='limiar'&&!!t.p.otsu;
+  const [a,b]=campos.length===2?[fr(t.p[campos[0]]),fr(t.p[campos[1]])]:((t.p.inverter&&campos[0]==='limiar')||lado==='abaixo'?[0,fr(valorEsc(t,campos[0]))]:[fr(valorEsc(t,campos[0])),1]);
+  const pinos=campos.map((c,i)=>`<span class="esc-pino" role="slider" tabindex="0" id="esc-${t.id}-${c}" data-key="esc:${t.id}:${c}" data-campo="${c}" aria-label="${esc(rot[i])}${travada?' (automático)':''}" ${travada?'aria-disabled="true"':''} aria-valuemin="${de}" aria-valuemax="${ate}" aria-valuenow="${valorEsc(t,c)}" aria-valuetext="${ESC_FMT[fmt](valorEsc(t,c))}" style="--f:${fr(valorEsc(t,c))}"></span>`).join('');
+  const eixoH=eixo?`<div class="esc-eixo"><span>${ESC_FMT[fmt](de)}</span><span>${ESC_FMT[fmt]((de+ate)/2)}</span><span>${ESC_FMT[fmt](ate)}</span></div>`:'';
+  const un={ pct:'%', px:'px' }[fmt]||'';
+  const vals=campos.map((c,i)=>`<span>${esc(rot[i])}${travada?' (Otsu)':''}${i===0&&hk?' '+helpBtn(hk):''} <input type="number" class="num" id="e-${t.id}-${c}" data-pe="${c}" min="${de}" max="${ate}" step="${passo}" value="${Math.round(valorEsc(t,c))}" aria-label="${esc(rot[i])}" ${travada?'disabled':''}>${un?`<span class="un">${un}</span>`:''}</span>`).join('');
+  return `<div class="escala ${travada?'travada':''} ${med?'com-med':''}" ${travada?'data-travada="1"':''} data-escala="${t.id}" data-campos="${campos.join(',')}" data-de="${de}" data-ate="${ate}" data-passo="${passo}" data-fmt="${fmt}" data-lado="${lado}"><div class="esc-trilho"><span class="esc-faixa" style="--a:${a};--b:${b}"></span></div>${med?`<i class="esc-med" data-med="${t.id}" data-med-campo="${medCampo}" hidden><span class="esc-med-v"></span></i>`:''}${pinos}</div>${eixoH}<div class="esc-val">${vals}</div>`; }
+function escDados(el){ return { t:tool(el.dataset.escala), campos:el.dataset.campos.split(','), de:+el.dataset.de, ate:+el.dataset.ate, passo:+el.dataset.passo, fmt:el.dataset.fmt, lado:el.dataset.lado||'acima' }; }
+function escValor(el,clientX){ const r=el.getBoundingClientRect(), pad=7, {de,ate,passo}=escDados(el); const f=clamp((clientX-r.left-pad)/Math.max(1,r.width-2*pad),0,1); return clamp(Math.round((de+f*(ate-de))/passo)*passo,de,ate); }
+function escPintar(el){ const {t,campos,de,ate,fmt,lado}=escDados(el); if(!t) return; const fr=v=>(Math.min(ate,Math.max(de,v))-de)/(ate-de);
+  el.querySelectorAll('.esc-pino').forEach(p=>{ const v=valorEsc(t,p.dataset.campo); p.style.setProperty('--f',fr(v)); p.setAttribute('aria-valuenow',v); p.setAttribute('aria-valuetext',ESC_FMT[fmt](v)); });
+  const [a,b]=campos.length===2?[fr(t.p[campos[0]]),fr(t.p[campos[1]])]:((t.p.inverter&&campos[0]==='limiar')||lado==='abaixo'?[0,fr(valorEsc(t,campos[0]))]:[fr(valorEsc(t,campos[0])),1]);
+  const fx=el.querySelector('.esc-faixa'); fx.style.setProperty('--a',a); fx.style.setProperty('--b',b);
+  el.closest('.esc-bloco')?.querySelectorAll('[data-pe]').forEach(x=>{ if(document.activeElement!==x) x.value=Math.round(valorEsc(t,x.dataset.pe)); }); }
+function escAplicar(el,campo,v){ const {t,campos}=escDados(el); if(!t) return; const i=campos.indexOf(campo); if(campos.length===2){ v=i===0?Math.min(v,t.p[campos[1]]):Math.max(v,t.p[campos[0]]); } if(t.p[campo]===v) return; t.p[campo]=v; escPintar(el); refrescarVivo(); }
+/* medida atual marcada na barra da faixa (traço branco) */
+function pintarMedidas(){ const res=resultadoAtual(); document.querySelectorAll('.esc-med').forEach(m=>{ const t=tool(m.dataset.med), r=res?.res?.[m.dataset.med], el=m.closest('.escala'), campo=m.dataset.medCampo||'medida', v=r?.[campo]; if(!t||!el||!r||v===undefined||(res&&!res.vivo&&res.fp!==fp(S.job))){ m.hidden=true; return; } const {de,ate}=escDados(el); m.hidden=false; m.style.setProperty('--f',(Math.min(ate,Math.max(de,v))-de)/(ate-de)); m.title=campo==='desl'?`Deslocamento atual: ${v.toFixed(1).replace('.',',')} px`:'Medida atual: '+fmtMedida(t,v); const lb=m.querySelector('.esc-med-v'); if(lb) lb.textContent=campo==='desl'?v.toFixed(1).replace('.',',')+' px':fmtMedida(t,v); }); }
+/* partes do painel que mudam com a imagem ou com o arraste, sem refazer a tela inteira */
+function atualizarPainelVivo(){ const t=tool(S.sel); if(!t) return; if(t.tipo==='modelo') desenharRefs(); document.querySelectorAll(`[data-hist="${t.id}"]`).forEach(h=>{ h.innerHTML=svgHist(t); }); document.querySelectorAll('[data-form="bin"]').forEach(f=>{ f.textContent=formBin(t); }); document.querySelectorAll('[data-form="canal"]').forEach(f=>{ f.textContent=fmtCanal(t); }); document.querySelectorAll(`[data-histmix="${t.id}"]`).forEach(h=>{ h.innerHTML=svgHistMix(t); }); document.querySelectorAll(`[data-sep="${t.id}"]`).forEach(e=>{ const it=imagemTrab(S.src); e.innerHTML=sepHTML(it?separacao(it.img,t):null); }); if(t.p.otsu) document.querySelectorAll(`.escala[data-escala="${t.id}"][data-campos="limiar"]`).forEach(escPintar); pintarMedidas(); }
+function vInspRes(t,r,stale,c){
+  const cfg=c.estado==='completa'?'<span class="chip c-ok">CONFIGURADA</span>':c.estado==='erro'?'<span class="chip c-err">ERRO</span>':'<span class="chip c-warn">INCOMPLETA</span>';
+  let exe, dec, med='—', tempo='—';
+  if(!t.ativa){ exe='<span class="muted">desligada</span>'; dec=chipG('NOT RUN'); }
+  else if(c.estado!=='completa'){ exe='<span class="muted">não executada</span>'; dec=chipG('NOT RUN'); }
+  else if(!r){ exe='<span class="muted">não executada</span>'; dec='<span class="muted">—</span>'; }
+  else if(stale){ exe='<span class="chip c-stale">DESATUALIZADO</span>'; dec='<span class="muted">valor antigo não vale</span>'; }
+  else { exe=r.decisao==='NOT RUN'?'<span class="chip c-sys">ERRO TÉCNICO</span>':'<span class="muted">executada</span>'; dec=chipG(r.decisao); med=contaDaMedida(t,r); tempo=r.ms!==undefined?ms(r.ms):'—'; }
+  const aberta=!!S.resAberto, curta=med==='—'?'':t.tipo==='blobs'?`${r.medida} blob${r.medida===1?'':'s'}`:fmtMedida(t,r.medida);
+  const cab=`<div class="mix-cab"><button type="button" class="mix-head" data-act="resAbrir" data-key="resAbrir" aria-expanded="${aberta}">${aberta?ICON.up:ICON.down}<b>Resultado desta ferramenta</b><span class="res-sum">${curta?`<span class="mono">${curta}</span>`:''}${dec}</span></button></div>`;
+  if(!aberta) return cab;
+  return `${cab}<dl class="res-box"><dt>Configuração</dt><dd>${cfg}</dd><dt>Execução</dt><dd>${exe}</dd><dt>Decisão</dt><dd>${dec}</dd><dt>Medida</dt><dd class="mono">${med}</dd><dt>Faixa aceita</dt><dd class="mono">${fmtFaixa(t)}</dd><dt>Tempo</dt><dd class="mono">${tempo}</dd></dl>${listaBlobs(t,r,stale)}`;
+}
+
+/* --- Conectar, Localizar, Disparo, Saída --- */
+function vConectar(){
+  const hik={nome:'Hikrobot MV-CS050-60GC',id:'gige:MV-CS050-60GC',est:'INCOMPATÍVEL',res:'requer driver GigE'};
+  const reais=camReal()?camerasPosto():[];
+  const cams=camerasPosto().concat([hik]);
+  const chipC={CONECTADA:'c-ok',DETECTADA:'c-info',CONECTANDO:'c-info',AUSENTE:'c-err',ERRO:'c-err','INCOMPATÍVEL':'c-neu'};
+  const camJob=reais.length?(camDoJob()?{est:camDoJob().ativa?'CONECTADA':'CONECTANDO'}:{est:'AUSENTE'}):cams.find(c=>c.id===S.job.camera.id);
+  const estJob=camJob?camJob.est:'AUSENTE';
+  return `<div><span class="eyebrow">Etapa 1</span><h2>Conectar câmera</h2></div>
+  <div class="stage-split"><section class="panel"><header><h3 style="flex:1">Fonte sintética disponível</h3>${btn('Procurar de novo',{act:'procurarCam',cls:'sm',busy:!!S.buscando,dis:S.buscando?'Procurando…':''})}</header>
+    <div class="scroll-x"><table><thead><tr><th>Dispositivo</th><th>Identificador</th><th>Estado</th><th>Resolução</th><th></th></tr></thead><tbody>
+    ${cams.map(c=>`<tr><td><b>${esc(c.nome)}</b>${c.id===S.job.camera.id?' <span class="muted">· esperada pelo job</span>':''}${c.dev&&c.ativa?' <span class="muted">· em uso</span>':''} ${og(c.id===CAM_LOCAL||c.dev?'hoje':'futuro',c.id===CAM_LOCAL||c.dev?'Webcam USB':'Exige SDK MVS do fabricante')}</td><td class="mono">${c.id}</td><td><span class="chip ${chipC[c.est]}">${c.est}</span></td><td class="mono">${c.res}</td><td>${c.dev&&c.id!==S.job.camera.id?btn('Usar neste job',{act:'usarCamera',arg:c.id,cls:'sm'}):''}</td></tr>`).join('')}
+    </tbody></table></div></section>
+    <section class="panel"><header><h3>Câmera do job</h3></header><div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <dl class="res-box"><dt>Esperada</dt><dd>${esc(S.job.camera.esperada)}</dd><dt>ID</dt><dd class="mono">${esc(S.job.camera.id)}</dd><dt>Agora</dt><dd><span class="chip ${chipC[estJob]}">${estJob}</span></dd></dl>
+      ${estJob==='CONECTADA'?'':'<div class="note err">A câmera esperada não está disponível. O PRECISE não troca de câmera sozinho.</div>'}
+      <div class="row"><label class="field" style="flex:1"><span>Resolução</span><select id="cam-res" ${estJob==='CONECTADA'?'':'disabled'}><option>1280×720</option><option>640×480</option></select></label><label class="field" style="width:110px"><span>Quadros/s</span><select id="cam-fps" ${estJob==='CONECTADA'?'':'disabled'}><option>30</option><option>15</option></select></label></div>
+      <div class="row">${btn('Capturar',{act:'capturar',icon:'cam',dis:estJob==='CONECTADA'?'':'Câmera ausente'})}${btn('Remapear câmera…',{act:'modal',arg:'remapear',cls:'ghost'})}</div>
+      ${vAjusteCam()}
+      <span class="eyebrow">Fonte offline (só engenharia)</span>
+      <div class="row">${btn('Importar imagens…',{act:'importarImg',arg:'frame',cls:'sm',tip:'Abre arquivos de imagem como Imagens recentes'})}${btn('Abrir vídeo…',{act:'x',cls:'sm',dis:'Disponível em versão futura',disVisivel:true})}${btn('Usar Dataset',{act:'src',arg:'ds',cls:'sm ghost'})}</div>
+    </div></section></div>${vLente()}${vArea()}`;
+}
+function vLente(){ const c=lenteC(), aberta=!!S.lenteAberta;
+  const cab=`<header><h3 style="flex:1">Correção de lente</h3><span class="chip ${c?'c-info':'c-neu'}" id="lente-chip">${c?`${c>0?'BARRIL':'ALMOFADA'} ${fmtLente(c)}`:'DESLIGADA'}</span>${btn(aberta?'Fechar':'Ajustar',{act:'lenteAbrir',cls:'sm'+(aberta?' ghost':'')})}${helpBtn('lente')}</header>`;
+  if(!aberta) return `<section class="panel" aria-label="Correção de lente">${cab}</section>`;
+  return `<section class="panel" aria-label="Correção de lente">${cab}
+    <div class="body area-body"><div class="area-wrap"><canvas id="cv-lente" width="960" height="600" aria-label="Imagem da câmera com a correção de lente e a grade"></canvas></div>
+    <div class="area-lado"><div class="field"><span>Correção</span><div class="range"><input id="lente-c" type="range" min="-0.5" max="0.5" step="0.01" value="${c}" data-lente="c" aria-label="Correção de lente"><input type="number" class="num" id="lente-cn" min="-0.5" max="0.5" step="0.01" value="${c}" data-lenten="c" aria-label="Correção de lente"></div></div>
+      <label class="check"><input id="lente-grade" type="checkbox" data-lenteg="1" ${S.lenteGrade!==false?'checked':''}> Grade</label>
+      <label class="check"><input id="lente-orig" type="checkbox" data-lenteo="1" ${S.lenteOrig?'checked':''}> Ver sem correção</label>
+      ${btn('Sem correção',{act:'lenteZerar',cls:'sm ghost',dis:c?'':'A correção já está desligada'})}</div></div></section>`; }
+const fmtLente=c=>(c>0?'+':c<0?'−':'')+Math.abs(c).toFixed(2).replace('.',',');
+/* imagem da câmera com a correção e uma grade de linhas retas: borda reta da peça ou do gabarito tem de seguir a grade */
+function desenharLente(){ const cv=document.getElementById('cv-lente'); if(!cv) return; const it0=imagemDe(S.src)||imagemDe({kind:'live'}); if(!it0){ semImagem(cv,'SEM IMAGEM DA CÂMERA'); return; }
+  const it=S.lenteOrig?it0:corrigidaIt(it0), g=cv.getContext('2d'); g.drawImage(it.cv,0,0,cv.width,cv.height); if(S.lenteGrade===false) return;
+  const k=cv.width/W; g.strokeStyle='rgba(143,193,255,.7)'; g.lineWidth=1*k; g.beginPath(); for(let x=0;x<=W;x+=W/12){ g.moveTo(Math.round(x*k)+.5,0); g.lineTo(Math.round(x*k)+.5,cv.height); } for(let y=0;y<=H;y+=H/8){ g.moveTo(0,Math.round(y*k)+.5); g.lineTo(cv.width,Math.round(y*k)+.5); } g.stroke(); }
+function vArea(){ const A=areaPx(), V=A||QUADRO, fora=S.job.tools.filter(t=>foraDaArea(t)), aberta=!!S.areaAberta;
+  const campo=(k,rot,v,max)=>`<label class="field"><span>${rot}</span><input id="area-${k}" type="number" min="0" max="${max}" data-area="${k}" value="${v}"></label>`;
+  const aviso=fora.length?`<span class="note err">${ICON.alert.replace('<svg','<svg width="16" height="16"')} ${fora.length>1?`${fora.length} ferramentas saem`:'1 ferramenta sai'} da área e fica${fora.length>1?'m':''} NOT RUN: ${esc(fora.map(t=>t.nome).join(', '))}.</span>${btn('Ajustar ferramentas à área',{act:'areaAjustar',cls:'sm'})}`:'';
+  const cab=`<header><h3 style="flex:1">Área de trabalho</h3><span class="chip ${A?'c-info':'c-neu'}" id="area-chip">${A?`${A.w} × ${A.h} px`:'QUADRO INTEIRO'}</span>${btn(aberta?'Fechar':A?'Editar área':'Definir área',{act:'areaAbrir',cls:'sm'+(aberta?' ghost':'')})}${helpBtn('area')}</header>`;
+  if(!aberta) return `<section class="panel" aria-label="Área de trabalho">${cab}${fora.length?`<div class="body" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${aviso}</div>`:''}</section>`;
+  return `<section class="panel" aria-label="Área de trabalho">${cab}
+    <div class="body area-body"><div class="area-wrap"><canvas id="cv-area" width="960" height="600" aria-label="Quadro inteiro da câmera com a área de trabalho"></canvas></div>
+    <div class="area-lado"><div class="area-campos">${campo('x','X',V.x0,W-24)}${campo('y','Y',V.y0,H-24)}${campo('w','Larg.',V.w,W)}${campo('h','Alt.',V.h,H)}</div>${btn('Quadro inteiro',{act:'areaLimpar',cls:'sm ghost',dis:A?'':'A área já é o quadro inteiro'})}${aviso}
+    </div></div></section>`; }
+/* desenha o quadro inteiro, as janelas das ferramentas (vermelho tracejado = fora da área) e escurece o que fica fora */
+function desenharArea(){ const cv=document.getElementById('cv-area'); if(!cv) return; const it=imagemTrab(S.src)||imagemTrab({kind:'live'}); if(!it){ semImagem(cv,'SEM IMAGEM DA CÂMERA'); return; }
+  const g=cv.getContext('2d'), k=cv.width/W; g.drawImage(it.cv,0,0,cv.width,cv.height);
+  S.job.tools.forEach(t=>{ if(!t.ativa||!t.roi) return; const R=px(t.roi), fora=foraDaArea(t); g.strokeStyle=fora?'#ff5a4e':'rgba(230,237,243,.75)'; g.lineWidth=1.5*k; g.setLineDash(fora?[5*k,3*k]:[]); g.strokeRect(R.x0*k,R.y0*k,(R.x1-R.x0)*k,(R.y1-R.y0)*k); }); g.setLineDash([]);
+  const q=areaGeo?.rect||S.job.camera.area; if(!q) return; const x=q.x*W*k, y=q.y*H*k, w=q.w*W*k, h=q.h*H*k;
+  g.fillStyle='rgba(5,10,16,.62)'; g.beginPath(); g.rect(0,0,cv.width,cv.height); g.rect(x,y,w,h); g.fill('evenodd'); g.strokeStyle='#F2622D'; g.lineWidth=2*k; g.setLineDash(areaGeo?[6*k,4*k]:[]); g.strokeRect(x,y,w,h); g.setLineDash([]); }
+/* área em frações do quadro, presa em pixels inteiros; a área do tamanho do quadro inteiro vira "sem área" */
+function definirArea(q){ const x0=clamp(Math.round(q.x*W),0,W-24), y0=clamp(Math.round(q.y*H),0,H-24), w=clamp(Math.round(q.w*W),24,W-x0), h=clamp(Math.round(q.h*H),24,H-y0);
+  S.job.camera.area=(x0===0&&y0===0&&w===W&&h===H)?null:{ x:x0/W, y:y0/H, w:w/W, h:h/H }; }
+function vLocalizar(){ const L=locDe(), it=imagemBase(S.src), lc=it&&L.ativo?localizarImg(it.img)?.loc:null;
+  const chip=!L.ativo?'<span class="chip c-neu">DESATIVADO</span>':!L.ref?'<span class="chip c-warn">SEM REFERÊNCIA</span>':!lc?'':lc.ok?'<span class="chip c-ok">LOCALIZADA</span>':'<span class="chip c-err">NÃO LOCALIZADA</span>';
+  const num=(k,rot,min,max)=>`<label class="field"><span>${rot}</span><input id="loc-${k}" type="number" min="${min}" max="${max}" step="1" data-loc="${k}" value="${L[k]}" ${L.ativo?'':'disabled'}></label>`;
+  const k=S.src.kind, fr=S.frames, fi=k==='frame'?fr.findIndex(f=>f.id===S.src.id):-1;
+  return `<div class="row"><div style="flex:1"><span class="eyebrow">Etapa 2</span><h2>Localizar a peça</h2></div>${helpBtn('localizar')}</div>
+  <div class="loc-grid"><div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+    <button type="button" class="opt-card" aria-pressed="${!L.ativo}" data-act="locModo" data-arg="fixo" data-key="loc:fixo"><span class="dot"></span><span><b>Desativado · coordenadas fixas</b><small>As regiões ficam no mesmo lugar da imagem. Use com gabarito.</small></span></button>
+    <button type="button" class="opt-card" aria-pressed="${L.ativo}" data-act="locModo" data-arg="ref" data-key="loc:ref"><span class="dot"></span><span><b>Alinhamento por referência</b><small>As regiões acompanham a peça: deslocamento e rotação.</small></span></button>
+    <section class="panel"><header><h3 style="flex:1">Limites</h3></header><div class="body" style="display:flex;flex-direction:column;gap:10px">
+      <div class="loc-campos">${num('scoreMin','Score mínimo',0,100)}${num('deslMax','Desloc. máx. (px)',0,80)}${num('angMax','Ângulo máx. (°)',0,45)}</div>
+      <dl class="res-box" id="loc-res">${vLocRes(lc,L)}</dl></div></section>
+  </div>
+  <section class="panel" aria-label="Referência do Localizar"><header><h3 style="flex:1">Referência</h3>${chip}</header><div class="body" style="display:flex;flex-direction:column;gap:10px">
+    <div class="row" style="gap:6px"><div class="seg" role="group" aria-label="Imagem"><button type="button" data-act="src" data-arg="live" data-key="locsrc:live" aria-pressed="${k==='live'}">Ao vivo</button><button type="button" data-act="src" data-arg="frame" data-key="locsrc:frame" aria-pressed="${k==='frame'}" ${fr.length?'':'aria-disabled="true"'}>Imagens recentes</button></div>
+      ${k==='frame'?`${btn('Imagem anterior',{act:'locImg',arg:'-1',icon:'back',cls:'icon sm',dis:fi>0?'':'Primeira imagem'})}<span class="mono">${S.src.id}</span>${btn('Próxima imagem',{act:'locImg',arg:'1',icon:'fwd',cls:'icon sm',dis:fi<fr.length-1?'':'Última imagem'})}`:''}
+      <span style="flex:1"></span>${btn('Capturar',{act:'capturar',icon:'cam',cls:'sm',dis:S.camConectada?'':'Câmera ausente'})}</div>
+    <div class="area-wrap"><canvas id="cv-loc" width="960" height="600" aria-label="Imagem com o modelo e a peça encontrada" ${S.locDesenhar?'class="desenhando"':''}></canvas></div>
+    <div class="row">${btn(S.locDesenhar?'Arraste na imagem':'Desenhar modelo',{act:'locDesenhar',cls:'sm',pressed:!!S.locDesenhar,dis:!L.ativo?'Ative o alinhamento por referência':it?'':'Sem imagem'})}${btn(L.ref?'Ensinar de novo':'Ensinar referência',{act:'locEnsinar',cls:'sm'+(L.ref?' ghost':' primary'),dis:!L.ativo?'Ative o alinhamento por referência':!L.roi?'Desenhe o modelo':!it?'Sem imagem':'',tip:'Guarda o modelo e a posição da peça nesta imagem. Use a peça boa na posição normal.'})}${helpBtn('locModelo')}</div>
+    ${L.ref&&!locServe(L)?`<span class="note err">${ICON.alert.replace('<svg','<svg width="16" height="16"')} A região do modelo mudou. Ensine a referência de novo.</span>`:''}
+  </div></section></div>`;
+}
+function vLocRes(lc,L){ const est=!L.ativo?'Desativado':!L.ref?'Sem referência':!lc?'Sem imagem':lc.ok?'Localizada':(lc.score!=null?'Score abaixo do mínimo':lc.motivo);
+  return `<dt>Estado</dt><dd>${esc(est)}</dd><dt>dX · dY</dt><dd class="mono">${lc?.dx!=null?`${fmtPx(lc.dx)} · ${fmtPx(lc.dy)} px`:'—'}</dd><dt>Ângulo</dt><dd class="mono">${lc?.ang!=null?fmtAng(lc.ang):'—'}</dd><dt>Score</dt><dd class="mono">${lc?.score!=null?Math.round(lc.score)+' / '+L.scoreMin:'—'}</dd><dt>Tempo</dt><dd class="mono">${lc?.ms!=null?lc.ms.toFixed(0)+' ms':'—'}</dd>${L.unico?`<dt>Unicidade</dt><dd><span class="chip ${L.unico.dist>4?'c-warn':'c-ok'}">${L.unico.dist>4?'POUCO ÚNICO':'ÚNICO'}</span> <span class="mono">dúvida ${fmtPx(L.unico.dist)} px</span></dd>`:''}${lc?.amb?`<dt>Aviso</dt><dd><span class="chip c-warn">MODELO AMBÍGUO</span> <span class="muted">outra posição em dx ${lc.amb.dx} · dy ${lc.amb.dy} px, score ${Math.round(lc.amb.score)}</span></dd>`:''}`; }
+/* imagem original, com o modelo (laranja), a região de busca (tracejado) e a peça encontrada (azul; vermelho se não passou) */
+let locGeo=null;
+function desenharLoc(){ const cv=document.getElementById('cv-loc'); if(!cv) return; const it=imagemBase(S.src); if(!it){ semImagem(cv,'SEM IMAGEM'); return; }
+  const g=cv.getContext('2d'), k=cv.width/W, u=Math.max(cv.width/W,cv.height/H), L=locDe(); g.drawImage(it.cv,0,0,cv.width,cv.height);
+  const q=locGeo?.rect||L.roi; if(q){ const R=px(q), m=L.deslMax;
+    if(L.ativo&&!locGeo){ g.setLineDash([4*u,3*u]); g.strokeStyle='rgba(159,176,192,.9)'; g.lineWidth=1*u; g.strokeRect((R.x0-m)*k,(R.y0-m)*k,(R.x1-R.x0+2*m)*k,(R.y1-R.y0+2*m)*k); g.setLineDash([]); }
+    g.strokeStyle='#F2622D'; g.lineWidth=2*u; g.setLineDash(locGeo?[6*u,4*u]:[]); g.strokeRect(R.x0*k,R.y0*k,(R.x1-R.x0)*k,(R.y1-R.y0)*k); g.setLineDash([]); }
+  const lc=L.ativo&&!locGeo?localizarImg(it.img)?.loc:null; if(lc?.ax!=null&&L.ref){ const a=ancora(L.ref), r=lc.ang*Math.PI/180, c=Math.cos(r), s=Math.sin(r), xs=[-a.x-.5,L.ref.w-a.x-.5], ys=[-a.y-.5,L.ref.h-a.y-.5];
+    const P=([e,f])=>[(lc.ax+.5+c*e-s*f)*k,(lc.ay+.5+s*e+c*f)*k], cantos=[[xs[0],ys[0]],[xs[1],ys[0]],[xs[1],ys[1]],[xs[0],ys[1]]].map(P), cen=P([0,0]), fr=P([xs[1]*0.6,0]);
+    g.strokeStyle=lc.ok?'#5aa9e6':'#ff5a4e'; g.lineWidth=2*u; g.beginPath(); cantos.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(cen[0],cen[1]); g.lineTo(fr[0],fr[1]); g.stroke(); g.beginPath(); g.arc(cen[0],cen[1],3*u,0,Math.PI*2); g.fillStyle=g.strokeStyle; g.fill(); }
+  const box=document.getElementById('loc-res'); if(box) box.innerHTML=vLocRes(lc,L); }
+function vDisparo(){
+  const est=['EMPTY / ARMED','CANDIDATE','STABLE','TRIGGER ONCE','INSPECTING','RESULT','WAIT REMOVE','EMPTY STABLE','REARM'];
+  return `<div class="row"><div style="flex:1"><span class="eyebrow">Etapa 3</span><h2>Disparo</h2></div>${helpBtn('disparo')}</div>
+  <div class="stage-split"><div style="display:flex;flex-direction:column;gap:10px">
+    <button type="button" class="opt-card" aria-pressed="true" data-act="x" data-key="disp:manual"><span class="dot"></span><span><b>Manual</b> ${og('hoje')}<small>Cada ciclo começa com Espaço ou com o botão Disparar. O operador confirma a retirada da peça.</small></span></button>
+    <button type="button" class="opt-card" aria-disabled="true" data-act="x" data-key="disp:auto"><span class="dot"></span><span><b>Automático · nova peça detectada</b> <span class="chip c-neu">VERSÃO FUTURA</span> ${og('futuro','O detector de peça ainda não existe no motor')}<small>Dispara sozinho quando a peça fica estável no gabarito.</small></span></button>
+    <section class="panel"><header><h3 style="flex:1">Captura</h3>${helpBtn('mediaQuadros')}</header><div class="body" style="display:flex;flex-direction:column;gap:8px"><label class="field"><span>Média de quadros</span><select id="disp-media" data-jd="media">${[1,2,4,8].map(n=>`<option value="${n}" ${n===nMedia()?'selected':''}>${n===1?'1 quadro (sem média)':n+' quadros'}</option>`).join('')}</select></label></div></section>
+    <button type="button" class="opt-card" aria-disabled="true" data-act="x" data-key="disp:ext"><span class="dot"></span><span><b>Externo · CLP ou sinal digital</b> <span class="chip c-neu">VERSÃO FUTURA</span> ${og('futuro')}<small>Sinal da máquina inicia o ciclo.</small></span></button>
+  </div><section class="panel preview" aria-label="Disparo automático, versão futura"><header><h3 style="flex:1">Disparo automático</h3><span class="chip c-neu">VERSÃO FUTURA</span></header><div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <div class="row">${btn('Desenhar região do detector',{act:'x',cls:'sm',dis:'Versão futura'})}${btn('Testar detector',{act:'x',cls:'sm',dis:'Versão futura'})}</div>
+    <div class="row"><label class="field" style="flex:1"><span>Peça presente acima de</span><input type="number" value="35" disabled></label><label class="field" style="flex:1"><span>Estável por (ms)</span><input type="number" value="400" disabled></label></div>
+    <label class="field"><span>Gabarito vazio e estável por (ms)</span><input type="number" value="600" disabled></label>
+    <div class="flow">${est.map((e,i)=>`${i?'<i>→</i>':''}<span>${e}</span>`).join('')}</div>
+    <span class="reason">Testar o detector não aprova peça. A mesma peça nunca dispara duas vezes.</span>
+  </div></section></div>`;
+}
+/* fim da Engenharia: salva o programa e volta ao Início */
+function vConcluir(){ const er=readiness().L.filter(x=>x.s==='err'), n=S.job.tools.length;
+  return `<section class="concluir" aria-label="Concluir o programa"><div class="cc-txt"><b>${esc(S.job.nome)}</b>
+    ${er.length?`<span class="chip c-warn" style="align-self:flex-start">${er.length} ${er.length>1?'pendências':'pendência'}</span><span class="reason">${er.map(x=>esc(x.t)).join(' · ')}. A Produção não aprova peça com este programa até resolver.</span>`:`<span class="chip c-ok" style="align-self:flex-start">Pronto para a Produção</span><span class="reason">${n} ${n===1?'ferramenta':'ferramentas'} · ${S.novo?'ainda sem arquivo':esc(S.job.pasta)}</span>`}</div>
+    ${btn('Salvar e sair',{act:'salvarSair',icon:'save',cls:'primary',id:'btn-salvar-sair'})}</section>`; }
+function concluirEng(){ S.view='inicio'; S.pop=null; S.modal=null; toast(`${S.job.nome} salvo. Engenharia concluída.`); }
+function vSaida(){
+  const o=S.job.tools.filter(t=>t.obrigatoria), op=S.job.tools.filter(t=>!t.obrigatoria);
+  const ev=S.job.saida.evid;
+  return `<div class="row"><div style="flex:1"><span class="eyebrow">Etapa 6</span><h2>Saída e decisão da peça</h2></div>${helpBtn('saida')}</div>
+  <div class="stage-split"><section class="panel"><header><h3>Regra de decisão</h3>${og('novo','Obrigatória × opcional é novo')}</header><div class="body" style="display:flex;flex-direction:column;gap:12px">
+    <div class="flow">${o.map((t,i)=>`${i?'<i>E</i>':''}<span class="${t.ativa?'on':'fault'}">${esc(t.nome)}${t.ativa?'':' (desligada)'}</span>`).join('')||'<span class="fault">nenhuma obrigatória</span>'}<i>=</i><span>PASS da peça</span></div>
+    <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>Uma obrigatória com FAIL: peça <b>FAIL</b>.</li><li>Uma obrigatória sem resultado: <b>ERROR</b>, nunca PASS.</li><li>Sem obrigatória: o job não decide.</li></ul>
+    ${op.length?`<span class="reason">Opcionais: ${op.map(t=>esc(t.nome)).join(', ')}</span>`:''}
+    <label class="check"><input id="mon" type="checkbox" data-sc="monitor" ${S.job.saida.monitor?'checked':''}> Modo monitoramento: registra sem aprovar peça</label>
+    ${S.job.saida.monitor?'<div class="note warn">Com o monitoramento ligado, nenhuma peça é aprovada ou reprovada.</div>':''}
+  </div></section>
+  <section class="panel"><header><h3>Evidências e rastreabilidade</h3>${og('novo','Pendência 5: a versão 1.0 não guarda imagem')}</header><div class="body" style="display:flex;flex-direction:column;gap:8px">
+    ${[['todas','Salvar todas','Mais espaço em disco; melhor diagnóstico.'],['fail','Somente FAIL','Guarda a imagem da peça reprovada.'],['nao','Não salvar imagens','Só os dados do ciclo.']].map(([k,t,d])=>`<button type="button" class="opt-card" data-act="evid" data-arg="${k}" data-key="evid:${k}" aria-pressed="${ev===k}"><span class="dot"></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}
+    <label class="check"><input id="evid-err" type="checkbox" data-sc="evidErro" ${S.job.saida.evidErro?'checked':''} ${ev==='nao'?'disabled':''}> Guardar imagem também nos ciclos ERROR</label>
+    <span class="eyebrow">Destinos</span>
+    <div class="row"><span class="chip c-ok">Histórico local</span>${og('hoje')}</div>
+    <div class="row"><span class="chip c-neu">Saída digital</span><span class="chip c-neu">TCP</span><span class="chip c-neu">CLP</span><span class="reason">versão futura</span>${og('futuro')}</div>
+    <span class="eyebrow">Número de série da peça</span>
+    ${[['nao','Não pedir','A Produção dispara sem número de série.'],['opcional','Opcional','O operador lê ou digita quando a peça tem número.'],['obrigatorio','Obrigatório','A Produção só dispara com o número lido.']].map(([k,t,d])=>`<button type="button" class="opt-card" data-act="serie" data-arg="${k}" data-key="serie:${k}" aria-pressed="${(S.job.saida.serie||'nao')===k}"><span class="dot"></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}
+    <span class="reason">Leitor de código USB: escreve o número e o Enter dispara o ciclo.</span>
+  </div></section></div>
+  ${vConcluir()}`;
+}
+
+/* --- Debug --- */
+function vDebug(){
+  const run=S.debug.run, stale=runStale(run), rod=S.debug.rodando;
+  const t=tool(S.sel); const escTool=S.debug.escopo==='tool';
+  const imgs=dsImgs();
+  const rotuladas=imgs.filter(d=>escTool?d.toolGt[S.sel]:d.gt).length;
+  const divDis = rotuladas?'':(escTool?`Nenhuma imagem tem resultado esperado para ${t?.nome||'esta ferramenta'}.`:'Nenhuma imagem tem resultado esperado.');
+  if(divDis&&S.debug.modo==='div') S.debug.modo='todas';
+  const execDis = rod?'Execução em andamento':!imgs.length?'O dataset está vazio. Importe ou adicione imagens.':escTool&&!t?'Selecione uma ferramenta em INSPEÇÕES':'';
+  const L=S.debug.live, lm=S.debug.liveModo, la=S.debug.liveAtivo;
+  return `<div class="row"><div style="flex:1"><span class="eyebrow">Etapa 5</span><h2>Debug</h2></div>${helpBtn('dataset')}</div>
+  <div class="stage-split" style="grid-template-columns:340px minmax(0,1fr)">
+    <div style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel"><header><h3 style="flex:1">Dataset ${og('novo')}</h3></header><div class="body" style="display:flex;flex-direction:column;gap:12px">
+      <label class="field"><span>Dataset</span><select id="ds-sel" data-f="dsAtivo">${dsDoJob().map(d=>`<option value="${d.id}" ${d.id===dsAtual()?.id?'selected':''}>${esc(d.nome)} · ${d.imagens.length} imagens</option>`).join('')}${dsDoJob().length?'':'<option value="">Nenhum dataset deste programa</option>'}</select></label>
+      <div class="row" style="gap:6px">${btn('Novo',{act:'modal',arg:'dsNovo',icon:'plus',cls:'sm'})}${btn('Copiar de outro programa…',{act:'modal',arg:'dsCopiar',icon:'copy',cls:'sm'})}${btn('Importar imagens…',{act:'importarImg',arg:'ds',cls:'sm'})}${btn('Renomear',{act:'modal',arg:'dsRenomear',cls:'sm ghost',dis:dsAtual()?'':'Nenhum dataset'})}${btn('Excluir dataset',{act:'modal',arg:'dsExcluir',cls:'sm ghost danger',dis:dsAtual()?'':'Nenhum dataset'})}</div>
+      <div class="field"><span>Escopo</span><div class="seg"><button type="button" data-act="escopo" data-arg="job" data-key="escopo:job" aria-pressed="${!escTool}">Job inteiro</button><button type="button" data-act="escopo" data-arg="tool" data-key="escopo:tool" aria-pressed="${escTool}" ${t?'':'aria-disabled="true"'}>${esc(t?.nome||'Ferramenta')}</button></div></div>
+      <div class="field"><span>Executar</span><div class="seg"><button type="button" data-act="modo" data-arg="todas" data-key="modo:todas" aria-pressed="${S.debug.modo==='todas'}">Todas</button><button type="button" data-act="modo" data-arg="fail" data-key="modo:fail" aria-pressed="${S.debug.modo==='fail'}">Até FAIL</button><button type="button" data-act="modo" data-arg="div" data-key="modo:div" aria-pressed="${S.debug.modo==='div'}" ${divDis?`aria-disabled="true" data-tip="${esc(divDis)}"`:''}>Até divergência</button></div>${divDis?`<span class="reason">${esc(divDis)}</span>`:`<span class="reason">${rotuladas} de ${imgs.length} com resultado esperado${escTool?' para esta ferramenta':''}.</span>`}</div>
+      ${rod?`<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${rod.n}" aria-valuenow="${rod.i}" aria-label="Execução do dataset"><span style="width:${Math.round(rod.i/rod.n*100)}%"></span></div><div class="row"><span class="reason" style="flex:1">Executando ${rod.i} de ${rod.n}…</span>${btn('Cancelar',{act:'cancelarDs',cls:'sm'})}</div>`:btn('Executar dataset',{act:'rodarDs',icon:'play',cls:'primary',id:'btn-rodar',dis:execDis})}
+    </div></section>
+    <section class="panel"><header><h3 style="flex:1">Ao vivo</h3>${og('hoje','Testar uma vez existe hoje')}</header><div class="body" style="display:flex;flex-direction:column;gap:10px">
+      <div class="seg" role="group" aria-label="Modo ao vivo"><button type="button" data-act="liveModo" data-arg="uma" data-key="liveModo:uma" aria-pressed="${lm==='uma'}" ${la?'aria-disabled="true"':''}>Uma vez</button><button type="button" data-act="liveModo" data-arg="continuo" data-key="liveModo:continuo" aria-pressed="${lm==='continuo'}" ${la?'aria-disabled="true"':''}>Contínuo</button><button type="button" data-act="liveModo" data-arg="atefail" data-key="liveModo:atefail" aria-pressed="${lm==='atefail'}" ${la?'aria-disabled="true"':''}>Até FAIL</button></div>
+      ${lm==='uma'?btn('Executar uma vez',{act:'liveUmaVez',icon:'play',dis:S.camConectada?'':'Câmera ausente'}):la?`<div class="row">${btn('Disparar (Espaço)',{act:'liveUmaVez',icon:'play',cls:'navy',dis:S.camConectada?'':'Câmera ausente'})}${btn('Parar',{act:'liveParar',icon:'pause'})}</div><span class="reason">Cada disparo é uma peça nova. ${lm==='atefail'?'Para no primeiro FAIL.':''}</span>`:btn('Iniciar',{act:'liveIniciar',icon:'play',dis:S.camConectada?'':'Câmera ausente'})}
+      ${L?`<dl class="res-box"><dt>Imagem</dt><dd class="mono">${L.frame} · ${L.hora}</dd><dt>Peça</dt><dd>${runStale(L)?'<span class="chip c-stale">DESATUALIZADO</span>':chipG(L.glob.g)}</dd><dt>Motivo</dt><dd>${esc(L.glob.txt)}</dd></dl>${btn('Abrir no editor',{act:'frameEditor',arg:L.frame,cls:'sm ghost'})}`:''}
+    </div></section></div>
+    <section class="panel ${stale?'is-stale':''}"><header><div class="seg"><button type="button" data-act="dsTab" data-arg="resultado" data-key="dsTab:resultado" aria-pressed="${S.dsTab==='resultado'}">Resultado</button><button type="button" data-act="dsTab" data-arg="rotulos" data-key="dsTab:rotulos" aria-pressed="${S.dsTab==='rotulos'}">Imagens e rótulos</button></div><span style="flex:1"></span>${run?`<span class="mono muted">${run.id}</span>`:''}</header><div class="body" style="display:flex;flex-direction:column;gap:12px">
+      ${S.dsTab==='rotulos'?vRotulos():vRun(run,stale)}
+    </div></section></div>`;
+}
+function labelRev(){ return hash(JSON.stringify(dsImgs().map(d=>[d.id,d.gt,d.toolGt]))); }
+function vRun(run,stale){
+  if(!run) return `<p class="muted" style="margin:0">Nenhuma execução. Escolha o escopo e use Executar dataset.</p>`;
+  const k=run.k;
+  return `${stale?`<div class="stale-band">${ICON.alert.replace('<svg','<svg width="18" height="18"')}<span class="grow"><b>DESATUALIZADO.</b> ${run.fp!==fp(S.job)?'Parâmetros mudaram':'Rótulos mudaram'} depois desta execução. Os números abaixo não valem para o job atual.</span>${btn('Executar novamente',{act:'rodarDs',cls:'sm primary',dis:S.debug.rodando?'Execução em andamento':''})}</div>`:''}
+  ${run.cancelado?`<div class="note warn">Execução cancelada em ${run.n} de ${run.total}.</div>`:''}
+  <div class="kpis"><div class="kpi"><small>Executadas</small><b>${run.n}<span class="muted" style="font-size:14px"> / ${run.total}</span></b></div><div class="kpi"><small>PASS · FAIL</small><b>${k.pass} · ${k.fail}</b></div><div class="kpi ${k.err?'bad':''}"><small>Erro técnico</small><b>${k.err}</b></div><div class="kpi fok ${k.fok?'bad':''}"><small>Falso OK (BAD → PASS)</small><b>${k.fok}</b></div><div class="kpi fng ${k.fng?'bad':''}"><small>Falso NG (GOOD → FAIL)</small><b>${k.fng}</b></div></div>
+  <div class="row reason" style="gap:14px"><span>Acurácia sobre ${k.rot} rotuladas: <b class="mono">${k.rot?pct(k.acertos/k.rot):'—'}</b></span><span>Tempo médio <b class="mono">${ms(run.msMedio)}</b></span><span>Excluídas sem rótulo: ${k.semRot}</span>${run.parou?`<span>Interrompido em ${run.parou}</span>`:''}</div>
+  <div class="row reason" style="gap:14px"><span>${run.quando}</span><span>${esc(run.dsNome)} · rótulos ${run.lrev}</span><span>Escopo: ${esc(run.escopoRot)} · ${run.modoRot}</span><span class="mono">job ${hash(run.fp)}</span></div>
+  <div class="scroll-x"><table><thead><tr><th>Imagem</th><th>Esperado</th><th>Obtido</th><th>Comparação</th><th>Erro técnico</th><th>Reprovaram</th></tr></thead><tbody>
+  ${run.linhas.map(l=>`<tr class="click" data-act="abrirCaso" data-arg="${l.id}" data-key="abrirCaso:${l.id}" tabindex="0"><td class="mono">${l.id}</td><td>${l.esp?`<span class="chip ${l.esp==='GOOD'?'c-ok':'c-err'}">${l.esp}</span>`:'<span class="muted">sem rótulo</span>'}</td><td>${l.obt==='ERROR'?'<span class="muted">—</span>':chipG(l.obt)}</td><td>${l.cmp==='fok'?'<span class="chip c-err">FALSO OK</span>':l.cmp==='fng'?'<span class="chip c-sys">FALSO NG</span>':l.cmp==='ok'?'<span class="muted">confere</span>':'<span class="muted">—</span>'}</td><td>${l.obt==='ERROR'?`<span class="chip c-sys">ERROR</span> <span class="reason">${esc(l.erro||'')}</span>`:'<span class="muted">—</span>'}</td><td>${esc(l.falhas)||'<span class="muted">—</span>'}</td></tr>`).join('')}
+  </tbody></table></div><span class="reason">Clique numa linha para abrir a imagem e a ferramenta no editor.</span>`;
+}
+function vRotulos(){
+  const imgs=dsImgs(), ts=S.job.tools;
+  if(!imgs.length) return `<p class="muted" style="margin:0">Dataset vazio. Use Importar imagens ou Adicionar ao Dataset nas Imagens recentes.</p>`;
+  const opt=(v,sel)=>`<option value="" ${!v?'selected':''}>—</option><option ${v==='GOOD'?'selected':''}>GOOD</option><option ${v==='BAD'?'selected':''}>BAD</option>`;
+  return `<span class="reason">O resultado esperado é marcado por uma pessoa. Rótulos por ferramenta são opcionais.</span>
+  <div class="scroll-x"><table><thead><tr><th>Imagem</th><th>Origem</th><th>Esperado da peça</th>${ts.map(t=>`<th>${esc(t.nome)}</th>`).join('')}<th><span class="sr-only">Ações</span></th></tr></thead><tbody>
+  ${imgs.map(d=>`<tr><td class="mono">${d.id}</td><td>${esc(d.origem)}</td><td><select id="gt-${d.id}" data-gt="${d.id}" aria-label="Esperado de ${d.id}">${opt(d.gt)}</select></td>${ts.map(t=>`<td><select id="tg-${d.id}-${t.id}" data-tgt="${d.id}:${t.id}" aria-label="Esperado de ${esc(t.nome)} em ${d.id}">${opt(d.toolGt[t.id])}</select></td>`).join('')}<td><div class="row" style="flex-wrap:nowrap">${btn('Abrir',{act:'abrirCaso',arg:d.id,cls:'sm ghost'})}${btn('Remover '+d.id,{act:'removerDs',arg:d.id,icon:'trash',cls:'icon sm ghost'})}</div></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------------- produção ---------------- */
 const VEREDITO={
   PASS:['v-pass','vc-pass','check','APROVADA','Peça aprovada'],
   FAIL:['v-fail','vc-fail','x','REPROVADA','Peça reprovada'],
@@ -526,6 +1310,7 @@ function vProd(){
       <ul class="queue">${P.fila.length?P.fila.slice(0,8).map(c=>`<li><button type="button" data-act="verCiclo" data-arg="${c.id}" data-key="verCiclo:${c.id}"><span class="mono">${c.id}${c.sn?' · '+esc(c.sn):''}</span><span>${esc(c.glob.txt)}</span>${chipG(c.glob.g)}</button></li>`).join(''):'<li class="muted" style="padding:12px">Nenhum ciclo nesta sessão.</li>'}</ul></section>
   </div></div></div>`;
 }
+let geo=null;
 function encaixar(cv){ const wrap=cv.parentElement; const cs=getComputedStyle(wrap); const bw=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), bh=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom); const s=Math.max(.1,Math.min(bw/cv.width,bh/cv.height)); cv.style.width=Math.floor(cv.width*s)+'px'; cv.style.height=Math.floor(cv.height*s)+'px'; }
 const curto=n=>/^Terminal \d+/.test(n)?n.replace(/^Terminal (\d+).*/,'T$1'):n.split(' ')[0].slice(0,10);
 // cor do traço = decisão; seleção = halo branco; FAIL também muda a forma (tracejado)
@@ -573,33 +1358,99 @@ function desenharCena(cv, it, res, {selId=null, desat=false, filtro=false, camad
   if(pose) g.restore();
 }
 /* faixa vermelha no topo quando o Localizar não acha a peça */
+/* marcas das amostras de cor (B e P) da ferramenta selecionada, com o bloco da mistura aberto */
+function amostrasNaTela(cv,v,ps=null){ const t=tool(S.sel); if(!t||t.p.canal!=='pers'||S.mixFechada.has(t.id)||!t.p.amostras) return; const g=cv.getContext('2d'), k=cv.width/v.w, u=Math.max(cv.width/W,cv.height/H); g.save(); if(ps) aplicarPose(g,v,k,ps);
+  Object.entries(t.p.amostras).forEach(([q,a])=>{ const x=(a.x-4-v.x0)*k, y=(a.y-4-v.y0)*k, l=9*k; g.lineWidth=2*u; g.strokeStyle=q==='b'?'#ffffff':'#0a1017'; g.strokeRect(x,y,l,l); g.strokeStyle=q==='b'?'#0a1017':'#ffffff'; g.lineWidth=1*u; g.strokeRect(x-2*u,y-2*u,l+4*u,l+4*u);
+    g.font=`700 ${Math.round(11*u)}px "Source Sans 3", sans-serif`; g.textBaseline='bottom'; g.fillStyle='#F2622D'; g.fillText(q==='b'?'B':'P',x,y-3*u); }); g.restore(); }
 function faixaLoc(cv,it){ if(!it?.loc||it.loc.ok) return; const g=cv.getContext('2d'), u=Math.max(cv.width/W,cv.height/H), h=22*u; g.fillStyle='rgba(176,32,24,.92)'; g.fillRect(0,0,cv.width,h); g.fillStyle='#fff'; g.font=`700 ${Math.round(12*u)}px "Source Sans 3", sans-serif`; g.textBaseline='middle'; g.fillText('PEÇA NÃO LOCALIZADA · '+(it.loc.motivo||''),8*u,h/2+1); }
 function semImagem(cv,txt){ const g=cv.getContext('2d'); g.fillStyle='#0a1017'; g.fillRect(0,0,cv.width,cv.height); g.fillStyle='#8fa0b0'; g.font='700 28px Montserrat, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,cv.width/2,cv.height/2); g.textAlign='start'; }
-
-const S={view:'prod',job:{nome:'BASE-4T.pjob', camera:{id:'amostra sintética'},localizar:'fixo',disparo:'manual',tools:ferramentasBase4T(),saida:{monitor:false,evid:'fail',evidErro:true}},camConectada:true,prod:{estado:'ARMED',cen:'ok',sn:'',ultimo:null,fila:[],ciclo:1040,falha:null,tok:0,pausaPendente:false,vazioConfirmado:false},ocultas:new Set(),mixFechada:new Set()};
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function render(){
- const app=document.getElementById('app'), p=S.prod;
- app.className='prod-mode';
- app.innerHTML='<div class="view">'+vProd().replace('câmera conectada','amostra simulada').replace('Trocar programa','Programa de exemplo')+'</div><div class="revbar" role="region" aria-label="Bancada de demonstração"><span class="tag">DEMONSTRAÇÃO</span><label>Peça na câmera <select id="rv-cen" '+(p.estado==='ARMED'?'':'disabled')+'><option value="ok" '+(p.cen==='ok'?'selected':'')+'>Peça boa</option><option value="sem_t2" '+(p.cen==='sem_t2'?'selected':'')+'>Sem terminal 2</option></select></label><span class="hint">Dados sintéticos · sem câmera ou acesso a arquivos</span><span class="sp"></span><a class="btn ghost" href="/precise/">Voltar ao site</a></div>';
- const cv=document.getElementById('cv-prod'); if(cv){dimensionar(cv,QUADRO,960,600);encaixar(cv);const it=p.ultimo?.it||sample(p.cen,7);desenharCena(cv,it,p.ultimo?.res,{vista:QUADRO});}
- app.querySelectorAll('[data-act="trocarProg"],[data-act="verCiclo"]').forEach(el=>{el.setAttribute('aria-disabled','true');el.title='Disponível na versão completa';});
+function desenharPrincipal(){
+  const cv=document.getElementById('cv-main'); if(!cv) return; const v=vistaTela(); dimensionar(cv,v,960,600); encaixar(cv); const it=imagemTrab(S.src);
+  if(!it){ semImagem(cv,S.src.kind==='live'?'SEM IMAGEM DA CÂMERA':S.src.kind==='ds'?(dsImgs().length?'ESCOLHA UMA IMAGEM':'DATASET VAZIO'):'SEM IMAGEM'); return; }
+  const r=resultadoAtual(), ps=poseTela(); desenharCena(cv,it,r?.res,{selId:S.sel,desat:r&&!r.vivo&&r.fp!==fp(S.job),filtro:!!S.verFiltro,camadas:true,canal:true,vista:v,pose:ps,fundo:ps?imagemBase(S.src).cv:null}); amostrasNaTela(cv,v,ps);
+  const g=cv.getContext('2d'), k=cv.width/v.w, u=Math.max(cv.width/W,cv.height/H), A=areaPx();
+  if(geo?.modo==='novo'){ const q=geo.rect; g.save(); if(ps) aplicarPose(g,v,k,ps); g.strokeStyle='#ffffff'; g.lineWidth=2*u; g.setLineDash([6*u,4*u]); g.strokeRect((q.x*W-v.x0)*k,(q.y*H-v.y0)*k,q.w*W*k,q.h*H*k); g.setLineDash([]); g.restore(); }
+  if(modoVista()==='quadro'&&A){ const x=A.x0*k, y=A.y0*k, w=A.w*k, h=A.h*k; g.fillStyle='rgba(10,16,23,.6)'; g.fillRect(0,0,cv.width,y); g.fillRect(0,y+h,cv.width,cv.height-y-h); g.fillRect(0,y,x,h); g.fillRect(x+w,y,cv.width-x-w,h);
+    g.strokeStyle='#ffffff'; g.lineWidth=1.5*u; g.setLineDash([8*u,5*u]); g.strokeRect(x,y,w,h); g.setLineDash([]); g.font=`700 ${Math.round(11*u)}px "Source Sans 3", sans-serif`; g.textBaseline='bottom'; g.fillStyle='#ffffff'; g.fillText('ÁREA DE TRABALHO',x+4*u,Math.max(14*u,y-4*u)); }
+  faixaLoc(cv,it);
 }
-function sample(cen,seed){const img=sintetizar(cen,seed);return {img,cv:paraCanvas(img),cen,seed};}
+function desenharThumbs(){ document.querySelectorAll('canvas[data-thumb]').forEach(c=>{ const f=S.frames.find(x=>x.id===c.dataset.thumb); if(f) c.getContext('2d').drawImage(f.cv,0,0,c.width,c.height); }); }
+/* na Produção, o filtro aparece só nas ferramentas que a Engenharia marcou */
+const filtroNaProd=()=>S.job.tools.some(t=>t.ativa&&t.filtroProd)?(t=>!!t.filtroProd):false;
+function desenharProd(){ const cv=document.getElementById('cv-prod'); if(!cv) return; const v=vistaDe(S.job); dimensionar(cv,v,960,600); encaixar(cv); const u=S.prod.ultimo;
+  if(u){ desenharCena(cv,u.it,u.res,{filtro:filtroNaProd(),vista:v}); faixaLoc(cv,u.it); } else if(!S.camConectada) semImagem(cv,'SEM IMAGEM DA CÂMERA'); else { const it=imagemTrab({kind:'live'}); desenharCena(cv,it,null,{filtro:filtroNaProd(),vista:v}); faixaLoc(cv,it); } } /* aguardando a peça: janelas em cinza, sem resultado */
+function desenharHistDet(){ ['hist-cv','ciclo-cv'].forEach(id=>{ const cv=document.getElementById(id); if(!cv) return; const h=S.hist.find(x=>x.id===(id==='hist-cv'?S.histSel:S.modal?.id));  if(h?.evid){ dimensionar(cv,h.area||QUADRO,480,300); desenharCena(cv,h.evid,h.res,{tools:h.ferr||[],vista:h.area||null}); } }); }
+/* evidência gravada em disco: abre só quando o ciclo é aberto na tela */
+
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const hora=()=>new Date().toLocaleTimeString('pt-BR').slice(0,5);
+const MODO_LOCAL=false;
+function estadoCam(){return null;}
+const nMedia=()=>1;
+function vAjusteCam(){return '<span class="eyebrow">Ajuste da câmera</span><span class="muted">Fonte simulada · controles indisponíveis na demonstração.</span>';}
+function testarImagem(it){it.testado={...rodarJob(S.job,it.img),fp:fp(S.job),hora:hora()};}
+function toast(txt){S.toast={txt};render();setTimeout(()=>{S.toast=null;document.querySelector('.toast')?.remove()},3500);}
+function sample(cen,seed){return criarImagem(cen,seed);}
+function demoModal(){
+if(S.modal.tipo==='ciclo'){ const h=S.hist.find(x=>x.id===S.modal.id); return '<div class="scrim"><div class="modal wide" role="dialog"><header><h2>Ciclo '+esc(h.id)+'</h2></header><div class="body">'+vCicloDet(h,'ciclo-cv')+'</div><footer>'+btn('Fechar',{act:'fecharModal',cls:'primary'})+'</footer></div></div>'; }
+const prod=S.modal.prod,L=filtrarProgramas(S.modal.q||'');
+return '<div class="scrim"><div class="modal lista" role="dialog"><header><h2>'+(prod?'Executar em produção':'Abrir programa')+'</h2></header><div class="body"><div class="busca"><input id="m-busca" data-f="busca" placeholder="Buscar programa" value="'+esc(S.modal.q||'')+'"><span class="reason">'+L.length+' de 1</span></div><div class="pick-list">'+L.map(r=>'<button class="pick-row" data-act="'+(prod?'iniciarProd':'abrirEngenhariaJob')+'" data-arg="'+esc(r.k)+'"><span class="pk-nome">'+esc(r.nome)+'</span><span class="pk-meta mono">'+esc(r.pasta)+'</span><span class="pk-cam">Câmera simulada</span><span class="pk-data">'+r.data+'</span><span class="pk-est"><span class="chip c-ok">compatível</span></span></button>').join('')+'</div></div><footer>'+btn('Cancelar',{act:'fecharModal'})+'</footer></div></div>';
+}
+const allowed=new Set('go abrirProducao abrirEngenharia iniciarProd abrirEngenhariaJob abrirOutro abrirJob fecharModal sairEng sairProd stage corrigir pop help sel olho olhoTodas toggleL toggleR maxImg filme verFiltro vistaModo src frame dsNav testarJob dsTab escopo modo liveModo liveUmaVez disparar proxima pausar retomar trocarProg verCiclo histSel limparFiltros lenteAbrir areaAbrir'.split(' '));
+function render(){
+ const app=document.getElementById('app'),ae=document.activeElement,id=ae?.id, p=S.prod;
+ app.className=S.view==='prod'?'prod-mode':'';
+ const v=S.view==='prod'?vProd():S.view==='eng'?vEng():vAdmin();
+ app.innerHTML='<div class="view">'+v+'</div><div class="revbar" role="region"><span class="tag">DEMONSTRAÇÃO</span><label>Peça simulada <select id="rv-cen" '+(p.estado==='INSPECTING'?'disabled':'')+'><option value="ok" '+(S.live.cen==='ok'?'selected':'')+'>Peça boa</option><option value="sem_t2" '+(S.live.cen==='sem_t2'?'selected':'')+'>Sem terminal 2</option></select></label><span class="hint">Uma receita de exemplo · sem câmera ou arquivos · engenharia somente leitura</span><span class="sp"></span><a class="btn ghost" href="/precise/'+esc(location.search)+'">Voltar ao site</a></div>'+(S.modal?demoModal():'')+(S.help?vHelp():'')+(S.toast?'<div class="toast" role="status">'+esc(S.toast.txt)+'</div>':'');
+ app.querySelectorAll('[data-act]').forEach(el=>{if(!allowed.has(el.dataset.act)){el.setAttribute('aria-disabled','true');el.title='Disponível na versão completa';}});
+ app.querySelectorAll('input,select,textarea').forEach(el=>{if(!['rv-cen','prog-busca','hist-busca','hist-filtro','hist-prog','m-busca'].includes(el.id)){el.disabled=true;el.title='Somente leitura na demonstração';}});
+ app.querySelectorAll('button[type=submit]').forEach(el=>el.disabled=true);
+ // Preserve original canvases and overlays.
+ if(S.view==='eng'){pintarMedidas();desenharRefs();desenharArea();desenharLente();desenharLoc();desenharPrincipal();desenharThumbs();}
+ if(S.view==='prod'){const cv=document.getElementById('cv-prod');if(cv){dimensionar(cv,QUADRO,960,600);encaixar(cv);const it=p.ultimo?.it||sample(p.cen,7);desenharCena(cv,it,p.ultimo?.res,{vista:QUADRO});}}
+ desenharHistDet();if(S.help)posHelp();
+ if(id&&document.getElementById(id))document.getElementById(id).focus();
+}
 function cycle(){
  const P=S.prod;if(P.estado!=='ARMED')return;P.estado='INSPECTING';render();
- setTimeout(()=>{ const it=sample(P.cen,1000+P.ciclo), r=rodarJob(S.job,it.img);
- const c={id:'C-'+(++P.ciclo),hora:new Date().toLocaleTimeString('pt-BR'),sn:null,it,res:r.res,glob:r.glob,ms:r.ms};
- P.ultimo=c;P.fila.unshift(c);P.estado='WAIT REMOVE';render();},100);
+ setTimeout(()=>{const it=sample(P.cen,1000+P.ciclo),r=rodarJob(S.job,it.img);const c={id:'C-'+(++P.ciclo),hora:hora(),sn:null,it,res:r.res,glob:r.glob,ms:r.ms};P.ultimo=c;P.fila.unshift(c);P.estado='WAIT REMOVE';
+ S.hist.push({id:c.id,hora:c.hora,job:S.job.nome,jobUid:uidDe(S.job),cam:'SIMULADA',g:r.glob.g,motivo:r.glob.txt,politica:'todas',res:r.res,ms:r.ms,evid:it,ferr:S.job.tools.map(t=>({id:t.id,nome:t.nome,tipo:t.tipo,roi:{...t.roi},ativa:t.ativa,obrigatoria:t.obrigatoria}))});render();},100);
 }
-function action(a){const P=S.prod;switch(a){
-case 'disparar':cycle();return;
-case 'proxima':if(P.estado==='WAIT REMOVE'){P.estado='ARMED';P.ultimo=null;render();}break;
-case 'pausar':if(P.estado==='ARMED'||P.estado==='WAIT REMOVE'){P.anterior=P.estado;P.estado='PAUSED';render();}break;
-case 'retomar':if(P.estado==='PAUSED'){P.estado=P.anterior||'ARMED';render();}break;
-case 'sairProd':location.href='/precise/'+location.search;break;
-}}
-document.addEventListener('click',e=>{const el=e.target.closest?.('[data-act]');if(el&&el.getAttribute('aria-disabled')!=='true')action(el.dataset.act);});
-document.addEventListener('change',e=>{if(e.target.id==='rv-cen'&&S.prod.estado==='ARMED'){S.prod.cen=e.target.value;render();}});
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();cycle();}});
-window.addEventListener('resize',render);render();
+function action(a,arg){ const P=S.prod;switch(a){
+case 'go':S.view=arg;S.modal=null;break;
+case 'abrirProducao':case 'trocarProg':S.modal={tipo:'escolher',prod:true};break;
+case 'abrirEngenharia':case 'abrirOutro':S.modal={tipo:'escolher',prod:false};break;
+case 'iniciarProd':S.view='prod';S.modal=null;P.estado='ARMED';P.cen=S.live.cen;P.ultimo=null;break;
+case 'abrirEngenhariaJob':case 'abrirJob':S.view='eng';S.stage='inspecoes';S.modal=null;break;
+case 'fecharModal':S.modal=null;break;
+case 'sairEng':case 'sairProd':S.view='inicio';S.pop=null;break;
+case 'stage':S.stage=arg;break;
+case 'corrigir':S.stage=arg.split(':')[0];break;
+case 'pop':S.pop=S.pop===arg?null:arg;break;
+case 'help':S.help=S.help===arg?null:arg;break;
+case 'sel':S.sel=arg;break;
+case 'olho':S.ocultas.has(arg)?S.ocultas.delete(arg):S.ocultas.add(arg);break;
+case 'olhoTodas':S.ocultas=S.ocultas.size?new Set():new Set(S.job.tools.map(t=>t.id));break;
+case 'toggleL':S.hideL=!S.hideL;break;case 'toggleR':S.hideR=!S.hideR;break;case 'maxImg':S.maxImg=!S.maxImg;break;case 'filme':S.filmFechado=!S.filmFechado;break;case 'verFiltro':S.verFiltro=!S.verFiltro;break;
+case 'vistaModo':S.vistaModo=arg;break;case 'src':S.src={kind:arg,id:arg==='frame'?S.frames[0]?.id:arg==='ds'?dsImgs()[0]?.id:undefined};break;
+case 'frame':S.src={kind:'frame',id:arg};break;
+case 'dsNav':{const i=dsImgs().findIndex(d=>d.id===S.src.id);S.src.id=dsImgs()[clamp(i+Number(arg),0,dsImgs().length-1)]?.id;break;}
+case 'testarJob':{const it=imagemDe(S.src);if(it)testarImagem(it);break;}
+case 'dsTab':S.dsTab=arg;break;case 'escopo':S.debug.escopo=arg;break;case 'modo':S.debug.modo=arg;break;case 'liveModo':S.debug.liveModo=arg;break;
+case 'liveUmaVez':{const r=rodarJob(S.job,sample(S.live.cen,7).img);S.debug.live={...r,fp:fp(S.job),frame:'Simulação',hora:hora()};break;}
+case 'lenteAbrir':S.lenteAberta=!S.lenteAberta;break;case 'areaAbrir':S.areaAberta=!S.areaAberta;break;
+case 'disparar':cycle();return;case 'proxima':if(P.estado==='WAIT REMOVE'){P.estado='ARMED';P.ultimo=null;}break;
+case 'pausar':if(P.estado==='ARMED'||P.estado==='WAIT REMOVE'){P.anterior=P.estado;P.estado='PAUSED';}break;
+case 'retomar':if(P.estado==='PAUSED')P.estado=P.anterior||'ARMED';break;
+case 'verCiclo':S.modal={tipo:'ciclo',id:arg};break;case 'histSel':S.histSel=arg;break;case 'limparFiltros':S.histBusca='';S.histFiltro='todos';S.histProg='todos';break;
+default:return;}render();
+}
+document.addEventListener('click',e=>{const el=e.target.closest?.('[data-act]');if(el){if(el.getAttribute('aria-disabled')==='true'){e.preventDefault();return;}action(el.dataset.act,el.dataset.arg);}});
+document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(['progBusca','histBusca'].includes(f)){S[f]=e.target.value;render();}else if(f==='busca'&&S.modal){S.modal.q=e.target.value;render();}});
+document.addEventListener('change',e=>{if(e.target.id==='rv-cen'){S.live.cen=e.target.value;S.prod.cen=e.target.value;S.src={kind:'live'};render();}else if(['histFiltro','histProg'].includes(e.target.dataset.f)){S[e.target.dataset.f]=e.target.value;render();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.modal=null;S.pop=null;S.help=null;render();}if(e.code==='Space'&&e.target===document.body&&S.view==='prod'){e.preventDefault();if(S.prod.estado==='WAIT REMOVE')action('proxima');else cycle();}});
+window.addEventListener('resize',render);
+S.job.camera={esperada:'Câmera simulada',id:CAM_LOCAL};S.job.pasta='Demonstração / programas';S.cfg.pasta=S.job.pasta;S.cfg.hist='Histórico temporário';S.jobSalvo=JSON.parse(JSON.stringify(S.job));gravarArquivo(S.job,'Hoje');
+S.frames=['ok','sem_t2'].map((c,i)=>Object.assign(sample(c,7+i),{id:'F0'+(i+1),hora:'Demo',testado:null})); S.datasets=[{id:'DS1',nome:'Amostras de demonstração',job:uidDe(S.job),imagens:S.frames.map((f,i)=>({...f,id:'D0'+(i+1),origem:'Amostra sintética',gt:i?'BAD':'GOOD',toolGt:{}}))}]; S.jobSalvo=JSON.parse(JSON.stringify(S.job));
+render();
