@@ -61,7 +61,7 @@
   #topo .duo-home-mosaic>div>div{inset:0!important;transform:none!important;background-size:cover!important}
 }
 
-.duo-blog-empty{grid-template-columns:minmax(0,1fr)!important}.duo-blog-empty .story-card{max-width:700px;width:100%;margin:0 auto;text-align:left}
+.duo-blog-empty{grid-template-columns:minmax(0,1fr)!important}.duo-blog-empty .story-card{box-sizing:border-box;max-width:700px;width:100%;margin:0 auto;text-align:left}
 
 /* Panoramic, user-supplied illustrations + genuine product screen overlays. */
 .duo-scene{position:relative;display:block;aspect-ratio:3/1;overflow:hidden;background:#172c3e;width:100%}
