@@ -14,7 +14,7 @@
     resumo: 'Com Gabriel Rodrigues, você vai usar o ChatGPT e o Claude para criar e testar uma ferramenta de cronoanálise no seu computador.',
     horario: '18h às 21h em Manaus · 19h às 22h em Brasília',
     detalhes: 'R$ 87 à vista por pessoa · Certificado de conclusão de 3 horas',
-    situacao: 'Inscrições ainda não abertas',
+    situacao: 'Inscrições abertas',
     botao: 'Conhecer a oficina',
     destino: '/oficina-ia/',
     imagem: '/oficina-ia/assets/oficina.webp'

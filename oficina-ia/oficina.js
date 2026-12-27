@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const reader=$('#reader'),review=$('#review'),panels=all('.panel'),pic=$('.picture');
+const reader=$('#reader'),panels=all('.panel'),pic=$('.picture');
 let page=0, lastFocus;
 function openDialog(dialog){
   lastFocus=document.activeElement;
@@ -29,7 +29,6 @@ all('dialog').forEach(dialog=>{
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(dialog);
   });
 });
-all('.purchase').forEach(btn=>btn.addEventListener('click',()=>openDialog(review)));
 function turn(i){
   const previous=page;
   page=Math.max(0,Math.min(panels.length-1,i));
@@ -61,14 +60,14 @@ $('.viewport').addEventListener('touchend',e=>{
   touch=null;
 },{passive:true});
 
-const navItems=all('.links a').map(el=>({el,section:$(el.hash)}));
+const navItems=all('.links a[href^="#"]').map(el=>({el,section:$(el.hash)}));
 let scheduled=false;
 function navigation(){
   scheduled=false;
   const total=document.documentElement.scrollHeight-innerHeight;
   const ratio=Math.max(0,Math.min(1,scrollY/Math.max(1,total)));
   $('.progress').style.transform='scaleX('+ratio+')';
-  const active=ratio>.99?navItems.at(-1):navItems.filter(({section})=>section.getBoundingClientRect().top<=innerHeight*.38).at(-1);
+  const active=$('#inscricao').getBoundingClientRect().top<=innerHeight*.38 || ratio>.99 ? null : navItems.filter(({section})=>section.getBoundingClientRect().top<=innerHeight*.38).at(-1);
   navItems.forEach(item=>{
     if(item===active)item.el.setAttribute('aria-current','location');
     else item.el.removeAttribute('aria-current');
@@ -233,7 +232,7 @@ measure();
   show(0);update();
 })();
 
-// Levar ao formulário somente a origem reconhecida pelo site da DUO.
+// Levar à página de treinamento somente a origem reconhecida pelo site da DUO.
 const origemDUO = new URLSearchParams(location.search).get('origem');
 if (['site', 'aula_ia_2026_12_22'].includes(origemDUO)) {
   all('[data-treinamento]').forEach(link => {

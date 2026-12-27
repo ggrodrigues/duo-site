@@ -70,7 +70,7 @@ h1 svg{position:absolute;bottom:-.095em;left:.01em;width:107%;height:.22em;fill:
 .money{display:inline-block;white-space:nowrap;font:italic 700 4.65rem/.98 Impacto,sans-serif;letter-spacing:-.027em;color:var(--gold);transform:rotate(-3.5deg);position:relative;flex:none}
 .money small{font-size:.53em;vertical-align:.32em;letter-spacing:-.04em;margin-right:-.1em}
 .money:after{content:"";display:block;width:94%;height:.12em;position:absolute;bottom:-.08em;left:7%;border-top:.043em solid currentColor;border-radius:50%;transform:rotate(-1deg)}
-.cta{padding:.86rem 1.64rem;min-height:3.55rem;font-size:1.26rem;font-weight:700;color:#071f39;border-radius:10px;background:linear-gradient(110deg,#ff994f,#ff8635);box-shadow:0 4px 0 #bf4b0d,0 8px 24px #e9691424;transition:transform .21s var(--ease),box-shadow .21s,filter .2s;position:relative;overflow:hidden}
+.cta{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;line-height:1.2;padding:.86rem 1.64rem;min-height:3.55rem;font-size:1.26rem;font-weight:700;color:#071f39;border-radius:10px;background:linear-gradient(110deg,#ff994f,#ff8635);box-shadow:0 4px 0 #bf4b0d,0 8px 24px #e9691424;transition:transform .21s var(--ease),box-shadow .21s,filter .2s;position:relative;overflow:hidden}
 .cta:after{content:"";position:absolute;inset:0;transform:translateX(-115%) skew(-20deg);background:linear-gradient(90deg,transparent,#fff5,transparent);pointer-events:none}
 .cta:is(:hover,:focus-visible):after{transform:translateX(115%) skew(-20deg);transition:transform .6s ease}
 .cta:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 6px 0 #bf4b0d,0 14px 25px #e9691438}
@@ -922,15 +922,9 @@ dialog .cta{margin:.95rem 0 .45rem}
 .finish .entrega { margin-top: 1.25rem; font-size: 1.12rem }
 .deadline { text-wrap: balance; line-height: 1.35 }
 .suporte { color: #994010; text-decoration: underline; text-underline-offset: .16em; overflow-wrap: anywhere }
-#review .aviso { margin: .9rem 0 }
-#review p { line-height: 1.35 }
 @media (max-width: 360px) { .stamp { flex-wrap: wrap } }
 
-/* Estado da oficina antes da abertura */
+/* Inscrição na oficina */
 .opening .condicao strong{color:#ffbf88}
-#review .resumo{margin-block:.8rem}
-#review .aviso b{display:block;color:#923708;margin-bottom:.2rem}
-#review .aviso a,footer .voltar{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);text-underline-offset:.2em;text-decoration:underline;font-weight:700}
-#review .aviso a:hover,footer .voltar:hover{color:var(--rust)}
-#review .aviso small{font-size:.95rem;display:block;color:var(--muted)}
-#review .suporte{overflow-wrap:anywhere}
+footer .voltar{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);text-underline-offset:.2em;text-decoration:underline;font-weight:700}
+footer .voltar:hover{color:var(--rust)}
