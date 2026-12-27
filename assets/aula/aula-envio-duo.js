@@ -2,7 +2,7 @@
   "use strict";
   // Release switches: keep false in review. Dates and product terms need sign-off before release.
   const released = { all: true, training: false, precise: false };
-  // Populate full date, time and zone for both sessions before enabling individual intake.
+  // The January workshop has a separate interest list. This switch is for enrollment only.
   const individualDates = "";
 
   const productionEndpoint = "https://api.duosolucoesam.com.br/api/leads";
@@ -130,9 +130,11 @@
     const button = form.querySelector("button[type=submit]");
     const initialLabel = button.innerHTML;
     const whatsapp = form.querySelector("[data-al-whatsapp]");
-    const rawWaText = "Olá! Tenho interesse em: " + form.elements.pedido.value +
-      " (" + form.elements.produto.value.toUpperCase() + "). " +
-      (source === campaign ? "Vim pela aula Ferramentas de Engenharia com IA." : "Vim pelo site da DUO.");
+    const rawWaText = form.elements.oferta?.value === "treinamento-individual"
+      ? `Olá! Vi a oficina de engenharia ${source === campaign ? "na página da aula" : "no site"} da DUO. Como faço para participar da turma de janeiro?`
+      : "Olá! Tenho interesse em: " + form.elements.pedido.value +
+        " (" + form.elements.produto.value.toUpperCase() + "). " +
+        (source === campaign ? "Vim pela aula Ferramentas de Engenharia com IA." : "Vim pelo site da DUO.");
     if (whatsapp) whatsapp.href = "https://wa.me/5592981490442?text=" + encodeURIComponent(rawWaText);
     if (whatsapp) {
       const intro = form.closest(".al-form-panel")?.firstElementChild;
