@@ -5,7 +5,7 @@
   'use strict';
   const destaque = {
     ativo: true,
-    retirarEm: '2027-01-08T12:00:00-04:00',
+    retirarEm: '2027-01-07T12:00:00-04:00',
     data: '2027-01-08',
     categoria: 'DUO Academy · Oficina ao vivo',
     titulo: 'Crie ferramentas de engenharia com IA',
