@@ -27,6 +27,23 @@
 <meta name="twitter:image" content="https://duosolucoesam.com.br/oficina-ia/assets/oficina-compartilhamento.jpg">
 <meta name="twitter:image:alt" content="Capa ilustrada da oficina Crie ferramentas de engenharia com IA">
 <link rel="image_src" href="https://duosolucoesam.com.br/oficina-ia/assets/oficina-compartilhamento.jpg">
+<script type="text/plain" id="duo-hotmart-template">
+(function(l,a,u,n,c,h,e,r){l['HotmartLauncherObject']=c;l[c]=l[c]||function(){
+(l[c].q=l[c].q||[]).push(arguments)},l[c].l=1*new Date();h=a.createElement(u),
+e=a.getElementsByTagName(u)[0];h.async=1;h.src=n;e.parentNode.insertBefore(h,e)
+})(window,document,'script','//launcher.hotmart.com/launcher.js','hot');
+
+hot('account','ffdbdafe-4be4-3f43-abd6-1143e480aa53');
+</script>
+<style>
+.duo-metrics-choice[hidden]{display:none!important}
+.duo-metrics-choice{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;z-index:1000;max-width:min(385px,calc(100% - 24px));padding:14px 16px;background:#fff;color:#16324b;border:1px solid #d5dce3;border-radius:12px;box-shadow:0 8px 24px #09233f22;font:14px/1.45 system-ui,sans-serif}
+.duo-metrics-choice p{margin:0 0 10px}
+.duo-metrics-choice a{color:#244e75;text-decoration:underline}
+.duo-metrics-actions{display:flex;gap:8px;flex-wrap:wrap}
+.duo-metrics-actions button{flex:1;font:inherit;font-weight:600;color:#153552;background:#f3f6fa;border:1px solid #a4b8c9;border-radius:8px;padding:8px 10px;cursor:pointer}
+.duo-metrics-preferences{background:none;color:inherit;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+</style>
 </head>
 <body id="inicio">
 <header>
@@ -238,7 +255,7 @@
  </div>
 </section>
 </main>
-<footer><div class="wrap"><a href="#inicio" class="brand"><img width="1200" height="411" src="assets/duo.png" alt="DUO Soluções"></a><a class="voltar" data-treinamento href="/treinamento/#modalidades">Voltar às modalidades de treinamento</a><span>Inscrições abertas</span></div></footer>
+<footer><div class="wrap"><a href="#inicio" class="brand"><img width="1200" height="411" src="assets/duo.png" alt="DUO Soluções"></a><a class="voltar" data-treinamento href="/treinamento/#modalidades">Voltar às modalidades de treinamento</a><span>Inscrições abertas</span><button class="duo-metrics-preferences" type="button" id="duo-metrics-preferences">Preferências de medição</button></div></footer>
 <dialog id="reader" aria-label="Tirinha da oficina">
  <div class="dialoghead"><p class="eyebrow">A ideia do engenheiro</p><button class="close" aria-label="Fechar a tirinha"><svg class="ic ic-close" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
  <div class="viewport"><div class="picture scene1" role="img"></div></div>
@@ -246,5 +263,75 @@
 </dialog>
 <script src="oficina.js?v=2"></script>
 
+<aside class="duo-metrics-choice" id="duo-metrics-choice" aria-label="Preferências de medição" hidden>
+ <p>Usamos estatísticas agregadas do Cloudflare. Você também pode autorizar o Hotmart Analytics para medir visitas e cliques de inscrição. Sua escolha não interfere na compra. <a href="https://hotmart.com/pt/pp" target="_blank" rel="noopener noreferrer">Privacidade da Hotmart</a>.</p>
+ <div class="duo-metrics-actions"><button type="button" id="duo-metrics-deny">Recusar medição opcional</button><button type="button" id="duo-metrics-allow">Aceitar</button></div>
+</aside>
+<script>
+(function(){
+  'use strict';
+  function attribution(search, referrer) {
+  const p = new URLSearchParams(search);
+  const aliases = {linkedin:'linkedin',whatsapp:'whatsapp',instagram:'instagram',facebook:'facebook',email:'email',site:'site',teste:'teste'};
+  const normalize = s => String(s || '').toLowerCase().trim();
+  const known = s => Object.hasOwn(aliases,normalize(s)) ? aliases[normalize(s)] : '';
+  let source = known(p.get('utm_source')) || known(p.get('origem'));
+  if (!source && referrer) {
+    try {
+      const host = new URL(referrer).hostname.toLowerCase();
+      const matches = domain => host === domain || host.endsWith('.'+domain);
+      if(matches('linkedin.com') || matches('lnkd.in')) source='linkedin';
+      else if(matches('whatsapp.com') || matches('wa.me')) source='whatsapp';
+      else if(matches('instagram.com')) source='instagram';
+      else if(matches('facebook.com') || matches('fb.com')) source='facebook';
+      else if(matches('duosolucoesam.com.br')) source='site';
+    } catch {}
+  }
+  const candidate = normalize(p.get('utm_medium'));
+  const medium = source && ['organic-social','paid-social','direct-message','email','referral','test'].includes(candidate) ? candidate : '';
+  return {source:source || 'sem-origem',medium,campaign:'oficina-ia-2027-01-08',
+    sck: source ? source+(medium==='paid-social'?'-pago': medium==='direct-message'?'-mensagem':'') : 'sem-origem'};
+}
+  const {source,medium,campaign,sck}=attribution(window.location.search, document.referrer);
+  for(const link of document.querySelectorAll('a[href^="https://pay.hotmart.com/P109205339A"]')) {
+    const url=new URL(link.href);
+    if(url.hostname!=='pay.hotmart.com'||url.pathname!=='/P109205339A'||url.searchParams.get('off')!=='yp66po87') continue;
+    url.searchParams.set('sck',sck);
+    if(source!=='sem-origem') {
+      url.searchParams.set('utm_source',source);
+      url.searchParams.set('utm_campaign',campaign);
+      if(medium)url.searchParams.set('utm_medium',medium);
+    }
+    link.href=url.href;
+  }
+
+  const key='duo-oficina-hotmart-analytics-v1';
+  const notice=document.getElementById('duo-metrics-choice');
+  const prefs=document.getElementById('duo-metrics-preferences');
+  const read=()=>{try{return localStorage.getItem(key)}catch{return null}};
+  const save=v=>{try{localStorage.setItem(key,v)}catch{}};
+  let active=false;
+  function enable(){
+    if(active)return;
+    const template=document.getElementById('duo-hotmart-template');
+    const script=document.createElement('script');
+    script.id='hotmart_launcher_script';
+    script.text=template.textContent;
+    document.head.appendChild(script);
+    active=true;
+  }
+  const choice=read();
+  if(choice==='allow')enable();
+  else if(choice!=='deny')notice.hidden=false;
+  prefs.addEventListener('click',()=>{notice.hidden=!notice.hidden;});
+  document.getElementById('duo-metrics-allow').addEventListener('click',()=>{
+    save('allow');notice.hidden=true;enable();
+  });
+  document.getElementById('duo-metrics-deny').addEventListener('click',()=>{
+    save('deny');notice.hidden=true;if(active)window.location.reload();
+  });
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "27f0a8ba8b2c4d4fae5941474674f635"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
