@@ -8,6 +8,7 @@
 <title>Crie ferramentas de engenharia com IA | Oficina da DUO Academy</title>
 <meta name="description" content="Crie e teste uma ferramenta de cronoanálise com inteligência artificial. Oficina online com Gabriel Rodrigues em 8 de janeiro de 2027, às 18h em Manaus e 19h em Brasília.">
 <link rel="stylesheet" href="estilos.css?v=2">
+<script src="/oficina-ia/inscricoes.js?v=1" defer></script>
 <link rel="license" href="assets/licencas-das-fontes.txt">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -51,7 +52,7 @@ hot('account','ffdbdafe-4be4-3f43-abd6-1143e480aa53');
     <a class="brand" href="#inicio"><img width="1200" height="411" src="assets/duo.png" alt="DUO Soluções"></a>
     <div class="links">
       <a href="#como-funciona">Como funciona</a><a href="#oficina">Conteúdo</a><a href="#duvidas">Dúvidas</a>
-      <a href="https://pay.hotmart.com/P109205339A?off=yp66po87&amp;checkoutMode=10" class="top" aria-label="Inscrição na Hotmart"><svg class="ic ic-ticket" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v4a3 3 0 0 0 0 6v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a3 3 0 0 0 0-6V5a1 1 0 0 1 1-1ZM15 4v3m0 4v2m0 4v3"/></svg> Inscrição</a>
+      <a data-oficina-aberta data-oficina-checkout href="https://pay.hotmart.com/P109205339A?off=yp66po87&amp;checkoutMode=10" class="top" aria-label="Inscrição na Hotmart"><svg class="ic ic-ticket" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v4a3 3 0 0 0 0 6v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a3 3 0 0 0 0-6V5a1 1 0 0 1 1-1ZM15 4v3m0 4v2m0 4v3"/></svg> Inscrição</a>
     </div>
   </nav>
   <div class="progress" aria-hidden="true"></div>
@@ -70,8 +71,9 @@ hot('account','ffdbdafe-4be4-3f43-abd6-1143e480aa53');
           <p><span>Encontro único, ao vivo no Google Meet, com <b>Gabriel Rodrigues</b></span></p>
           <p><span><b><time datetime="2027-01-08">Sexta, 08/01/2027</time></b><i>·</i>3 horas<span class="class-hours"><span>18h às 21h em Manaus</span><span>19h às 22h em Brasília</span></span></span></p>
         </div>
-        <div class="offer intro"><span class="money"><span><small>R$</small> 87<span class="centavos">,00</span></span></span><a class="cta" href="https://pay.hotmart.com/P109205339A?off=yp66po87&amp;checkoutMode=10">Quero garantir minha inscrição</a></div>
-        <p class="condicao intro"><strong>Inscrições abertas.</strong> Preço à vista por pessoa. O parcelamento tem acréscimo.</p>
+        <div class="offer intro" data-oficina-aberta><span class="money"><span><small>R$</small> 87<span class="centavos">,00</span></span></span><a class="cta" data-oficina-aberta data-oficina-checkout href="https://pay.hotmart.com/P109205339A?off=yp66po87&amp;checkoutMode=10">Quero garantir minha inscrição</a></div>
+        <p class="condicao intro" data-oficina-encerrada hidden><strong>Inscrições encerradas para esta turma.</strong></p>
+        <p class="condicao intro" data-oficina-aberta><strong>Inscrições abertas.</strong> Preço à vista por pessoa. O parcelamento tem acréscimo.</p>
         <a class="see-steps intro" href="#como-funciona"><span class="mouse" aria-hidden="true"></span>Ver as três etapas do método</a>
     </div>
   </div>
@@ -212,16 +214,16 @@ hot('account','ffdbdafe-4be4-3f43-abd6-1143e480aa53');
       <details><summary>Como entro na sala?</summary><p>Após a confirmação do pagamento, você receberá as orientações de acesso por e-mail. Na área de alunos da Hotmart, o link do Google Meet fica na página <strong>“Acesso à sala e preparação para a oficina”</strong>, no mesmo módulo do cronograma. Se tiver dificuldade de acesso, escreva para <a class="suporte" href="mailto:comercial@duosolucoesam.com.br">comercial@duosolucoesam.com.br</a>.</p></details>
       <details>
         <summary>Quando e onde recebo a apostila, o projeto e a gravação?</summary>
-        <p>Em <strong><time datetime="2027-01-07">7 de janeiro de 2027</time></strong>, antes da aula, abra <strong>“Materiais da oficina”</strong> na área de alunos da Hotmart. Baixe a apostila para consultar durante a prática.</p>
+        <p>Em <strong><time datetime="2027-01-07">7 de janeiro de 2027</time></strong>, antes do encontro, abra <strong>“Materiais da oficina”</strong> na área de alunos da Hotmart. Baixe a apostila para consultar durante a prática.</p>
         <p>Em <strong><time datetime="2027-01-10">10 de janeiro</time></strong>, volte à mesma página para baixar os dois arquivos ZIP do projeto. Use a versão intermediária para retomar o exercício e a completa para comparar com o que você fez.</p>
         <p>A gravação também estará disponível na Hotmart no dia 10. O prazo de um ano a partir da liberação vale apenas para a gravação.</p>
       </details>
-      <details><summary>Como recebo o certificado de 3 horas?</summary><p>Para emitir o <strong>certificado de conclusão da DUO Academy</strong>, marque os quatro conteúdos da área do aluno na Hotmart como concluídos, incluindo as páginas da gravação e dos materiais. São páginas de apoio ao encontro único ao vivo, não quatro aulas adicionais. O certificado não é liberado somente pela inscrição ou presença no Google Meet.</p></details>
+      <details><summary>Como recebo o certificado de 3 horas?</summary><p>A oficina tem um único encontro ao vivo de três horas. Para emitir o <strong>certificado de conclusão da DUO Academy</strong>, marque como concluídos os quatro conteúdos de apoio na Hotmart — acesso à sala, cronograma, gravação e materiais. Você poderá concluir essa etapa quando a gravação estiver disponível. A presença no Google Meet, por si só, não libera o certificado.</p></details>
       <details><summary>Qual é o prazo para pedir reembolso?</summary><p>O prazo para solicitar o reembolso pela Hotmart é de sete dias.</p></details>
       <details>
         <summary>Qual é a diferença entre o Grupo de Profissionais e o Grupo de Alunos?</summary>
         <p>O <strong>Grupo de Profissionais</strong> é gratuito e aberto a todos. Você pode trocar ideias sobre o uso da inteligência artificial na engenharia sem se inscrever na oficina.</p>
-        <p>O <strong>Grupo de Alunos</strong> é exclusivo para quem tem inscrição confirmada na oficina. O grupo continua ativo depois da aula para você compartilhar seus projetos e trocar experiências com os colegas.</p>
+        <p>O <strong>Grupo de Alunos</strong> é exclusivo para quem tem inscrição confirmada na oficina. O grupo continua ativo depois da oficina para você compartilhar seus projetos e trocar experiências com os colegas.</p>
         <p>Os dois grupos são opcionais e funcionam pelo WhatsApp. Não há atendimento individual nem prazo de resposta do instrutor.</p>
       </details>
     </div>
@@ -234,28 +236,29 @@ hot('account','ffdbdafe-4be4-3f43-abd6-1143e480aa53');
      <h2>Agora é a sua vez de dizer <em>“Fui eu que fiz!”</em></h2>
      <p class="body-text">O que está incluído na inscrição</p>
      <ul>
-       <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> A apresentação em formato de apostila para consulta durante a aula.</li>
+       <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> A apresentação em formato de apostila para consulta durante a prática.</li>
        <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> Dois arquivos ZIP do projeto de cronoanálise, nas versões intermediária e completa.</li>
        <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> O programa de cronoanálise que você criar na oficina.</li>
        <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> Um ano de acesso à gravação a partir da liberação.</li>
        <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> <strong>Certificado de conclusão da DUO Academy (3 horas).</strong></li>
        <li><svg class="ic ic-check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg> Convite para o Grupo de Alunos no WhatsApp. A participação é opcional.</li>
      </ul>
-     <p class="body-text entrega">Na Hotmart, a apostila estará disponível em <strong><time datetime="2027-01-07">7 de janeiro</time></strong>, antes da aula. Em <strong><time datetime="2027-01-10">10 de janeiro de 2027</time></strong>, você terá acesso às duas versões do projeto e à gravação.</p>
+     <p class="body-text entrega">Na Hotmart, a apostila estará disponível em <strong><time datetime="2027-01-07">7 de janeiro</time></strong>, antes do encontro. Em <strong><time datetime="2027-01-10">10 de janeiro de 2027</time></strong>, você terá acesso às duas versões do projeto e à gravação.</p>
    </div>
    <div class="ticket reveal">
      <h3>Crie ferramentas de engenharia com IA</h3>
      <div class="schedule"><p><svg class="ic ic-calendar" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M4 10h16M8 14h2M14 14h2M8 17h2"/></svg><strong class="day"><time datetime="2027-01-08">Sexta-feira, 8 de janeiro de 2027</time></strong></p><p><svg class="ic ic-clock" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span><b>18h às 21h</b> em Manaus<br><b>19h às 22h</b> em Brasília</span></p></div>
      <p class="break">Encontro único ao vivo · 3 horas, com 10 minutos de intervalo</p>
-     <div class="stamp"><span class="money"><span><small>R$</small> 87<span class="centavos">,00</span></span></span> <span>à vista por pessoa<br><span class="parcelas">O parcelamento tem acréscimo.</span></span></div>
-     <p class="ai-plan">Use um computador com <strong>Windows 10 ou 11</strong> e permissão para executar o PowerShell. Tenha suas contas do ChatGPT e do Claude prontas para a aula.</p>
-     <a class="cta" href="https://pay.hotmart.com/P109205339A?off=yp66po87&amp;checkoutMode=10">Quero garantir minha inscrição</a>
-     <p class="deadline"><strong>Pagamento pela Hotmart.</strong><br>Inscrições até <time datetime="2027-01-07T12:00:00-04:00">7 de janeiro de 2027</time>, às <b>12h em Manaus</b> e às <b>13h em Brasília</b>.</p>
+     <div class="stamp" data-oficina-aberta><span class="money"><span><small>R$</small> 87<span class="centavos">,00</span></span></span> <span>à vista por pessoa<br><span class="parcelas">O parcelamento tem acréscimo.</span></span></div>
+     <p class="ai-plan">Use um computador com <strong>Windows 10 ou 11</strong> e permissão para executar o PowerShell. Tenha suas contas do ChatGPT e do Claude prontas para a oficina.</p>
+     <a class="cta" data-oficina-aberta data-oficina-checkout href="https://pay.hotmart.com/P109205339A?off=yp66po87&amp;checkoutMode=10">Quero garantir minha inscrição</a>
+     <p class="deadline" data-oficina-encerrada hidden><strong>Inscrições encerradas.</strong><br>Já se inscreveu? Entre em “Minhas compras” na Hotmart com o e-mail usado na inscrição.</p>
+     <p class="deadline" data-oficina-aberta><strong>Pagamento pela Hotmart.</strong><br>Inscrições até <time datetime="2027-01-07T12:00:00-04:00">7 de janeiro de 2027</time>, às <b>12h em Manaus</b> e às <b>13h em Brasília</b>.</p>
    </div>
  </div>
 </section>
 </main>
-<footer><div class="wrap"><a href="#inicio" class="brand"><img width="1200" height="411" src="assets/duo.png" alt="DUO Soluções"></a><a class="voltar" data-treinamento href="/treinamento/#modalidades">Voltar às modalidades de treinamento</a><span>Inscrições abertas</span><button class="duo-metrics-preferences" type="button" id="duo-metrics-preferences">Preferências de medição</button></div></footer>
+<footer><div class="wrap"><a href="#inicio" class="brand"><img width="1200" height="411" src="assets/duo.png" alt="DUO Soluções"></a><a class="voltar" data-treinamento href="/treinamento/#modalidades">Voltar às modalidades de treinamento</a><span data-oficina-aberta>Inscrições abertas</span><span data-oficina-encerrada hidden>Inscrições encerradas</span><button class="duo-metrics-preferences" type="button" id="duo-metrics-preferences">Preferências de medição</button></div></footer>
 <dialog id="reader" aria-label="Tirinha da oficina">
  <div class="dialoghead"><p class="eyebrow">A ideia do engenheiro</p><button class="close" aria-label="Fechar a tirinha"><svg class="ic ic-close" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
  <div class="viewport"><div class="picture scene1" role="img"></div></div>
@@ -270,41 +273,6 @@ hot('account','ffdbdafe-4be4-3f43-abd6-1143e480aa53');
 <script>
 (function(){
   'use strict';
-  function attribution(search, referrer) {
-  const p = new URLSearchParams(search);
-  const aliases = {linkedin:'linkedin',whatsapp:'whatsapp',instagram:'instagram',facebook:'facebook',email:'email',site:'site',teste:'teste'};
-  const normalize = s => String(s || '').toLowerCase().trim();
-  const known = s => Object.hasOwn(aliases,normalize(s)) ? aliases[normalize(s)] : '';
-  let source = known(p.get('utm_source')) || known(p.get('origem'));
-  if (!source && referrer) {
-    try {
-      const host = new URL(referrer).hostname.toLowerCase();
-      const matches = domain => host === domain || host.endsWith('.'+domain);
-      if(matches('linkedin.com') || matches('lnkd.in')) source='linkedin';
-      else if(matches('whatsapp.com') || matches('wa.me')) source='whatsapp';
-      else if(matches('instagram.com')) source='instagram';
-      else if(matches('facebook.com') || matches('fb.com')) source='facebook';
-      else if(matches('duosolucoesam.com.br')) source='site';
-    } catch {}
-  }
-  const candidate = normalize(p.get('utm_medium'));
-  const medium = source && ['organic-social','paid-social','direct-message','email','referral','test'].includes(candidate) ? candidate : '';
-  return {source:source || 'sem-origem',medium,campaign:'oficina-ia-2027-01-08',
-    sck: source ? source+(medium==='paid-social'?'-pago': medium==='direct-message'?'-mensagem':'') : 'sem-origem'};
-}
-  const {source,medium,campaign,sck}=attribution(window.location.search, document.referrer);
-  for(const link of document.querySelectorAll('a[href^="https://pay.hotmart.com/P109205339A"]')) {
-    const url=new URL(link.href);
-    if(url.hostname!=='pay.hotmart.com'||url.pathname!=='/P109205339A'||url.searchParams.get('off')!=='yp66po87') continue;
-    url.searchParams.set('sck',sck);
-    if(source!=='sem-origem') {
-      url.searchParams.set('utm_source',source);
-      url.searchParams.set('utm_campaign',campaign);
-      if(medium)url.searchParams.set('utm_medium',medium);
-    }
-    link.href=url.href;
-  }
-
   const key='duo-oficina-hotmart-analytics-v1';
   const notice=document.getElementById('duo-metrics-choice');
   const prefs=document.getElementById('duo-metrics-preferences');
