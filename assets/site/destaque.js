@@ -14,6 +14,7 @@
     resumo: 'Com Gabriel Rodrigues, você vai usar o ChatGPT e o Claude para criar e testar uma ferramenta de cronoanálise no seu computador.',
     horario: '18h às 21h em Manaus · 19h às 22h em Brasília',
     detalhes: 'R$ 87 à vista por pessoa · Certificado de conclusão de 3 horas',
+    detalheInicio: 'Cronoanálise em 3 horas · R$ 87',
     situacao: 'Inscrições abertas',
     botao: 'Conhecer a oficina',
     destino: '/oficina-ia/',
@@ -42,7 +43,28 @@
   const tipo = el('span','duo-chamada-tipo',destaque.categoria);
   const texto = el('div','duo-chamada-texto');
   const estado = el('span','duo-chamada-estado',destaque.situacao);
-  if (inicio) {
+  if (inicio && area.classList.contains('campaign')) {
+    // Home revisada: a mesma configuração alimenta o destaque do blog.
+    const campanha = el('a','container campaign-inner');
+    campanha.href = destaque.destino;
+    if (data) {
+      const calendario = el('time','campaign-date');
+      calendario.dateTime = destaque.data;
+      calendario.setAttribute('aria-label',diaCompleto);
+      calendario.append(el('b','',formatar({day:'2-digit'})),el('span','',formatar({month:'short'}).replace('.','').toUpperCase()+' '+formatar({year:'numeric'})));
+      campanha.append(calendario);
+    } else if (destaque.imagem) {
+      const mini = el('img','campaign-date');
+      mini.src = destaque.imagem; mini.alt = '';
+      campanha.append(mini);
+    } else {
+      campanha.classList.add('campaign-no-date');
+    }
+    const copia = el('div','campaign-copy');
+    copia.append(el('span','campaign-type',destaque.categoria),el('strong','',destaque.titulo),el('span','campaign-detail',destaque.detalheInicio || destaque.chamada));
+    campanha.append(copia,el('span','button campaign-button',destaque.botao));
+    area.append(campanha);
+  } else if (inicio) {
     if (data) {
       const calendario = el('time','duo-chamada-data');
       calendario.dateTime = destaque.data;
@@ -104,3 +126,4 @@
   window.addEventListener('pageshow', atualizar);
   document.addEventListener('visibilitychange', atualizar);
 })();
+

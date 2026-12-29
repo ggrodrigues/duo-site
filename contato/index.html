@@ -18,6 +18,7 @@
 <label>Nome<input class="field" type="text" name="nome" maxlength="120" autocomplete="name" required></label>
 <label>E-mail<input class="field" type="email" name="email" maxlength="180" autocomplete="email" required></label>
 <label>Empresa <span class="optional">(opcional)</span><input class="field" type="text" name="empresa" maxlength="160" autocomplete="organization" ></label>
+<label>Assunto<select class="field" id="assunto-contato" name="assunto"><option value="">Contato geral</option><option value="flowstock">FlowStock</option><option value="k-takt">K-TAKT</option><option value="qore">QORE</option><option value="sugestao">Sugestão de nova solução</option></select></label>
 <label>Mensagem<textarea class="field" name="mensagem" maxlength="700" required rows="4"></textarea></label>
 <label class="check"><input type="checkbox" name="aceite_privacidade" value="sim" required><span>Li e aceito a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
 
@@ -48,6 +49,7 @@
   });
 })();
 </script>
+<script src="/assets/home/contato-assunto.js" defer></script>
 <script src="/assets/contato-envio-duo.js" defer></script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "44e2e6b843574a148e409724fed19a91"}'></script><!-- End Cloudflare Web Analytics -->
