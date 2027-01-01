@@ -1,0 +1,71 @@
+{
+  "title": "Entrevista de emprego",
+  "kind": "media",
+  "id": "duo-interview",
+  "videoUrl": "assets/sample/interview.mp4",
+  "originalLanguage": "en",
+  "cues": [
+    {
+      "start": 0.24,
+      "end": 2.289,
+      "text": "Could you tell me about your experience?"
+    },
+    {
+      "start": 2.839,
+      "end": 5.904,
+      "text": "I've worked in customer support for three years."
+    },
+    {
+      "start": 6.454,
+      "end": 8.498,
+      "text": "Can you give me an example?"
+    },
+    {
+      "start": 9.048,
+      "end": 12.87,
+      "text": "Last month, I helped a customer find a missing order."
+    },
+    {
+      "start": 13.42,
+      "end": 15.168,
+      "text": "How did you solve the problem?"
+    },
+    {
+      "start": 15.718,
+      "end": 19.006,
+      "text": "I called the warehouse and arranged a new delivery."
+    }
+  ],
+  "ptCues": [
+    {
+      "start": 0.24,
+      "end": 2.289,
+      "text": "Você poderia me contar sobre a sua experiência?"
+    },
+    {
+      "start": 2.839,
+      "end": 5.904,
+      "text": "Trabalho com atendimento ao cliente há três anos."
+    },
+    {
+      "start": 6.454,
+      "end": 8.498,
+      "text": "Você pode me dar um exemplo?"
+    },
+    {
+      "start": 9.048,
+      "end": 12.87,
+      "text": "No mês passado, ajudei um cliente a localizar um pedido que havia sumido."
+    },
+    {
+      "start": 13.42,
+      "end": 15.168,
+      "text": "Como você resolveu o problema?"
+    },
+    {
+      "start": 15.718,
+      "end": 19.006,
+      "text": "Liguei para o depósito e combinei uma nova entrega."
+    }
+  ]
+}

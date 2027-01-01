@@ -1,0 +1,138 @@
+#studyPractice {
+  min-width: 0;
+  border: 1px solid var(--rule,#d6dce0);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  padding: clamp(15px, 3vw, 25px);
+  color: var(--ink,#102c43);
+}
+#studyPractice .practice-meta {
+  margin: 5px 0;
+  color: var(--muted,#52616c);
+  font-size:.9rem;
+}
+.practice-modes {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:3px;
+  width:100%; max-width:440px;
+  margin:10px 0 14px;
+  padding:4px;
+  border:1px solid #ccd8de;
+  border-radius:12px;
+  background:#edf2f4;
+}
+.practice-modes button {
+  min-height:42px;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:5px 6px;
+  background:transparent;
+  color:#345267;
+  font:inherit;
+  font-size:.92rem;
+  font-weight:680;
+}
+.practice-modes button[aria-selected="true"] {
+  background:var(--navy);
+  color:white;
+  border-color:var(--navy);
+  box-shadow:0 2px 4px #14364b12;
+}
+#studyPractice section>p { color:var(--muted,#4a6070); }
+#studyPractice label { display:block; font-weight:680; margin:8px 0 5px; }
+.practice-bar,.practice-foot {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0;
+}
+.practice-bar button { min-height:42px; padding-inline:13px; }
+.practice-foot {
+  margin:14px 0 0;
+  padding-top:10px;
+  border-top:1px solid #d9e1e5;
+}
+.practice-foot:has(#practiceStatus:empty):has(#practiceStop[hidden]) { display:none; }
+#practiceStatus { flex:1; font-weight:620; }
+#practiceClock { font:650 1rem ui-monospace,monospace; color:#9b411d; }
+#voiceAudio {
+  display:block;
+  width:100%;
+  height:42px;
+  margin:5px 0 12px;
+}
+#voiceResult,#dictFeedback {
+  border-top:1px solid #d9e1e5;
+  margin-top:14px;
+  padding-top:6px;
+}
+#dictInput {
+  width:100%;
+  resize:vertical;
+  min-height:6rem;
+  color:var(--ink);
+  font:1.04rem/1.5 system-ui,sans-serif;
+  padding:9px 12px;
+  background:#fcfdfd;
+  border:1px solid #a7b9c4;
+  border-radius:9px;
+}
+#dictSolution {
+  border-left:3px solid #df764a;
+  background:#fff3e7;
+  color:#17384f;
+  padding:9px 12px;
+}
+#dictScore { font-size:.92rem; margin-top:5px; color:var(--muted); }
+#dictWords,#shadowRounds {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:0;
+  margin:9px 0 0;
+  list-style:none;
+}
+#dictWords { overflow-y:auto; max-height:26vh; }
+#dictWords li,#shadowRounds li {
+  padding:3px 8px;
+  border-radius:6px;
+  overflow-wrap:anywhere;
+}
+.dict-ok{background:#e3f3e9;color:#1c5738}
+.dict-missing{background:#fff1d6;color:#694809}
+.dict-extra{background:#fce4df;color:#802c26}
+#shadowRounds li {
+  border:1px solid #c5d2da;
+  color:#49616f;
+  font-size:.87rem;
+}
+#shadowRounds li[aria-current="step"] {
+  background:#173c54;
+  border-color:#173c54;
+  font-weight:700;
+  color:#fff;
+}
+.practice-dictating :is(#captionEn,#captionPt,#cueList,[data-dictation-answer]) { visibility:hidden; }
+@media(max-width:440px){
+  #studyPractice { padding:14px; }
+  .practice-modes { gap:1px; }
+  .practice-modes button { font-size:.86rem; min-height:44px; }
+  .practice-bar .button { font-size:.91rem; min-height:44px; padding-inline:10px; }
+}
+
+.practice-dictating #media video::cue { color:transparent; background:transparent; text-shadow:none; }
+
+.practice-modes button { display:flex; gap:6px; justify-content:center; align-items:center; }
+.practice-modes svg { width:18px; height:18px; }
+#studyPractice [data-panel] { min-width:0; }
+#studyPractice [data-panel] h3 { font-size:1.22rem; margin:0 0 6px; color:var(--ink,#132f46); letter-spacing:-.02em; }
+#shadowRounds[hidden] { display:none; }
+@media(max-width:380px){.practice-modes button{gap:4px;padding-inline:3px}.practice-modes svg{width:15px;height:15px}}
+
+@media(max-width:580px) {
+  #studyModes { max-width:none; margin:8px 0 10px; }
+  #studyPractice .practice-bar { margin:9px 0; }
+}

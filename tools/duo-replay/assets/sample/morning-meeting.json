@@ -1,0 +1,51 @@
+{
+  "title": "A reunião da manhã",
+  "kind": "media",
+  "id": "duo-morning-meeting",
+  "videoUrl": "assets/sample/morning-meeting.mp4",
+  "originalLanguage": "en",
+  "cues": [
+    {
+      "start": 0.24,
+      "end": 2.44,
+      "text": "Good morning! What time is our meeting?"
+    },
+    {
+      "start": 2.99,
+      "end": 4.56,
+      "text": "It starts at ten."
+    },
+    {
+      "start": 5.11,
+      "end": 7.284,
+      "text": "Shall we meet in the conference room?"
+    },
+    {
+      "start": 7.834,
+      "end": 9.868,
+      "text": "Yes. I'll see you there."
+    }
+  ],
+  "ptCues": [
+    {
+      "start": 0.24,
+      "end": 2.44,
+      "text": "Bom dia! Que horas é a nossa reunião?"
+    },
+    {
+      "start": 2.99,
+      "end": 4.56,
+      "text": "Começa às dez."
+    },
+    {
+      "start": 5.11,
+      "end": 7.284,
+      "text": "Vamos nos encontrar na sala de reuniões?"
+    },
+    {
+      "start": 7.834,
+      "end": 9.868,
+      "text": "Sim. Nos vemos lá."
+    }
+  ]
+}
